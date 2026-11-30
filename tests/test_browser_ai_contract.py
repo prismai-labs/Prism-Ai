@@ -32,6 +32,39 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn("sent directly to the Ollama server", guide)
         self.assertIn("does not include a live web-search tool", guide)
 
+    def test_clear_all_data_removes_saved_ai_settings(self) -> None:
+        source = (ROOT / "demo.js").read_text(encoding="utf-8")
+        clear_action = source.split("else if (action === 'clearData')", 1)[1].split("else if (action === 'dark'", 1)[0]
+        self.assertIn("localStorage.removeItem(aiStorageKey)", clear_action)
+        self.assertIn("localStorage.removeItem(storageKey)", clear_action)
+        self.assertIn("aiAbortController.abort()", clear_action)
+        self.assertIn("aiModels = []", clear_action)
+
+    def test_chat_history_limit_matches_project_import_limit(self) -> None:
+        source = (ROOT / "demo.js").read_text(encoding="utf-8")
+        self.assertIn("const maxConversationMessages = 300;", source)
+        self.assertIn("project.messages.length > maxConversationMessages", source)
+        self.assertIn("project.messages.length + 2 > maxConversationMessages", source)
+        self.assertIn("current().messages.length + 2 > maxConversationMessages", source)
+
+    def test_remote_ollama_http_is_rejected_and_https_is_confirmed(self) -> None:
+        source = (ROOT / "demo.js").read_text(encoding="utf-8")
+        self.assertIn("parsed.protocol === 'http:' && !isLoopbackHost(parsed.hostname)", source)
+        self.assertIn("const remoteServer = !isLoopbackHost(new URL(requestedUrl).hostname);", source)
+        self.assertIn("Continue only if you trust it and it uses HTTPS.", source)
+
+    def test_ollama_generation_has_an_explicit_token_cap(self) -> None:
+        source = (ROOT / "demo.js").read_text(encoding="utf-8")
+        self.assertIn("const maxGeneratedTokens = 2048;", source)
+        self.assertIn("num_predict: maxGeneratedTokens", source)
+
+    def test_project_create_and_rename_only_report_success_after_save(self) -> None:
+        source = (ROOT / "demo.js").read_text(encoding="utf-8")
+        project_form = source.split("  function projectForm(rename = false) {", 1)[1].split("  function exportProject() {", 1)[0]
+        self.assertIn("if (!save()) {", project_form)
+        self.assertIn("state.projects.pop(); state.active = previousActive;", project_form)
+        self.assertIn("current().name = previousName;", project_form)
+
 
 if __name__ == "__main__":
     unittest.main()

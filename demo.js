@@ -6,6 +6,8 @@
   const aiStorageKey = 'prism-browser-ai-v1';
   const defaultOllamaUrl = 'http://localhost:11434';
   const maxFileSize = 1024 * 1024;
+  const maxConversationMessages = 300;
+  const maxGeneratedTokens = 2048;
   const views = ['Home', 'Chat', 'Perspectives', 'Projects', 'Library', 'Settings'];
   const taskIdeas = ['Define the question', 'Review the sample outline', 'Revise the draft'];
   const perspectiveLenses = {
@@ -111,6 +113,7 @@
         (project.id !== undefined && (typeof project.id !== 'string' || !project.id.trim() || project.id.length > 120)) ||
         typeof project.name !== 'string' || !project.name.trim() || project.name.length > 100 ||
         typeof project.draft !== 'string' || !Array.isArray(project.messages) ||
+        project.messages.length > maxConversationMessages ||
         !Array.isArray(project.tasks) || !Array.isArray(project.sources)) {
       throw new Error('A project has an unsupported or invalid format.');
     }
@@ -229,6 +232,10 @@
     }
   }
 
+  function isLoopbackHost(hostname) {
+    return ['localhost', '127.0.0.1', '[::1]'].includes(String(hostname || '').toLowerCase());
+  }
+
   function validateOllamaUrl(value) {
     let parsed;
     try { parsed = new URL(String(value || '').trim()); }
@@ -236,6 +243,9 @@
     if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password ||
         parsed.search || parsed.hash || !['', '/'].includes(parsed.pathname)) {
       throw new Error('Use an HTTP or HTTPS server address without a path, username, password, or query string.');
+    }
+    if (parsed.protocol === 'http:' && !isLoopbackHost(parsed.hostname)) {
+      throw new Error('Remote Ollama servers must use HTTPS. For a local server, use http://localhost:11434.');
     }
     return parsed.origin;
   }
@@ -266,7 +276,10 @@
     const urlField = $('ollamaUrl');
     const modelField = $('ollamaModel');
     try {
-      aiConfig.url = validateOllamaUrl(urlField ? urlField.value : aiConfig.url);
+      const requestedUrl = validateOllamaUrl(urlField ? urlField.value : aiConfig.url);
+      const remoteServer = !isLoopbackHost(new URL(requestedUrl).hostname);
+      if (remoteServer && !silent && !confirm(`You are connecting to a remote Ollama server (${requestedUrl}). Prompts, recent conversation context, and (in Documents/Create modes) up to 8,000 characters of your current draft will be sent to that server. Continue only if you trust it and it uses HTTPS.`)) return;
+      aiConfig.url = requestedUrl;
       aiConnection = { status: 'connecting', message: 'Checking Ollama and discovering installed models...' };
       updateAIChrome();
       if (!silent) render();
@@ -372,7 +385,7 @@
           model: aiConfig.model,
           messages: buildOllamaMessages(project),
           stream: true,
-          options: { temperature: 0.35 }
+          options: { temperature: 0.35, num_predict: maxGeneratedTokens }
         })
       });
       if (!response.ok) {
@@ -413,6 +426,9 @@
 
   async function submitChat(text) {
     const project = current();
+    if (project.messages.length + 2 > maxConversationMessages) {
+      return toast(`This project has reached the ${maxConversationMessages}-message limit. Export a backup or start a new chat before continuing.`);
+    }
     const selectedMode = mode;
     const userMessage = { role: 'You', text };
     project.messages.push(userMessage);
@@ -690,12 +706,19 @@
       event.preventDefault();
       const name = $('projectName').value.trim();
       if (!name) return;
+      const previousName = rename ? current().name : '';
+      const previousActive = state.active;
       if (rename) current().name = name;
       else {
         if (state.projects.length >= 20) return toast('A demo file can contain at most 20 projects.');
         state.projects.push(blankProject(name)); state.active = state.projects.length - 1;
       }
-      save(); $('dialog').close(); render(); toast('Project saved in this browser.');
+      if (!save()) {
+        if (rename) current().name = previousName;
+        else { state.projects.pop(); state.active = previousActive; }
+        return;
+      }
+      $('dialog').close(); render(); toast('Project saved in this browser.');
     };
   }
 
@@ -744,6 +767,9 @@
   }
 
   function sampleConversation() {
+    if (current().messages.length + 2 > maxConversationMessages) {
+      return toast('This project has reached the 300-message limit. Start a new chat before adding the sample conversation.');
+    }
     current().messages.push(
       { role: 'You', text: 'Help me plan a question about urban tree cover.' },
       { role: 'Prism · scripted example', text: 'Example plan only. No AI or search was used. Start with a specific location and population, decide how you will measure tree cover, compare access across neighborhoods, and check each claim against original sources.' }
@@ -822,9 +848,17 @@
       state = fresh(); save(); setTheme(state.theme); render(); toast('Fictional sample restored.');
     } else if (action === 'clearData') {
       if (!confirm('Clear all Prism demo data from this browser and start blank? This cannot be undone.')) return;
-      try { localStorage.removeItem(storageKey); }
-      catch { return toast('Browser storage could not be cleared. Check your browser settings.'); }
-      state = { ...fresh(), projects: [blankProject('My project')] }; save(); screen = 'Home'; render(); toast('Demo data cleared. Start with a blank project.');
+      try {
+        localStorage.removeItem(aiStorageKey);
+        localStorage.removeItem(storageKey);
+      } catch { return toast('Browser storage could not be cleared. Check your browser settings.'); }
+      if (aiAbortController) { aiStopRequested = true; aiAbortController.abort(); }
+      aiConfig = { url: defaultOllamaUrl, model: '', enabled: false };
+      aiModels = [];
+      aiConnection = { status: 'disconnected', message: 'Connect to Ollama to use a real local model.' };
+      state = { ...fresh(), projects: [blankProject('My project')] };
+      if (!save()) { setTheme(state.theme); render(); return; }
+      screen = 'Home'; render(); toast('Demo data and saved AI connection settings cleared.');
     } else if (action === 'dark' || action === 'light') { setTheme(action); save(); }
     else if (action === 'close') $('dialog').close();
     else if (action === 'menu') $('sidebar').classList.toggle('open');

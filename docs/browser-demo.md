@@ -36,6 +36,8 @@ The browser workspace uses the Ollama HTTP API directly from your browser. The m
 
 Ollama allows additional browser origins through `OLLAMA_ORIGINS`. Use the exact origin shown in your browser if Prism is hosted elsewhere. On Windows, Ollama reads user and system environment variables when it starts, so restart the application after changing the variable.
 
+**Endpoint safety:** Prism permits HTTP only for loopback addresses (`localhost`, `127.0.0.1`, and `::1`). A remote Ollama server must use HTTPS. Before connecting to a remote HTTPS endpoint, Prism asks you to confirm that the server will receive prompts, recent conversation context, and (in Documents/Create modes) up to 8,000 characters of the current project draft. Connect only to a server you control or trust.
+
 Official setup references: [Ollama server configuration and CORS origins](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama), [Ollama chat API](https://docs.ollama.com/api/chat), and [Ollama model list API](https://docs.ollama.com/api/tags).
 
 ## AI behavior and limits
@@ -45,6 +47,8 @@ Official setup references: [Ollama server configuration and CORS origins](https:
 - Research mode can help scope questions and review material you provide, but this browser workspace does not include a live web-search tool.
 - Prism does not retrieve sources, verify citations, analyze uploaded documents, or make factual claims reliable by itself. Check important claims against original sources.
 - AI output is streamed into the conversation. You decide what to keep and can edit the project draft before exporting it.
+- Each project is limited to 300 conversation messages so saved conversations remain importable. Export a backup or start a new chat before reaching that limit.
+- Each live AI response is capped at 2,048 generated tokens to help keep generation time and resource use bounded.
 
 ## Data and privacy
 
