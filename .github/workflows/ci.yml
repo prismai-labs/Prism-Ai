@@ -38,6 +38,9 @@ jobs:
       - name: Check browser preview JavaScript syntax
         run: node --check demo.js
 
+      - name: Test browser AI privacy and endpoint runtime behavior
+        run: node tests/test_browser_demo_runtime.mjs
+
       - name: Run repository checker unit tests
         run: python -m unittest discover -s tests -v
 

@@ -1,6 +1,6 @@
 # Prism AI browser workspace
 
-[Documentation home](README.md) · [Installation](installation.md) · [Ollama setup](local-models.md)
+[Documentation home](README.md) · [Installation](installation.md) · [Ollama setup](local-models.md) · [Security remediation record](SECURITY_REMEDIATION_2026-11-30.md)
 
 Open the [Prism AI browser workspace](https://prismai-labs.github.io/Prism-Ai/). It runs as a static GitHub Pages site and does not require a Prism account or a download.
 
@@ -36,7 +36,7 @@ The browser workspace uses the Ollama HTTP API directly from your browser. The m
 
 Ollama allows additional browser origins through `OLLAMA_ORIGINS`. Use the exact origin shown in your browser if Prism is hosted elsewhere. On Windows, Ollama reads user and system environment variables when it starts, so restart the application after changing the variable.
 
-**Endpoint safety:** Prism permits HTTP only for loopback addresses (`localhost`, `127.0.0.1`, and `::1`). A remote Ollama server must use HTTPS. Before connecting to a remote HTTPS endpoint, Prism asks you to confirm that the server will receive prompts, recent conversation context, and (in Documents/Create modes) up to 8,000 characters of the current project draft. Connect only to a server you control or trust.
+**Endpoint safety:** Prism permits HTTP only for loopback addresses (`localhost`, `127.0.0.1`, and `::1`). A remote Ollama server must use HTTPS. Before connecting to a remote HTTPS endpoint, Prism displays the remote host and asks you to confirm that the server will receive prompts, recent conversation context, and (in Documents/Create modes) up to 8,000 characters of the current project draft. This confirmation is required again after every page reload or reconnection. Saved remote endpoints are never reconnected silently. The connected-state labels and privacy text identify local versus remote destinations. Connect only to a server you control or trust.
 
 Official setup references: [Ollama server configuration and CORS origins](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama), [Ollama chat API](https://docs.ollama.com/api/chat), and [Ollama model list API](https://docs.ollama.com/api/tags).
 
@@ -47,14 +47,15 @@ Official setup references: [Ollama server configuration and CORS origins](https:
 - Research mode can help scope questions and review material you provide, but this browser workspace does not include a live web-search tool.
 - Prism does not retrieve sources, verify citations, analyze uploaded documents, or make factual claims reliable by itself. Check important claims against original sources.
 - AI output is streamed into the conversation. You decide what to keep and can edit the project draft before exporting it.
-- Each project is limited to 300 conversation messages so saved conversations remain importable. Export a backup or start a new chat before reaching that limit.
-- Each live AI response is capped at 2,048 generated tokens to help keep generation time and resource use bounded.
+- Each project is limited to 300 conversation messages so saved conversations remain importable. Export a backup or start a new chat before reaching that limit. If stored project data cannot be parsed, Prism preserves the original raw localStorage value, blocks automatic overwrites, and offers a recovery download in Settings. Download that backup before choosing to replace the unreadable data or importing a replacement project.
+- Each live AI response is capped at 2,048 generated tokens. Recent conversation context is capped at 48,000 characters, in addition to the current prompt and any explicitly included draft context.
+- The streamed NDJSON reader rejects records larger than 16,384 characters and buffers larger than 32,768 characters. The reader is cancelled and released when a response ends, fails, or is stopped. These client-side limits reduce accidental resource use but do not replace server-side quotas or authentication.
 
 ## Data and privacy
 
 Projects, messages, tasks, and drafts are saved in this browser's local storage. The browser workspace does not upload those records to Prism.
 
-When you use live chat, your prompt and recent conversation context are sent directly to the Ollama server address saved in Settings. If you configure a non-local server address, that server receives the request. Do not send confidential material unless you trust the configured server.
+When you use live chat, your prompt and recent conversation context are sent directly to the Ollama server address saved in Settings. A local loopback endpoint stays on this computer. If you configure a non-local HTTPS server, that server receives the request and Prism asks for explicit consent again after reload or reconnection. Remote HTTP is rejected. Do not send confidential material unless you control or trust the configured server. `OLLAMA_ORIGINS` only permits browser-origin access. It is not API authentication. Do not expose an unauthenticated Ollama listener to the public internet; use loopback/firewall controls or a properly authenticated trusted proxy.
 
 The AI connection settings contain only the Ollama URL, selected model name, and enabled state. The browser workspace does not ask for or store provider API keys. AI settings are not included in exported project JSON files.
 
@@ -71,3 +72,7 @@ Use **Settings → Export projects (JSON)** to back up project work. Use **Clear
 ## Use the Windows applications
 
 For the full Windows applications, including the native research and LaTeX workflows, download the [latest Prism AI release](https://github.com/prismai-labs/Prism-Ai/releases/latest) and follow the [installation guide](installation.md). The browser workspace is a companion preview and does not replace Prism Chat or Prism Studio.
+
+## Browser security policy and hosting limits
+
+The browser entry page applies a restrictive Content Security Policy through a meta element. It allows scripts and assets from this site, inline styles used by the current page, HTTPS Ollama endpoints selected by the user, and the default loopback Ollama HTTP addresses. It blocks plugins and restricts base URLs and form submissions. A meta CSP cannot enforce `frame-ancestors`, and GitHub Pages repository files cannot configure arbitrary response headers. The deployed response-header policy (including HSTS, `X-Content-Type-Options`, `Referrer-Policy`, and `Permissions-Policy`) must be checked at the hosting layer and is not claimed as verified by this repository change.
