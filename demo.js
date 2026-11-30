@@ -8,6 +8,9 @@
   const maxFileSize = 1024 * 1024;
   const maxConversationMessages = 300;
   const maxGeneratedTokens = 2048;
+  const maxHistoryContextChars = 48000;
+  const maxStreamLineChars = 16384;
+  const maxStreamBufferChars = 32768;
   const views = ['Home', 'Chat', 'Perspectives', 'Projects', 'Library', 'Settings'];
   const taskIdeas = ['Define the question', 'Review the sample outline', 'Revise the draft'];
   const perspectiveLenses = {
@@ -55,7 +58,7 @@
   let state = fresh();
   let aiConfig = { url: defaultOllamaUrl, model: '', enabled: false };
   let aiModels = [];
-  let aiConnection = { status: 'disconnected', message: 'Connect to Ollama to use a real local model.' };
+  let aiConnection = { status: 'disconnected', message: 'Connect to Ollama to use a real model.' };
   let aiBusy = false;
   let aiAbortController = null;
   let aiStopRequested = false;
@@ -64,6 +67,8 @@
   let panelTab = 'Tasks';
   let toastTimer;
   let storageWarning = '';
+  let recoveryBackup = null;
+  let recoveryRequired = false;
   let perspectiveQuestion = 'How should a city decide where to add more street trees?';
   let selectedPerspectives = Object.keys(perspectiveLenses);
   let perspectiveResult = null;
@@ -171,9 +176,16 @@
     };
   }
 
-  function save() {
+  function save(replaceRecoveryBackup = false) {
+    if (recoveryRequired && !replaceRecoveryBackup) {
+      storageWarning = 'Saved project data could not be read and has been preserved. Download the recovery backup or explicitly replace it before saving new changes.';
+      updatePrivacy();
+      toast(storageWarning);
+      return false;
+    }
     try {
       localStorage.setItem(storageKey, JSON.stringify(state));
+      if (replaceRecoveryBackup) { recoveryBackup = null; recoveryRequired = false; }
       storageWarning = '';
       updatePrivacy();
       return true;
@@ -186,13 +198,18 @@
   }
 
   function load() {
+    let saved = null;
     try {
-      const saved = localStorage.getItem(storageKey);
+      saved = localStorage.getItem(storageKey);
       if (saved) state = normalize(JSON.parse(saved));
       else { save(); }
     } catch (error) {
+      recoveryRequired = true;
+      recoveryBackup = typeof saved === 'string' ? saved : null;
       state = fresh();
-      storageWarning = 'Saved demo data could not be read. Restore the sample or clear browser data in Settings.';
+      storageWarning = recoveryBackup !== null
+        ? 'Saved project data could not be read. The original stored text has been preserved. Download the recovery backup before replacing it.'
+        : 'Saved project data could not be read. Automatic saving is paused because the original data could not be inspected.';
       toast(storageWarning);
     }
     setTheme(state.theme);
@@ -201,8 +218,10 @@
   function updatePrivacy() {
     const label = $('privacyStatus');
     const settingsLabel = $('settingsPrivacyStatus');
+    const remoteServer = !isLoopbackHost(new URL(aiConfig.url).hostname);
+    const destination = remoteServer ? 'remote Ollama server' : 'local Ollama server';
     const message = storageWarning || (aiConnection.status === 'connected'
-      ? `Projects stay in this browser. Chat prompts and recent conversation context are sent to your configured Ollama server at ${aiConfig.url}.`
+      ? `Projects stay in this browser. Chat prompts and recent conversation context are sent to your ${destination} at ${aiConfig.url}.`
       : 'Projects stay in this browser. No prompts are sent anywhere until you connect an AI model.');
     if (label) label.textContent = message;
     if (settingsLabel) settingsLabel.textContent = message;
@@ -215,7 +234,14 @@
       if (typeof saved.url === 'string') aiConfig.url = validateOllamaUrl(saved.url);
       if (typeof saved.model === 'string' && saved.model.length <= 200) aiConfig.model = saved.model;
       aiConfig.enabled = saved.enabled === true;
-      if (aiConfig.enabled) aiConnection = { status: 'connecting', message: 'Checking your saved Ollama connection...' };
+      const savedRemote = !isLoopbackHost(new URL(aiConfig.url).hostname);
+      if (aiConfig.enabled && savedRemote) {
+        aiConfig.enabled = false;
+        aiConnection = { status: 'disconnected', message: `Saved remote endpoint ${aiConfig.url} was not reconnected. Select Connect and find models to review the destination and confirm again.` };
+        saveAIConfig();
+      } else if (aiConfig.enabled) {
+        aiConnection = { status: 'connecting', message: 'Checking your saved local Ollama connection...' };
+      }
     } catch {
       aiConfig = { url: defaultOllamaUrl, model: '', enabled: false };
       aiConnection = { status: 'disconnected', message: 'Saved AI settings were invalid and have been reset.' };
@@ -258,12 +284,13 @@
     const cancel = $('cancelAI');
     const connected = aiConnection.status === 'connected' && aiConfig.enabled && Boolean(aiConfig.model);
     if (badge) {
-      badge.textContent = connected ? `AI connected · ${aiConfig.model}` : (aiConnection.status === 'connecting' ? 'Connecting to AI...' : 'Sample mode');
+      badge.textContent = connected ? `${isLoopbackHost(new URL(aiConfig.url).hostname) ? 'Local' : 'Remote'} AI connected · ${aiConfig.model}` : (aiConnection.status === 'connecting' ? 'Connecting to AI...' : 'Sample mode');
       badge.classList.toggle('connected', connected);
     }
     if (composerStatus) {
+      const remoteServer = !isLoopbackHost(new URL(aiConfig.url).hostname);
       composerStatus.textContent = connected
-        ? `Live local AI · ${aiConfig.model}`
+        ? `Live ${remoteServer ? 'remote' : 'local'} AI · ${aiConfig.model}`
         : 'Sample mode · connect Ollama in Settings for live AI';
     }
     if (sendButton) sendButton.disabled = aiBusy;
@@ -278,7 +305,12 @@
     try {
       const requestedUrl = validateOllamaUrl(urlField ? urlField.value : aiConfig.url);
       const remoteServer = !isLoopbackHost(new URL(requestedUrl).hostname);
-      if (remoteServer && !silent && !confirm(`You are connecting to a remote Ollama server (${requestedUrl}). Prompts, recent conversation context, and (in Documents/Create modes) up to 8,000 characters of your current draft will be sent to that server. Continue only if you trust it and it uses HTTPS.`)) return;
+      if (remoteServer && (silent || !confirm(`Remote AI privacy confirmation\n\nDestination: ${new URL(requestedUrl).host}\n\nYour prompts, recent conversation context, and (in Documents/Create modes) up to 8,000 characters of your current draft will be sent directly to this remote server. Prism does not operate or authenticate this server. Continue only if you control or trust it and it uses HTTPS.`))) {
+        aiConfig.enabled = false;
+        aiConnection = { status: 'disconnected', message: `Remote endpoint ${requestedUrl} requires your explicit confirmation before Prism can connect or send prompts.` };
+        updateAIChrome();
+        return;
+      }
       aiConfig.url = requestedUrl;
       aiConnection = { status: 'connecting', message: 'Checking Ollama and discovering installed models...' };
       updateAIChrome();
@@ -336,7 +368,7 @@
     aiConnection = { status: 'disconnected', message: 'Disconnected. Your saved projects and drafts remain in this browser.' };
     saveAIConfig();
     render();
-    toast('Local AI disconnected.');
+    toast('Ollama disconnected.');
   }
 
   function updateStreamingMessage(project, message, messageIndex) {
@@ -361,12 +393,17 @@
       system.push(`Current project draft (may be empty):\n${project.draft.slice(0, 8000)}`);
     }
     const history = project.messages.slice(0, -1).slice(-18).filter((item) => typeof item.text === 'string' && item.text.trim());
+    let remaining = maxHistoryContextChars;
+    const boundedHistory = [];
+    for (const item of history.slice().reverse()) {
+      if (remaining <= 0) break;
+      const content = item.text.slice(-remaining);
+      remaining -= content.length;
+      boundedHistory.unshift({ role: item.role === 'You' ? 'user' : 'assistant', content });
+    }
     return [
       { role: 'system', content: system.join('\n\n') },
-      ...history.map((item) => ({
-        role: item.role === 'You' ? 'user' : 'assistant',
-        content: item.text.slice(0, 10000)
-      }))
+      ...boundedHistory
     ];
   }
 
@@ -375,6 +412,7 @@
     aiAbortController = controller;
     aiStopRequested = false;
     const timeout = setTimeout(() => controller.abort(), 180000);
+    let reader = null;
     try {
       const response = await fetch(`${aiConfig.url}/api/chat`, {
         method: 'POST',
@@ -394,13 +432,19 @@
         throw new Error(detail || `Ollama returned HTTP ${response.status}.`);
       }
       if (!response.body || !response.body.getReader) throw new Error('This browser does not support streamed responses. Try a current version of Edge or Chrome.');
-      const reader = response.body.getReader();
+      reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
       const consume = (line) => {
         if (!line.trim()) return;
+        if (line.length > maxStreamLineChars) throw new Error('Ollama returned an oversized stream record. The response was stopped.');
         const chunk = JSON.parse(line);
-        if (chunk.error) throw new Error(chunk.error);
+        if (!chunk || typeof chunk !== 'object' || Array.isArray(chunk)) throw new Error('Ollama returned an invalid stream record.');
+        if (typeof chunk.error === 'string' && chunk.error) throw new Error(chunk.error);
+        if (chunk.message !== undefined && (!chunk.message || typeof chunk.message !== 'object' || Array.isArray(chunk.message) ||
+            (chunk.message.content !== undefined && typeof chunk.message.content !== 'string'))) {
+          throw new Error('Ollama returned an invalid message record.');
+        }
         const part = chunk.message && typeof chunk.message.content === 'string' ? chunk.message.content : '';
         if (part && assistantMessage.text.length < 10000) {
           assistantMessage.text += part.slice(0, 10000 - assistantMessage.text.length);
@@ -411,15 +455,22 @@
         const { value, done } = await reader.read();
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
+        if (buffer.length > maxStreamBufferChars) throw new Error('Ollama stream buffer exceeded the safety limit. The response was stopped.');
         const records = buffer.split('\n');
         buffer = records.pop() || '';
         records.forEach(consume);
+        if (buffer.length > maxStreamLineChars) throw new Error('Ollama returned an oversized stream record. The response was stopped.');
       }
       buffer += decoder.decode();
+      if (buffer.length > maxStreamLineChars) throw new Error('Ollama returned an oversized final stream record.');
       if (buffer.trim()) consume(buffer);
       if (!assistantMessage.text.trim()) throw new Error('Ollama returned an empty response. Check that the selected model is available.');
     } finally {
       clearTimeout(timeout);
+      if (reader) {
+        try { await reader.cancel(); } catch {}
+        try { reader.releaseLock(); } catch {}
+      }
       if (aiAbortController === controller) aiAbortController = null;
     }
   }
@@ -532,12 +583,13 @@
     let html = '';
     if (screen === 'Home') {
       const aiReady = aiConnection.status === 'connected' && aiConfig.enabled;
+      const aiRemote = !isLoopbackHost(new URL(aiConfig.url).hostname);
       html = `<section class="home-hero">
         <div class="hero-kicker">RESEARCH · WRITING · YOUR AI</div>
         <h1>Turn your research into work that is ready to move forward.</h1>
-        <p>Keep questions, notes, conversations, and drafts in one focused workspace. Connect your own local AI model when you want real assistance.</p>
-        <div class="hero-status"><span class="status-dot ${aiReady ? 'live' : ''}"></span><strong>${aiReady ? 'Local AI is connected' : 'Workspace ready'}</strong><span>${aiReady ? esc(aiConfig.model) : 'Connect Ollama to turn on live AI'}</span></div>
-        <div class="toolbar">${button('Open Prism Chat', 'openChat', 'class="primary"')}${button(aiReady ? 'AI connection settings' : 'Connect local AI', 'openAISettings')}${button('Create a project', 'newProject')}</div>
+        <p>Keep questions, notes, conversations, and drafts in one focused workspace. Connect your own Ollama model when you want real assistance.</p>
+        <div class="hero-status"><span class="status-dot ${aiReady ? 'live' : ''}"></span><strong>${aiReady ? `${aiRemote ? 'Remote' : 'Local'} AI is connected` : 'Workspace ready'}</strong><span>${aiReady ? esc(aiConfig.model) : 'Connect Ollama to turn on live AI'}</span></div>
+        <div class="toolbar">${button('Open Prism Chat', 'openChat', 'class="primary"')}${button(aiReady ? 'AI connection settings' : 'Connect Ollama', 'openAISettings')}${button('Create a project', 'newProject')}</div>
       </section>
       <div class="grid">
         <article class="card"><div class="card-icon">01</div><h2>Research with structure</h2><p>Shape a question, keep source notes together, and build a plan that separates evidence from assumptions.</p>${button('Open research chat', 'openChat')}</article>
@@ -552,7 +604,7 @@
     } else if (screen === 'Chat') {
       html = project.messages.length ? project.messages.map((message, index) =>
         `<article class="message ${message.role === 'You' ? 'user' : ''}" data-message-index="${index}"><div class="who">${esc(message.role)}</div><div class="body">${esc(message.text)}</div></article>`
-      ).join('') : `<div class="page"><h1>What are you working on?</h1><p>Ask a question, plan a research workflow, or work on your current draft. Connect Ollama in Settings for live model responses.</p><div class="grid">${button('Plan a research question', 'openChat', 'class="primary"')}${button('Connect local AI', 'openAISettings')}</div></div>`;
+      ).join('') : `<div class="page"><h1>What are you working on?</h1><p>Ask a question, plan a research workflow, or work on your current draft. Connect Ollama in Settings for live model responses.</p><div class="grid">${button('Plan a research question', 'openChat', 'class="primary"')}${button('Connect Ollama', 'openAISettings')}</div></div>`;
     } else if (screen === 'Perspectives') {
       html = renderPerspectiveView();
     } else if (screen === 'Projects') {
@@ -563,10 +615,13 @@
       const modelOptions = aiModels.length
         ? aiModels.map((name) => `<option value="${esc(name)}" ${name === aiConfig.model ? 'selected' : ''}>${esc(name)}</option>`).join('')
         : `<option value="${esc(aiConfig.model)}">${aiConfig.model ? `Saved model: ${esc(aiConfig.model)} (reconnect to verify)` : 'Connect to discover installed models'}</option>`;
-      html = `<h1>Settings</h1><p>Connect a model, manage your local workspace, and control how Prism stores your work.</p>
+      const recoveryNotice = recoveryRequired
+        ? `<div class=\"notice\" role=\"alert\"><strong>Saved data recovery required.</strong> Prism paused automatic saving to protect the original data. ${recoveryBackup !== null ? button('Download preserved recovery backup', 'exportRecovery') : 'The browser did not allow Prism to read a raw backup.'} ${button('Replace with a fresh sample', 'restoreSample')}</div>`
+        : '';
+      html = `<h1>Settings</h1><p>Connect a local Ollama model or a trusted remote HTTPS endpoint, manage your workspace, and control how Prism stores your work.</p>${recoveryNotice}
         <section class="card ai-connect-card">
-          <div class="ai-card-top"><div><div class="hero-kicker">OPTIONAL LOCAL AI</div><h2>Connect your own model</h2></div><span id="settingsAIStatus" class="status-chip ${aiConnection.status}">${aiConnection.status === 'connected' ? 'Connected' : aiConnection.status === 'connecting' ? 'Connecting' : aiConnection.status === 'error' ? 'Needs attention' : 'Not connected'}</span></div>
-          <p>Prism connects directly to Ollama running on your computer. Your model runs locally, and this browser page does not need a cloud API key.</p>
+          <div class="ai-card-top"><div><div class="hero-kicker">OPTIONAL LOCAL OR REMOTE AI</div><h2>Connect your own model</h2></div><span id="settingsAIStatus" class="status-chip ${aiConnection.status}">${aiConnection.status === 'connected' ? 'Connected' : aiConnection.status === 'connecting' ? 'Connecting' : aiConnection.status === 'error' ? 'Needs attention' : 'Not connected'}</span></div>
+          <p>Prism connects directly to the Ollama address you enter. Local loopback connections stay on this computer. Remote connections require HTTPS and a fresh confirmation each time you reconnect. This browser page does not need a cloud API key.</p>
           <label class="field" for="ollamaUrl">Ollama server address<input id="ollamaUrl" type="url" spellcheck="false" autocomplete="url" value="${esc(aiConfig.url)}" placeholder="http://localhost:11434"></label>
           <label class="field" for="ollamaModel">Installed model<select id="ollamaModel" ${aiModels.length ? '' : 'disabled'}>${modelOptions}</select></label>
           <div class="toolbar">${button('Connect and find models', 'connectAI', 'class="primary"')}${button('Disconnect', 'disconnectAI', aiConfig.enabled ? '' : 'disabled')}</div>
@@ -735,7 +790,7 @@
     const imported = normalize(JSON.parse(await file.text()));
     const previous = state;
     state = imported;
-    if (!save()) {
+    if (!save(recoveryRequired)) {
       state = previous;
       throw new Error('The imported data could not be saved in this browser.');
     }
@@ -826,7 +881,7 @@
     }
     else if (action === 'privacy') {
       showDialog('Browser workspace privacy', aiConnection.status === 'connected'
-        ? `Projects and drafts are saved in this browser. When you use live chat, your prompt and recent conversation context are sent to your configured Ollama server at ${aiConfig.url}. Prism does not proxy those prompts through a Prism backend. No API key is stored by this page. This browser preview does not perform web search or verify citations.`
+        ? `Projects and drafts are saved in this browser. When you use live chat, your prompt and recent conversation context are sent to your ${!isLoopbackHost(new URL(aiConfig.url).hostname) ? 'remote' : 'local'} Ollama server at ${aiConfig.url}. Prism does not proxy those prompts through a Prism backend. No API key is stored by this page. This browser preview does not perform web search or verify citations.`
         : 'Projects and drafts are saved in this browser. No prompts are sent anywhere until you connect a model. If you connect Ollama, your prompt and recent conversation context are sent directly to the configured Ollama server. No API key is stored by this page.');
     }
     else if (action === 'share') shareDemo();
@@ -842,10 +897,18 @@
     else if (action === 'exportDraft') download('prism-draft.md', project.draft, 'text/markdown;charset=utf-8');
     else if (action === 'exportChat') download('prism-conversation.md', project.messages.map((message) => `## ${message.role}\n\n${message.text}`).join('\n\n'), 'text/markdown;charset=utf-8');
     else if (action === 'exportJSON') exportProject();
+    else if (action === 'exportRecovery') {
+      if (recoveryBackup === null) return toast('No preserved recovery backup is available.');
+      download('prism-recovery-backup.json', recoveryBackup, 'application/json');
+      toast('Preserved raw recovery backup downloaded. Keep it before replacing saved data.');
+    }
     else if (action === 'importJSON') $('jsonFile').click();
     else if (action === 'restoreSample') {
-      if (!confirm('Replace all saved demo projects with the fictional starter sample?')) return;
-      state = fresh(); save(); setTheme(state.theme); render(); toast('Fictional sample restored.');
+      if (!confirm('Replace saved demo data with the fictional starter sample? Download the preserved recovery backup first if you need the unreadable original data.')) return;
+      const previous = state;
+      state = fresh();
+      if (!save(true)) { state = previous; return; }
+      setTheme(state.theme); render(); toast('Fictional sample restored.');
     } else if (action === 'clearData') {
       if (!confirm('Clear all Prism demo data from this browser and start blank? This cannot be undone.')) return;
       try {
@@ -853,9 +916,11 @@
         localStorage.removeItem(storageKey);
       } catch { return toast('Browser storage could not be cleared. Check your browser settings.'); }
       if (aiAbortController) { aiStopRequested = true; aiAbortController.abort(); }
+      recoveryBackup = null;
+      recoveryRequired = false;
       aiConfig = { url: defaultOllamaUrl, model: '', enabled: false };
       aiModels = [];
-      aiConnection = { status: 'disconnected', message: 'Connect to Ollama to use a real local model.' };
+      aiConnection = { status: 'disconnected', message: 'Connect to Ollama to use a real model.' };
       state = { ...fresh(), projects: [blankProject('My project')] };
       if (!save()) { setTheme(state.theme); render(); return; }
       screen = 'Home'; render(); toast('Demo data and saved AI connection settings cleared.');

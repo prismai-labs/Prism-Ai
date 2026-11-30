@@ -51,7 +51,7 @@ class BrowserAIContractTests(unittest.TestCase):
         source = (ROOT / "demo.js").read_text(encoding="utf-8")
         self.assertIn("parsed.protocol === 'http:' && !isLoopbackHost(parsed.hostname)", source)
         self.assertIn("const remoteServer = !isLoopbackHost(new URL(requestedUrl).hostname);", source)
-        self.assertIn("Continue only if you trust it and it uses HTTPS.", source)
+        self.assertIn("Continue only if you control or trust it and it uses HTTPS.", source)
 
     def test_ollama_generation_has_an_explicit_token_cap(self) -> None:
         source = (ROOT / "demo.js").read_text(encoding="utf-8")
@@ -64,6 +64,39 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn("if (!save()) {", project_form)
         self.assertIn("state.projects.pop(); state.active = previousActive;", project_form)
         self.assertIn("current().name = previousName;", project_form)
+
+    def test_remote_ai_never_reconnects_without_fresh_consent(self) -> None:
+        source = (ROOT / "demo.js").read_text(encoding="utf-8")
+        self.assertIn("if (aiConfig.enabled && savedRemote)", source)
+        self.assertIn("if (remoteServer && (silent || !confirm(", source)
+        self.assertIn("requires your explicit confirmation", source)
+        self.assertIn("Live ${remoteServer ? 'remote' : 'local'} AI", source)
+
+    def test_corrupt_saved_data_is_preserved_and_exportable(self) -> None:
+        source = (ROOT / "demo.js").read_text(encoding="utf-8")
+        self.assertIn("let recoveryBackup = null;", source)
+        self.assertIn("recoveryBackup = typeof saved === 'string' ? saved : null;", source)
+        self.assertIn("let recoveryRequired = false;", source)
+        self.assertIn("if (recoveryRequired && !replaceRecoveryBackup)", source)
+        self.assertIn("const recoveryNotice = recoveryRequired", source)
+        self.assertIn("download('prism-recovery-backup.json', recoveryBackup", source)
+        self.assertIn("save(true)", source)
+
+    def test_stream_parser_bounds_records_and_cancels_reader(self) -> None:
+        source = (ROOT / "demo.js").read_text(encoding="utf-8")
+        self.assertIn("const maxStreamLineChars = 16384;", source)
+        self.assertIn("const maxStreamBufferChars = 32768;", source)
+        self.assertIn("buffer.length > maxStreamBufferChars", source)
+        self.assertIn("await reader.cancel()", source)
+        self.assertIn("reader.releaseLock()", source)
+
+    def test_page_has_restrictive_csp_without_meta_frame_ancestors(self) -> None:
+        page = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn("Content-Security-Policy", page)
+        self.assertIn("object-src 'none'", page)
+        self.assertIn("base-uri 'self'", page)
+        self.assertNotIn("frame-ancestors", page)
+        self.assertIn("strict-origin-when-cross-origin", page)
 
 
 if __name__ == "__main__":
