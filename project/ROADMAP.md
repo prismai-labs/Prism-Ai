@@ -8,7 +8,7 @@ Prism has two companion Windows applications:
 
 - **Prism Chat** organizes research projects, conversations, source material, and Markdown notes.
 - **Prism Studio** supports LaTeX writing, project import and export, and PDF compilation.
-- **The browser demo** is a separate, local-only preview with scripted examples. It does not connect to AI or search the web. See the [demo guide](../docs/browser-demo.md).
+- **The browser demo** is a separate preview with local projects and optional direct Ollama chat. It uses scripted examples unless live Ollama is connected, and it does not search the web or verify sources. See the [demo guide](../docs/browser-demo.md).
 
 ## Current validation gaps
 
