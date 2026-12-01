@@ -1,12 +1,25 @@
 """Contract checks for the static browser workspace's local AI integration."""
 
 from pathlib import Path
+import base64
+import hashlib
+import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class BrowserAIContractTests(unittest.TestCase):
+    @staticmethod
+    def _contrast(first: str, second: str) -> float:
+        def luminance(color: str) -> float:
+            channels = [int(color[index:index + 2], 16) / 255 for index in (1, 3, 5)]
+            linear = [value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4 for value in channels]
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+        bright, dark = sorted((luminance(first), luminance(second)), reverse=True)
+        return (bright + 0.05) / (dark + 0.05)
+
     def test_browser_client_uses_ollama_api_without_cloud_keys(self) -> None:
         source = (ROOT / "demo.js").read_text(encoding="utf-8")
         self.assertIn("/api/tags", source)
@@ -91,12 +104,109 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn("reader.releaseLock()", source)
 
     def test_page_has_restrictive_csp_without_meta_frame_ancestors(self) -> None:
-        page = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn("Content-Security-Policy", page)
-        self.assertIn("object-src 'none'", page)
-        self.assertIn("base-uri 'self'", page)
-        self.assertNotIn("frame-ancestors", page)
-        self.assertIn("strict-origin-when-cross-origin", page)
+        for relative in ("index.html", "demo/index.html", "docs/index.html"):
+            with self.subTest(page=relative):
+                page = (ROOT / relative).read_text(encoding="utf-8")
+                self.assertIn("Content-Security-Policy", page)
+                self.assertIn("style-src-attr 'none'", page)
+                self.assertNotIn("'unsafe-inline'", page)
+                self.assertNotIn("http://[::1]:11434", page)
+                self.assertIn("object-src 'none'", page)
+                self.assertIn("base-uri 'self'", page)
+                self.assertNotIn("frame-ancestors", page)
+                self.assertIn("strict-origin-when-cross-origin", page)
+                self.assertNotIn(' style="', page)
+                self.assertIn('maxlength="10000"', page)
+                self.assertIn('aria-describedby="composerLimitHint"', page)
+
+    def test_ipv6_loopback_is_normalized_to_a_csp_allowed_origin(self) -> None:
+        source = (ROOT / "demo.js").read_text(encoding="utf-8")
+        self.assertIn("parsed.hostname === '[::1]') parsed.hostname = 'localhost'", source)
+
+    def test_external_new_tab_links_prevent_tabnabbing(self) -> None:
+        for relative in ("index.html", "demo/index.html", "docs/index.html"):
+            with self.subTest(page=relative):
+                page = (ROOT / relative).read_text(encoding="utf-8")
+                links = re.findall(r"<a\b[^>]*target=\"_blank\"[^>]*>", page)
+                self.assertTrue(links)
+                self.assertTrue(all('rel="noopener noreferrer"' in link for link in links))
+
+    def test_inline_style_hashes_match_the_csp(self) -> None:
+        for relative in ("index.html", "demo/index.html", "docs/index.html"):
+            with self.subTest(page=relative):
+                page = (ROOT / relative).read_text(encoding="utf-8")
+                policy = re.search(r"style-src ([^;]+)", page)
+                self.assertIsNotNone(policy)
+                allowed_hashes = set(re.findall(r"'sha256-[^']+'", policy.group(1)))
+                styles = re.findall(r"<style>(.*?)</style>", page, re.DOTALL)
+                self.assertTrue(styles)
+                for style in styles:
+                    digest = base64.b64encode(hashlib.sha256(style.encode("utf-8")).digest()).decode("ascii")
+                    self.assertIn(f"'sha256-{digest}'", allowed_hashes)
+
+    def test_model_discovery_rejects_redirects_and_oversized_responses(self) -> None:
+        source = (ROOT / "demo.js").read_text(encoding="utf-8")
+        self.assertIn("const maxTagsResponseChars = 1048576;", source)
+        self.assertIn("redirect: 'error'", source)
+        self.assertIn("responseText.length > maxTagsResponseChars", source)
+        self.assertIn("maxDiscoveredModels", source)
+
+    def test_user_feedback_has_save_undo_retry_and_reduced_motion_support(self) -> None:
+        source = (ROOT / "demo.js").read_text(encoding="utf-8")
+        styles = (ROOT / "demo.css").read_text(encoding="utf-8")
+        self.assertIn("Saved in this browser", source)
+        self.assertIn("label: 'Undo'", source)
+        self.assertIn("button('Retry connection', 'retryAI'", source)
+        self.assertIn("function retryLastResponse()", source)
+        self.assertIn("chatSubmitting", source)
+        self.assertIn("importBusy", source)
+        self.assertIn("addEventListener('offline'", source)
+        self.assertIn("@media (prefers-reduced-motion: reduce)", styles)
+        self.assertIn("prism-thinking", styles)
+        self.assertIn("loading-skeleton", source)
+        self.assertIn("prism-skeleton", styles)
+
+    def test_theme_switch_and_design_tokens_are_available(self) -> None:
+        source = (ROOT / "demo.js").read_text(encoding="utf-8")
+        styles = (ROOT / "demo.css").read_text(encoding="utf-8")
+        self.assertIn("function updateThemeToggle()", source)
+        self.assertIn("action === 'toggleTheme'", source)
+        self.assertIn("prefers-color-scheme: light", source)
+        self.assertIn("--space-1: 4px", styles)
+        self.assertIn("--space-2: 8px", styles)
+        self.assertIn("--radius-lg:", styles)
+        self.assertIn("--shadow-md:", styles)
+        self.assertIn("--duration-normal:", styles)
+
+    def test_ai_code_blocks_are_escaped_and_copyable(self) -> None:
+        source = (ROOT / "demo.js").read_text(encoding="utf-8")
+        self.assertIn("function renderMessageText(value)", source)
+        self.assertIn("${esc(code)}</code>", source)
+        self.assertIn('data-action="copyCode"', source)
+        self.assertIn("Clipboard access failed.", source)
+
+    def test_theme_text_colors_meet_wcag_aa(self) -> None:
+        styles = (ROOT / "demo.css").read_text(encoding="utf-8")
+        dark_block = re.search(r":root \{(.*?)\n\}", styles, re.DOTALL)
+        light_block = re.search(r'\[data-theme="light"\] \{(.*?)\n\}', styles, re.DOTALL)
+        self.assertIsNotNone(dark_block)
+        self.assertIsNotNone(light_block)
+        dark = dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{6})", dark_block.group(1)))
+        light = dark.copy()
+        light.update(dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{6})", light_block.group(1))))
+        for theme, colors in (("dark", dark), ("light", light)):
+            for foreground in ("text", "muted", "accent", "focus-ring"):
+                for background in ("bg", "surface", "raised"):
+                    with self.subTest(theme=theme, foreground=foreground, background=background):
+                        self.assertGreaterEqual(
+                            self._contrast(colors[foreground], colors[background]),
+                            4.5
+                        )
+            for foreground in ("success", "warning", "danger"):
+                with self.subTest(theme=theme, foreground=foreground):
+                    self.assertGreaterEqual(self._contrast(colors[foreground], colors["surface"]), 4.5)
+            self.assertGreaterEqual(self._contrast(colors["ink"], colors["accent"]), 4.5)
+            self.assertGreaterEqual(self._contrast(colors["toast-check"], colors["text"]), 4.5)
 
 
 if __name__ == "__main__":

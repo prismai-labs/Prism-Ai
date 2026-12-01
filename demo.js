@@ -11,6 +11,8 @@
   const maxHistoryContextChars = 48000;
   const maxStreamLineChars = 16384;
   const maxStreamBufferChars = 32768;
+  const maxTagsResponseChars = 1048576;
+  const maxDiscoveredModels = 100;
   const views = ['Home', 'Chat', 'Perspectives', 'Projects', 'Library', 'Settings'];
   const taskIdeas = ['Define the question', 'Review the sample outline', 'Revise the draft'];
   const perspectiveLenses = {
@@ -62,6 +64,9 @@
   let aiBusy = false;
   let aiAbortController = null;
   let aiStopRequested = false;
+  let aiConnecting = false;
+  let chatSubmitting = false;
+  let importBusy = false;
   let screen = 'Home';
   let mode = 'Ask';
   let panelTab = 'Tasks';
@@ -73,18 +78,70 @@
   let selectedPerspectives = Object.keys(perspectiveLenses);
   let perspectiveResult = null;
   let perspectiveSaved = false;
+  let saveStatus = 'Saved in this browser';
+  let dialogReturnFocus = null;
+  let mobileMenuReturnFocus = null;
 
   const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
+  function renderMessageText(value) {
+    const text = String(value);
+    const fence = /```([^\n`]*)\n([\s\S]*?)```/g;
+    let output = '';
+    let cursor = 0;
+    let match;
+    while ((match = fence.exec(text))) {
+      output += esc(text.slice(cursor, match.index));
+      const language = match[1].trim() || 'Code';
+      const code = match[2].replace(/\n$/, '');
+      output += `<div class="code-block"><div class="code-block-header"><span>${esc(language)}</span><button type="button" data-action="copyCode" aria-label="Copy code block">Copy</button></div><pre><code>${esc(code)}</code></pre></div>`;
+      cursor = fence.lastIndex;
+    }
+    return output + esc(text.slice(cursor));
+  }
   const current = () => state.projects[state.active];
   const wordCount = (text) => text.trim() ? text.trim().split(/\s+/).length : 0;
   const button = (label, action, extra = '') => `<button data-action="${action}" ${extra}>${esc(label)}</button>`;
-  const toast = (message) => {
-    $('toast').textContent = message;
-    $('toast').hidden = false;
+  const setSaveStatus = (message, state = 'saved') => {
+    saveStatus = message;
+    let status = $('saveStatus');
+    if (!status) {
+      const header = document.querySelector('.top');
+      if (header) {
+        status = document.createElement('span');
+        status.id = 'saveStatus';
+        status.className = 'save-status';
+        status.setAttribute('role', 'status');
+        status.setAttribute('aria-live', 'polite');
+        const badge = $('connectionBadge');
+        header.insertBefore(status, badge || null);
+      }
+    }
+    if (status) {
+      status.textContent = message;
+      status.dataset.state = state;
+    }
+  };
+  const toast = (message, action) => {
+    const notice = $('toast');
+    notice.replaceChildren(document.createTextNode(message));
+    notice.classList.toggle('success', /saved|restored|imported|exported|copied|connected|deleted|added/i.test(message));
+    if (action) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'toast-action';
+      button.textContent = action.label;
+      button.addEventListener('click', () => {
+        clearTimeout(toastTimer);
+        notice.hidden = true;
+        action.run();
+      }, { once: true });
+      notice.append(button);
+    }
+    notice.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { $('toast').hidden = true; }, 4500);
+    toastTimer = setTimeout(() => { notice.hidden = true; }, action ? 8000 : 4500);
   };
   const blankProject = (name) => ({
     id: crypto.randomUUID ? crypto.randomUUID() : `project-${Date.now()}`,
@@ -179,22 +236,48 @@
   function save(replaceRecoveryBackup = false) {
     if (recoveryRequired && !replaceRecoveryBackup) {
       storageWarning = 'Saved project data could not be read and has been preserved. Download the recovery backup or explicitly replace it before saving new changes.';
+      setSaveStatus('Not saved · recover the original data first', 'error');
       updatePrivacy();
       toast(storageWarning);
       return false;
     }
+    setSaveStatus('Saving…', 'saving');
     try {
       localStorage.setItem(storageKey, JSON.stringify(state));
       if (replaceRecoveryBackup) { recoveryBackup = null; recoveryRequired = false; }
       storageWarning = '';
+      setSaveStatus('Saved in this browser');
       updatePrivacy();
       return true;
     } catch (error) {
       storageWarning = 'This browser could not save the latest changes. Check storage or privacy settings.';
+      setSaveStatus('Could not save · check browser storage', 'error');
       updatePrivacy();
       toast(storageWarning);
       return false;
     }
+  }
+
+  async function retryLastResponse() {
+    if (aiBusy || chatSubmitting) return;
+    if (!aiConfig.enabled || aiConnection.status !== 'connected') {
+      return toast('Reconnect to Ollama in Settings before retrying this response.');
+    }
+    const messages = current().messages;
+    const failed = messages[messages.length - 1];
+    const prompt = messages[messages.length - 2];
+    if (!failed || failed.role !== 'Prism · connection issue' || !prompt || prompt.role !== 'You') {
+      return toast('There is no interrupted response to retry.');
+    }
+    const removed = messages.splice(-2, 2);
+    if (!save()) {
+      messages.push(...removed);
+      return;
+    }
+    chatSubmitting = true;
+    updateAIChrome();
+    try { await submitChat(prompt.text); }
+    finally { chatSubmitting = false; updateAIChrome(); }
   }
 
   function load() {
@@ -202,7 +285,11 @@
     try {
       saved = localStorage.getItem(storageKey);
       if (saved) state = normalize(JSON.parse(saved));
-      else { save(); }
+      else {
+        if (typeof window !== 'undefined' && window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: light)').matches) state.theme = 'light';
+        save();
+      }
     } catch (error) {
       recoveryRequired = true;
       recoveryBackup = typeof saved === 'string' ? saved : null;
@@ -210,8 +297,10 @@
       storageWarning = recoveryBackup !== null
         ? 'Saved project data could not be read. The original stored text has been preserved. Download the recovery backup before replacing it.'
         : 'Saved project data could not be read. Automatic saving is paused because the original data could not be inspected.';
+      setSaveStatus('Recovery needed · automatic saving paused', 'error');
       toast(storageWarning);
     }
+    if (!recoveryRequired) setSaveStatus(saveStatus);
     setTheme(state.theme);
   }
 
@@ -273,6 +362,7 @@
     if (parsed.protocol === 'http:' && !isLoopbackHost(parsed.hostname)) {
       throw new Error('Remote Ollama servers must use HTTPS. For a local server, use http://localhost:11434.');
     }
+    if (parsed.protocol === 'http:' && parsed.hostname === '[::1]') parsed.hostname = 'localhost';
     return parsed.origin;
   }
 
@@ -293,9 +383,19 @@
         ? `Live ${remoteServer ? 'remote' : 'local'} AI · ${aiConfig.model}`
         : 'Sample mode · connect Ollama in Settings for live AI';
     }
-    if (sendButton) sendButton.disabled = aiBusy;
-    if (input) input.disabled = aiBusy;
+    if (sendButton) sendButton.disabled = aiBusy || chatSubmitting;
+    if (input) input.disabled = aiBusy || chatSubmitting;
     if (cancel) cancel.hidden = !aiBusy;
+    const connect = document.querySelector('[data-action="connectAI"]');
+    if (connect) connect.disabled = aiConnecting || aiConnection.status === 'connecting';
+    document.querySelectorAll('[data-action="retryChat"]').forEach((retry) => {
+      retry.disabled = aiBusy || chatSubmitting || (typeof navigator !== 'undefined' && navigator.onLine === false);
+    });
+    const view = $('view');
+    if (view) view.setAttribute('aria-busy', String(aiBusy));
+    if (composerStatus && typeof navigator !== 'undefined' && navigator.onLine === false) {
+      composerStatus.textContent = 'Offline · reconnect to your network, then retry';
+    }
     updatePrivacy();
   }
 
@@ -312,6 +412,7 @@
         return;
       }
       aiConfig.url = requestedUrl;
+      aiConnecting = true;
       aiConnection = { status: 'connecting', message: 'Checking Ollama and discovering installed models...' };
       updateAIChrome();
       if (!silent) render();
@@ -323,13 +424,22 @@
           method: 'GET',
           headers: { Accept: 'application/json' },
           cache: 'no-store',
+          redirect: 'error',
           signal: controller.signal
         });
       } finally { clearTimeout(timeout); }
       if (!response.ok) throw new Error(`Ollama returned HTTP ${response.status}. Check that the server is running.`);
-      const payload = await response.json();
+      const contentLength = Number(response.headers && response.headers.get('content-length'));
+      if (Number.isFinite(contentLength) && contentLength > maxTagsResponseChars) {
+        throw new Error('The model list is too large to load safely. Check the Ollama server response.');
+      }
+      const responseText = await response.text();
+      if (responseText.length > maxTagsResponseChars) {
+        throw new Error('The model list is too large to load safely. Check the Ollama server response.');
+      }
+      const payload = JSON.parse(responseText);
       aiModels = Array.isArray(payload.models)
-        ? payload.models.map((item) => item && (item.name || item.model)).filter((name) => typeof name === 'string' && name.length <= 200)
+        ? payload.models.slice(0, maxDiscoveredModels).map((item) => item && (item.name || item.model)).filter((name) => typeof name === 'string' && name.length <= 200)
         : [];
       if (!aiModels.length) {
         aiConfig.enabled = false;
@@ -349,13 +459,17 @@
       aiModels = [];
       const detail = error && error.name === 'AbortError'
         ? 'Ollama did not respond within 10 seconds.'
-        : (error && error.message ? error.message : 'The browser could not reach Ollama.');
+        : (typeof navigator !== 'undefined' && navigator.onLine === false
+          ? 'Your device appears to be offline.'
+          : 'The browser could not connect to Ollama. Check the address, server, and browser access settings.');
       aiConnection = {
         status: 'error',
         message: `${detail} Start Ollama and allow https://prismai-labs.github.io in OLLAMA_ORIGINS if the browser blocks the request.`
       };
       saveAIConfig();
       if (!silent) toast('Could not connect to Ollama. Check the setup notes in Settings.');
+    } finally {
+      aiConnecting = false;
     }
     if (!silent && screen !== 'Settings') screen = 'Settings';
     render();
@@ -374,7 +488,10 @@
   function updateStreamingMessage(project, message, messageIndex) {
     if (screen !== 'Chat' || current().id !== project.id) return;
     const body = document.querySelector(`[data-message-index="${messageIndex}"] .body`);
-    if (body) body.textContent = message.text || 'Thinking...';
+    if (body) {
+      body.textContent = message.text || 'Thinking';
+      body.classList.toggle('thinking', !message.text);
+    }
     const view = $('view');
     if (view && screen === 'Chat') view.scrollTop = view.scrollHeight;
   }
@@ -418,6 +535,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson, application/json' },
         cache: 'no-store',
+        redirect: 'error',
         signal: controller.signal,
         body: JSON.stringify({
           model: aiConfig.model,
@@ -440,7 +558,7 @@
         if (line.length > maxStreamLineChars) throw new Error('Ollama returned an oversized stream record. The response was stopped.');
         const chunk = JSON.parse(line);
         if (!chunk || typeof chunk !== 'object' || Array.isArray(chunk)) throw new Error('Ollama returned an invalid stream record.');
-        if (typeof chunk.error === 'string' && chunk.error) throw new Error(chunk.error);
+        if (typeof chunk.error === 'string' && chunk.error) throw new Error('The Ollama server reported an error. Check the selected model and server logs.');
         if (chunk.message !== undefined && (!chunk.message || typeof chunk.message !== 'object' || Array.isArray(chunk.message) ||
             (chunk.message.content !== undefined && typeof chunk.message.content !== 'string'))) {
           throw new Error('Ollama returned an invalid message record.');
@@ -488,7 +606,7 @@
     const liveAI = aiConfig.enabled && aiConnection.status === 'connected' && Boolean(aiConfig.model);
     const assistantMessage = {
       role: liveAI ? `Prism · ${aiConfig.model}` : 'Prism · sample mode',
-      text: liveAI ? 'Thinking...' : reply(text)
+      text: liveAI ? '' : reply(text)
     };
     project.messages.push(assistantMessage);
     const messageIndex = project.messages.length - 1;
@@ -515,8 +633,10 @@
       assistantMessage.role = stopped ? 'Prism · response stopped' : 'Prism · connection issue';
       const detail = error && error.name === 'AbortError'
         ? (stopped ? 'Response stopped.' : 'The response timed out.')
-        : (error && error.message ? error.message : 'The connection to Ollama was interrupted.');
-      assistantMessage.text = assistantMessage.text === 'Thinking...'
+        : (typeof navigator !== 'undefined' && navigator.onLine === false
+          ? 'Your device appears to be offline.'
+          : 'The connection to Ollama was interrupted.');
+      assistantMessage.text = !assistantMessage.text.trim()
         ? `${detail} Check the Ollama server and selected model in Settings, then try again.`
         : `${assistantMessage.text}\n\n[Connection interrupted: ${detail}]`;
       save();
@@ -532,7 +652,62 @@
   function setTheme(theme) {
     state.theme = theme;
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f6f5f9' : '#0f0e15';
+    document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f5f7fb' : '#0c0e13';
+    updateThemeToggle();
+  }
+
+  function setMobileMenu(open) {
+    const sidebar = $('sidebar');
+    if (!sidebar || sidebar.classList.contains('open') === open) return;
+    if (open) {
+      mobileMenuReturnFocus = document.activeElement;
+      sidebar.classList.add('open');
+      const main = document.querySelector('.main');
+      if (main) main.inert = true;
+      let scrim = $('drawerScrim');
+      if (!scrim) {
+        scrim = document.createElement('button');
+        scrim.id = 'drawerScrim';
+        scrim.type = 'button';
+        scrim.className = 'drawer-scrim';
+        scrim.dataset.action = 'closeMenu';
+        scrim.setAttribute('aria-label', 'Close navigation');
+        document.querySelector('.shell').insertBefore(scrim, sidebar.nextSibling);
+      }
+      const firstControl = sidebar.querySelector('button, a, input, [tabindex]:not([tabindex="-1"])');
+      if (firstControl) firstControl.focus();
+    } else {
+      sidebar.classList.remove('open');
+      const main = document.querySelector('.main');
+      if (main) main.inert = false;
+      const scrim = $('drawerScrim');
+      if (scrim) scrim.remove();
+      if (mobileMenuReturnFocus && mobileMenuReturnFocus.isConnected) mobileMenuReturnFocus.focus();
+      mobileMenuReturnFocus = null;
+    }
+    document.querySelectorAll('[data-action="menu"]').forEach((button) => {
+      button.setAttribute('aria-expanded', String(open));
+    });
+  }
+
+  function updateThemeToggle() {
+    const header = document.querySelector('.top');
+    if (!header) return;
+    let toggle = $('themeToggle');
+    if (!toggle) {
+      toggle = document.createElement('button');
+      toggle.id = 'themeToggle';
+      toggle.type = 'button';
+      toggle.className = 'theme-toggle';
+      const panelButton = document.querySelector('[data-action="panel"]');
+      header.insertBefore(toggle, panelButton || null);
+    }
+    const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
+    toggle.dataset.action = 'toggleTheme';
+    toggle.textContent = state.theme === 'dark' ? '☼' : '☾';
+    toggle.setAttribute('aria-label', `Switch to ${nextTheme} theme`);
+    toggle.setAttribute('aria-pressed', String(state.theme === 'light'));
+    toggle.title = `Switch to ${nextTheme} theme`;
   }
 
   function download(name, content, type) {
@@ -564,7 +739,7 @@
     if (panelTab === 'Tasks') {
       $('panelBody').innerHTML = `<h3>Project tasks</h3>${project.tasks.map((task, index) =>
         `<div class="task"><input type="checkbox" data-task="${index}" aria-label="${esc(task.text)}" ${task.done ? 'checked' : ''}><span>${esc(task.text)}</span>${button('Remove task', 'removeTask', `data-index="${index}" aria-label="Remove ${esc(task.text)}"` )}</div>`
-      ).join('')}<form id="taskForm" class="toolbar"><input id="taskText" maxlength="200" placeholder="Add a task" aria-label="New task"><button class="primary">Add task</button></form>
+      ).join('')}<form id="taskForm" class="toolbar"><input id="taskText" name="task" autocomplete="off" maxlength="200" placeholder="Add a task…" aria-label="New task"><button class="primary">Add task</button></form>
       <p class="tiny">${project.tasks.filter((task) => task.done).length} of ${project.tasks.length} complete. Sample tasks are editable.</p>`;
     } else if (panelTab === 'Sources') {
       $('panelBody').innerHTML = `<h3>Sample sources</h3><p>These are fictional example cards, not search results.</p>${project.sources.map((source) =>
@@ -579,6 +754,8 @@
     const project = current();
     $('crumb').textContent = screen;
     $('composerArea').hidden = screen !== 'Chat';
+    $('input').setAttribute('name', 'message');
+    $('input').setAttribute('autocomplete', 'off');
     renderNav();
     let html = '';
     if (screen === 'Home') {
@@ -600,17 +777,17 @@
         <article class="card"><h2>${esc(project.name)}</h2><p>${project.messages.length} messages · ${project.tasks.filter((task) => task.done).length}/${project.tasks.length} tasks complete</p>${button('Open project', 'projects')}</article>
         <article class="card"><h2>Your working draft</h2><p>${wordCount(project.draft)} words saved in this browser.</p>${button('Open Library', 'draft')}</article>
       </div>
-      <div class="notice">The browser workspace can use a model running on your computer through Ollama. It does not include cloud API keys or live web search. AI-generated content should be reviewed before use.</div>`;
+      <div class="notice"><strong>Quick start:</strong> create a project, open Chat to plan your work, then use Library to edit or export a draft. Sample content is fictional. Connect only to an Ollama server you control or trust; AI responses are not verified research.</div>`;
     } else if (screen === 'Chat') {
       html = project.messages.length ? project.messages.map((message, index) =>
-        `<article class="message ${message.role === 'You' ? 'user' : ''}" data-message-index="${index}"><div class="who">${esc(message.role)}</div><div class="body">${esc(message.text)}</div></article>`
+        `<article class="message ${message.role === 'You' ? 'user' : ''}" data-message-index="${index}"><div class="who">${esc(message.role)}</div><div class="body${!message.text && aiBusy && index === project.messages.length - 1 ? ' thinking' : ''}">${renderMessageText(!message.text && aiBusy && index === project.messages.length - 1 ? 'Thinking' : message.text)}</div>${index === project.messages.length - 1 && message.role === 'Prism · connection issue' ? button('Retry response', 'retryChat', typeof navigator !== 'undefined' && navigator.onLine === false ? 'disabled' : '') : ''}</article>`
       ).join('') : `<div class="page"><h1>What are you working on?</h1><p>Ask a question, plan a research workflow, or work on your current draft. Connect Ollama in Settings for live model responses.</p><div class="grid">${button('Plan a research question', 'openChat', 'class="primary"')}${button('Connect Ollama', 'openAISettings')}</div></div>`;
     } else if (screen === 'Perspectives') {
       html = renderPerspectiveView();
     } else if (screen === 'Projects') {
-      html = `<h1>Projects</h1><p>Create projects and switch between their conversations, tasks, sample source cards, and drafts.</p><div class="toolbar">${button('New project', 'newProject', 'class="primary"')}${button('Rename this project', 'renameProject')}${button('Delete this project', 'deleteProject')}</div><div class="grid">${state.projects.map((item, index) => `<article class="card"><h2>${esc(item.name)}</h2><p>${item.messages.length} messages · ${item.tasks.length} tasks · ${wordCount(item.draft)} draft words</p><button data-project="${index}">${index === state.active ? 'Current project' : 'Open project'}</button></article>`).join('')}</div>`;
+      html = `<h1>Projects</h1><p>Create projects and switch between their conversations, tasks, sample source cards, and drafts.</p><div class="toolbar">${button('New project', 'newProject', 'class="primary"')}${button('Rename this project', 'renameProject')}${button('Delete this project', 'deleteProject')}</div><div class="grid projects-grid">${state.projects.map((item, index) => `<article class="card"><h2>${esc(item.name)}</h2><p>${item.messages.length} messages · ${item.tasks.length} tasks · ${wordCount(item.draft)} draft words</p><button data-project="${index}">${index === state.active ? 'Current project' : 'Open project'}</button></article>`).join('')}</div>`;
     } else if (screen === 'Library') {
-      html = `<h1>Draft library</h1><p>${esc(project.name)} · Markdown is editable and auto-saved in this browser.</p><div class="toolbar">${button('Download Markdown', 'exportDraft', 'class="primary"')}${button('Download conversation', 'exportChat')}</div><label class="field" for="draftEditor">Working draft</label><textarea id="draftEditor" class="editor" maxlength="20000" spellcheck="true">${esc(project.draft)}</textarea><p class="tiny">${wordCount(project.draft)} words · Changes remain on this device.</p>`;
+      html = `<h1>Draft library</h1><p>${esc(project.name)} · Markdown is editable and auto-saved in this browser.</p><div class="toolbar">${button('Download Markdown', 'exportDraft', 'class="primary"')}${button('Download conversation', 'exportChat')}</div><label class="field" for="draftEditor">Working draft</label><textarea id="draftEditor" name="draft" class="editor" maxlength="20000" spellcheck="true">${esc(project.draft)}</textarea><p class="tiny" id="draftWordCount">${wordCount(project.draft)} words · Changes remain on this device.</p>`;
     } else {
       const modelOptions = aiModels.length
         ? aiModels.map((name) => `<option value="${esc(name)}" ${name === aiConfig.model ? 'selected' : ''}>${esc(name)}</option>`).join('')
@@ -618,27 +795,36 @@
       const recoveryNotice = recoveryRequired
         ? `<div class=\"notice\" role=\"alert\"><strong>Saved data recovery required.</strong> Prism paused automatic saving to protect the original data. ${recoveryBackup !== null ? button('Download preserved recovery backup', 'exportRecovery') : 'The browser did not allow Prism to read a raw backup.'} ${button('Replace with a fresh sample', 'restoreSample')}</div>`
         : '';
+      const retryControl = aiConnection.status === 'error'
+        ? button('Retry connection', 'retryAI', typeof navigator !== 'undefined' && navigator.onLine === false ? 'disabled' : '')
+        : '';
+      const connectionSkeleton = `<div class="loading-skeleton${aiConnection.status === 'connecting' ? ' active' : ''}" aria-hidden="true"><span></span><span></span></div>`;
       html = `<h1>Settings</h1><p>Connect a local Ollama model or a trusted remote HTTPS endpoint, manage your workspace, and control how Prism stores your work.</p>${recoveryNotice}
         <section class="card ai-connect-card">
           <div class="ai-card-top"><div><div class="hero-kicker">OPTIONAL LOCAL OR REMOTE AI</div><h2>Connect your own model</h2></div><span id="settingsAIStatus" class="status-chip ${aiConnection.status}">${aiConnection.status === 'connected' ? 'Connected' : aiConnection.status === 'connecting' ? 'Connecting' : aiConnection.status === 'error' ? 'Needs attention' : 'Not connected'}</span></div>
           <p>Prism connects directly to the Ollama address you enter. Local loopback connections stay on this computer. Remote connections require HTTPS and a fresh confirmation each time you reconnect. This browser page does not need a cloud API key.</p>
-          <label class="field" for="ollamaUrl">Ollama server address<input id="ollamaUrl" type="url" spellcheck="false" autocomplete="url" value="${esc(aiConfig.url)}" placeholder="http://localhost:11434"></label>
-          <label class="field" for="ollamaModel">Installed model<select id="ollamaModel" ${aiModels.length ? '' : 'disabled'}>${modelOptions}</select></label>
-          <div class="toolbar">${button('Connect and find models', 'connectAI', 'class="primary"')}${button('Disconnect', 'disconnectAI', aiConfig.enabled ? '' : 'disabled')}</div>
-          <p id="aiConnectionMessage" class="connection-note ${aiConnection.status}" role="status">${esc(aiConnection.message)}</p>
+          <label class="field" for="ollamaUrl">Ollama server address<input id="ollamaUrl" name="ollamaUrl" type="url" spellcheck="false" autocomplete="url" value="${esc(aiConfig.url)}" placeholder="http://localhost:11434"></label>
+          <label class="field" for="ollamaModel">Installed model<select id="ollamaModel" name="ollamaModel" ${aiModels.length ? '' : 'disabled'}>${modelOptions}</select></label>
+          <div class="toolbar">${button('Connect and find models', 'connectAI', 'class="primary"')}${button('Disconnect', 'disconnectAI', aiConfig.enabled ? '' : 'disabled')}${retryControl}</div>
+          ${connectionSkeleton}<p id="aiConnectionMessage" class="connection-note ${aiConnection.status}" role="status">${esc(aiConnection.message)}</p>
           <details class="setup-details"><summary>How to connect Ollama on Windows</summary>
             <ol><li>Install and open <a href="https://ollama.com/download/windows" target="_blank" rel="noopener noreferrer">Ollama for Windows</a>.</li><li>Make sure at least one model is installed. You can run <code>ollama list</code> in PowerShell to check.</li><li>Allow this website to contact your local Ollama server. In PowerShell, run <code>setx OLLAMA_ORIGINS "https://prismai-labs.github.io"</code>.</li><li>Quit Ollama from its system-tray icon, then open it again so the new setting takes effect.</li><li>Return here and select <strong>Connect and find models</strong>. Choose an installed model from the list.</li></ol>
             <p class="tiny">The hosted browser preview requires the website origin to be allowed by Ollama. For other hosting URLs, replace the origin in the command with the exact URL shown in your browser.</p>
           </details>
         </section>
-        <section class="card settings-data-card"><h2>Data and privacy</h2><p id="settingsPrivacyStatus"></p><div class="toolbar">${button('Export projects (JSON)', 'exportJSON')}${button('Import projects (JSON)', 'importJSON')}</div><p class="tiny">The export contains project messages, tasks, sources, and drafts. It does not include AI server settings. Never place passwords, API keys, or private credentials in project files.</p></section>
+        <section class="card settings-data-card"><h2>Data and privacy</h2><p id="settingsPrivacyStatus"></p><div class="toolbar">${button('Export projects (JSON)', 'exportJSON')}${button(importBusy ? 'Importing project…' : 'Import projects (JSON)', 'importJSON', importBusy ? 'disabled' : '')}</div><p class="tiny">The export contains project messages, tasks, sources, and drafts. It does not include AI server settings. Never place passwords, API keys, or private credentials in project files.</p></section>
         <section class="card settings-data-card"><h2>Appearance and reset</h2><div class="toolbar">${button('Dark theme', 'dark')}${button('Light theme', 'light')}${button('Restore sample project', 'restoreSample')}${button('Clear all data', 'clearData', 'class="danger"')}</div><p class="tiny">Clearing all data removes saved projects and AI connection settings from this browser. This cannot be undone.</p></section>`;
     }
     $('view').innerHTML = screen === 'Chat' ? html : `<div class="page">${html}</div>`;
+    $('view').setAttribute('role', screen === 'Chat' ? 'log' : 'region');
+    $('view').setAttribute('aria-label', screen === 'Chat' ? 'Conversation' : `${screen} workspace`);
+    $('view').setAttribute('aria-live', screen === 'Chat' ? 'polite' : 'off');
+    $('view').setAttribute('aria-relevant', 'additions text');
     $('modes').innerHTML = ['Ask', 'Research', 'Documents', 'Create'].map((name) =>
       `<button data-mode="${name}" class="${mode === name ? 'active' : ''}" aria-pressed="${mode === name}">${name}</button>`
     ).join('');
     renderPanel();
+    updateThemeToggle();
     updateAIChrome();
     if (screen === 'Chat') $('view').scrollTop = $('view').scrollHeight;
   }
@@ -717,7 +903,7 @@
       <div class="notice">Browser demo only: this tool assembles a structured checklist locally. It does not call an AI model, search the web, produce factual conclusions, or verify sources. Perspectives are reasoning lenses, not separate AI agents.</div>
       <form id="perspectiveForm" class="card">
         <label class="field" for="perspectiveQuestion">Question or decision
-          <textarea id="perspectiveQuestion" rows="3" maxlength="1200" required>${esc(perspectiveQuestion)}</textarea>
+          <textarea id="perspectiveQuestion" name="question" rows="3" maxlength="1200" required>${esc(perspectiveQuestion)}</textarea>
         </label>
         <div class="toolbar">
           <span class="tiny">Choose at least two perspectives</span>
@@ -738,10 +924,16 @@
   }
 
   function showDialog(title, body) {
+    dialogReturnFocus = document.activeElement;
     $('dialogTitle').textContent = title;
     $('dialogBody').innerHTML = body;
     $('dialog').showModal();
   }
+
+  $('dialog').addEventListener('close', () => {
+    if (dialogReturnFocus && dialogReturnFocus.isConnected) dialogReturnFocus.focus();
+    dialogReturnFocus = null;
+  });
 
   function searchProjects(query = '') {
     const matches = state.projects
@@ -755,17 +947,17 @@
   }
 
   function projectForm(rename = false) {
-    showDialog(rename ? 'Rename project' : 'Create project', `<form id="projectForm"><label class="field">Project name<input id="projectName" maxlength="100" required value="${rename ? esc(current().name) : ''}"></label><button class="primary">${rename ? 'Save name' : 'Create project'}</button></form>`);
+    showDialog(rename ? 'Rename project' : 'Create project', `<form id="projectForm"><label class="field">Project name<input id="projectName" name="projectName" autocomplete="off" maxlength="100" required value="${rename ? esc(current().name) : ''}"></label><button class="primary">${rename ? 'Save name' : 'Create project'}</button></form>`);
     $('projectName').focus();
     $('projectForm').onsubmit = (event) => {
       event.preventDefault();
       const name = $('projectName').value.trim();
-      if (!name) return;
+      if (!name) return toast('Enter a project name before saving.');
       const previousName = rename ? current().name : '';
       const previousActive = state.active;
       if (rename) current().name = name;
       else {
-        if (state.projects.length >= 20) return toast('A demo file can contain at most 20 projects.');
+        if (state.projects.length >= 20) return toast('This workspace already has 20 projects. Delete one before creating another.');
         state.projects.push(blankProject(name)); state.active = state.projects.length - 1;
       }
       if (!save()) {
@@ -868,6 +1060,9 @@
     else if (action === 'openAISettings') { screen = 'Settings'; render(); }
     else if (action === 'openChat') { screen = 'Chat'; render(); $('input').focus(); }
     else if (action === 'connectAI') connectAI(false);
+    else if (action === 'retryAI') connectAI(false);
+    else if (action === 'retryChat') retryLastResponse();
+    else if (action === 'toggleTheme') { setTheme(state.theme === 'dark' ? 'light' : 'dark'); save(); }
     else if (action === 'disconnectAI') disconnectAI();
     else if (action === 'cancelAI' && aiAbortController) { aiStopRequested = true; aiAbortController.abort(); }
     else if (action === 'newProject') projectForm();
@@ -875,7 +1070,7 @@
       if (project.messages.length && !confirm('Start a new chat and remove this project’s current conversation?')) return;
       project.messages = []; save(); screen = 'Chat'; render();
     }     else if (action === 'search') {
-      showDialog('Search projects', '<label class="field" for="projectSearch">Project name<input id="projectSearch" type="search" autocomplete="off"></label><div id="projectSearchResults" class="results"></div>');
+      showDialog('Search projects', '<label class="field" for="projectSearch">Project name<input id="projectSearch" name="projectSearch" type="search" autocomplete="off"></label><div id="projectSearchResults" class="results"></div>');
       searchProjects();
       $('projectSearch').focus();
     }
@@ -889,7 +1084,20 @@
     else if (action === 'deleteProject') {
       if (state.projects.length === 1) return toast('Keep at least one project. Clear all data in Settings to start blank.');
       if (!confirm(`Delete “${project.name}” from this browser?`)) return;
-      state.projects.splice(state.active, 1); state.active = Math.max(0, state.active - 1); save(); render();
+      const previous = JSON.parse(JSON.stringify(state));
+      state.projects.splice(state.active, 1); state.active = Math.max(0, state.active - 1);
+      if (!save()) { state = previous; return; }
+      render();
+      toast('Project deleted from this browser.', {
+        label: 'Undo',
+        run() {
+          const currentState = state;
+          state = previous;
+          if (!save()) { state = currentState; return; }
+          render();
+          toast('Project restored.');
+        }
+      });
     } else if (action === 'sample') sampleConversation();
     else if (action === 'createDraft') {
       mode = 'Create'; project.draft = 'Research outline\n\n1. Question\n2. Context\n3. Evidence to verify\n4. Limitations\n5. Next steps'; save(); screen = 'Library'; render();
@@ -902,7 +1110,7 @@
       download('prism-recovery-backup.json', recoveryBackup, 'application/json');
       toast('Preserved raw recovery backup downloaded. Keep it before replacing saved data.');
     }
-    else if (action === 'importJSON') $('jsonFile').click();
+    else if (action === 'importJSON' && !importBusy) $('jsonFile').click();
     else if (action === 'restoreSample') {
       if (!confirm('Replace saved demo data with the fictional starter sample? Download the preserved recovery backup first if you need the unreadable original data.')) return;
       const previous = state;
@@ -926,14 +1134,34 @@
       screen = 'Home'; render(); toast('Demo data and saved AI connection settings cleared.');
     } else if (action === 'dark' || action === 'light') { setTheme(action); save(); }
     else if (action === 'close') $('dialog').close();
-    else if (action === 'menu') $('sidebar').classList.toggle('open');
+    else if (action === 'menu') setMobileMenu(!$('sidebar').classList.contains('open'));
+    else if (action === 'closeMenu') setMobileMenu(false);
     else if (action === 'panel') $('panel').classList.toggle(innerWidth <= 1150 ? 'open' : 'collapsed');
   }
 
   document.addEventListener('click', (event) => {
     const target = event.target.closest('button');
     if (!target) return;
-    if (target.dataset.view) { screen = target.dataset.view === 'My Prism' ? 'Home' : target.dataset.view; render(); }
+    const sidebar = $('sidebar');
+    const closingDrawer = sidebar.classList.contains('open') &&
+      typeof sidebar.contains === 'function' && sidebar.contains(target);
+    if (closingDrawer && target.dataset.action !== 'menu') setMobileMenu(false);
+    if (target.dataset.action === 'copyCode') {
+      const code = target.closest('.code-block')?.querySelector('code');
+      if (!code) return;
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+        return toast('Clipboard access is unavailable. Select the code and copy it manually.');
+      }
+      navigator.clipboard.writeText(code.textContent)
+        .then(() => toast('Code copied to clipboard.'))
+        .catch(() => toast('Clipboard access failed. Select the code and copy it manually.'));
+      return;
+    }
+    if (target.dataset.view) {
+      screen = target.dataset.view === 'My Prism' ? 'Home' : target.dataset.view;
+      render();
+      if (closingDrawer) $('view').focus();
+    }
     else if (target.dataset.project !== undefined) {
       state.active = Number(target.dataset.project); screen = 'Projects'; save();
       if ($('dialog').open) $('dialog').close();
@@ -1017,7 +1245,7 @@
     }
     if (event.target.id === 'draftEditor') {
       current().draft = event.target.value; save();
-      const count = document.querySelector('#view .tiny');
+      const count = document.querySelector('#draftWordCount');
       if (count) count.textContent = `${wordCount(event.target.value)} words · Changes remain on this device.`;
     }
     if (event.target.id === 'projectSearch') searchProjects(event.target.value);
@@ -1025,16 +1253,32 @@
 
   $('composer').addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (aiBusy) return;
+    if (aiBusy || chatSubmitting) return;
     const text = $('input').value.trim();
     if (!text) return;
     if (text.length > 10000) return toast('Messages are limited to 10,000 characters.');
-    await submitChat(text);
+    chatSubmitting = true;
+    updateAIChrome();
+    try { await submitChat(text); }
+    finally { chatSubmitting = false; updateAIChrome(); }
   });
   $('jsonFile').addEventListener('change', async (event) => {
+    if (importBusy) return;
+    importBusy = true;
+    const importButton = document.querySelector('[data-action="importJSON"]');
+    if (importButton) importButton.disabled = true;
+    toast('Importing project data…');
     try { await importProject(event.target.files[0]); }
-    catch (error) { toast(`Import failed: ${error.message}`); }
-    event.target.value = '';
+    catch (error) {
+      const detail = error instanceof SyntaxError
+        ? 'That file is not valid JSON. Choose a Prism project export and try again.'
+        : error.message;
+      toast(`Import failed: ${detail}`);
+    } finally {
+      importBusy = false;
+      event.target.value = '';
+      if (screen === 'Settings') render();
+    }
   });
   $('input').addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
@@ -1045,8 +1289,42 @@
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault(); handleAction('search');
     }
-    if (event.key === 'Escape') $('sidebar').classList.remove('open');
+    const sidebar = $('sidebar');
+    if (event.key === 'Escape') {
+      if ($('dialog').open) {
+        $('dialog').close();
+        return;
+      }
+      if (sidebar.classList.contains('open')) setMobileMenu(false);
+    }
+    if (event.key === 'Tab' && sidebar.classList.contains('open')) {
+      const focusable = Array.from(sidebar.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), [tabindex]:not([tabindex="-1"])'));
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last && last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first && first.focus();
+      }
+    }
   });
+
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('offline', () => {
+      setSaveStatus('Offline · saved work stays on this device', 'offline');
+      if ($('announce')) $('announce').textContent = 'You are offline. Your saved browser data remains available.';
+      if (screen === 'Settings') render();
+      else updateAIChrome();
+    });
+    window.addEventListener('online', () => {
+      setSaveStatus('Back online · saved in this browser');
+      if ($('announce')) $('announce').textContent = 'Network connection restored.';
+      if (screen === 'Settings') render();
+      else updateAIChrome();
+    });
+  }
 
   load();
   loadAIConfig();
