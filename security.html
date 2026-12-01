@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: http://localhost:11434 http://127.0.0.1:11434; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#0c0e13">
+  <meta name="description" content="How Prism AI stores browser demo data, connects to Ollama, and handles security reports.">
+  <link rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/security.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Prism AI">
+  <meta property="og:title" content="Security and Privacy | Prism AI">
+  <meta property="og:description" content="Learn what the Prism browser workspace stores and sends to a configured Ollama server.">
+  <meta property="og:url" content="https://prismai-labs.github.io/Prism-Ai/security.html">
+  <title>Security and Privacy | Prism AI</title>
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <main class="view" id="main">
+    <article class="page landing-page">
+      <header class="landing-close">
+        <span class="eyebrow">Security and Privacy</span>
+        <h1>Understand data before you use it.</h1>
+        <p>This page describes the static browser workspace, not a claim about every packaged Windows feature.</p>
+      </header>
+      <section class="landing-section" aria-labelledby="stored-title">
+        <h2 id="stored-title">What stays in the browser</h2>
+        <p>Projects, conversations, tasks, Markdown drafts, theme selection, and demo connection settings can be saved in local storage. Prism does not upload them to a Prism account or backend.</p>
+        <p>Use <strong>Settings → Export projects (JSON)</strong> for a backup. Use <strong>Clear all data</strong> to remove saved projects and AI settings from this browser.</p>
+      </section>
+      <section class="landing-section" aria-labelledby="sent-title">
+        <h2 id="sent-title">What leaves the browser</h2>
+        <p>Without Ollama connected, sample chat responses are scripted locally and no prompt is sent anywhere.</p>
+        <p>When live Ollama chat is enabled, the prompt, recent conversation context, and relevant draft context may be sent directly to the server address you enter. Prism does not proxy that traffic through a Prism server.</p>
+        <p>Loopback addresses stay on the same computer. Remote HTTP is rejected. Remote HTTPS endpoints require fresh confirmation before each reconnect.</p>
+      </section>
+      <section class="landing-section" aria-labelledby="ollama-title">
+        <h2 id="ollama-title">Ollama connection</h2>
+        <p>The workspace does not contain a cloud API key or OAuth account. Ollama URL and model settings are stored separately from project exports.</p>
+        <p>Ollama CORS controls browser-origin access; they are not authentication. Use loopback or a properly authenticated trusted proxy. Do not expose an unauthenticated Ollama listener to the public internet.</p>
+        <p><a href="docs/local-models.md">Read the Ollama setup guide</a> · <a href="docs/browser-demo.md">Read browser demo limits</a></p>
+      </section>
+      <section class="landing-section" aria-labelledby="report-title">
+        <h2 id="report-title">Report a security issue</h2>
+        <p>Do not publish exploitable details or credentials in a public issue.</p>
+        <p>Use GitHub's private vulnerability reporting flow when available. If it is unavailable, contact: <strong>[REPLACE: real private security contact]</strong>.</p>
+        <p><a href="SECURITY.md">Read the repository security policy</a></p>
+      </section>
+      <section class="landing-section">
+        <div class="landing-actions">
+          <a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a>
+          <a class="button-link" href="index.html">Return to the browser workspace</a>
+        </div>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

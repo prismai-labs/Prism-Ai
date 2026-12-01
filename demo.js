@@ -761,23 +761,84 @@
     if (screen === 'Home') {
       const aiReady = aiConnection.status === 'connected' && aiConfig.enabled;
       const aiRemote = !isLoopbackHost(new URL(aiConfig.url).hostname);
-      html = `<section class="home-hero">
-        <div class="hero-kicker">RESEARCH · WRITING · YOUR AI</div>
-        <h1>Turn your research into work that is ready to move forward.</h1>
-        <p>Keep questions, notes, conversations, and drafts in one focused workspace. Connect your own Ollama model when you want real assistance.</p>
-        <div class="hero-status"><span class="status-dot ${aiReady ? 'live' : ''}"></span><strong>${aiReady ? `${aiRemote ? 'Remote' : 'Local'} AI is connected` : 'Workspace ready'}</strong><span>${aiReady ? esc(aiConfig.model) : 'Connect Ollama to turn on live AI'}</span></div>
-        <div class="toolbar">${button('Open Prism Chat', 'openChat', 'class="primary"')}${button(aiReady ? 'AI connection settings' : 'Connect Ollama', 'openAISettings')}${button('Create a project', 'newProject')}</div>
+      html = `<section class="landing-hero home-hero">
+        <div class="hero-kicker">PRISM AI FOR WINDOWS</div>
+        <h1>From research question to finished document.</h1>
+        <p>Organize questions, notes, conversations, and drafts in a Windows research and writing workspace.</p>
+        <div class="landing-actions">
+          <a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a>
+          <button class="button-link" data-action="openChat">Try the browser demo</button>
+        </div>
+        <p class="cta-note">The demo runs in your browser. No account or sign-up.</p>
+        <div class="hero-status"><span class="status-dot ${aiReady ? 'live' : ''}"></span><strong>${aiReady ? `${aiRemote ? 'Remote' : 'Local'} AI is connected` : 'Browser demo ready'}</strong><span>${aiReady ? esc(aiConfig.model) : 'Optional Ollama connection'}</span></div>
+        <div class="proof-placeholder"><span>[REPLACE: real user testimonial]</span></div>
       </section>
-      <div class="grid">
-        <article class="card"><div class="card-icon">01</div><h2>Research with structure</h2><p>Shape a question, keep source notes together, and build a plan that separates evidence from assumptions.</p>${button('Open research chat', 'openChat')}</article>
-        <article class="card"><div class="card-icon">02</div><h2>Write in one workspace</h2><p>Develop a Markdown draft, revise it with your connected model, and export your work at any time.</p>${button('Continue writing', 'draft')}</article>
-        <article class="card"><div class="card-icon">03</div><h2>Challenge your thinking</h2><p>Compare analytical, creative, practical, and skeptical perspectives before deciding what to do next.</p>${button('Compare perspectives', 'perspectives')}</article>
-      </div>
-      <div class="grid home-lower">
-        <article class="card"><h2>${esc(project.name)}</h2><p>${project.messages.length} messages · ${project.tasks.filter((task) => task.done).length}/${project.tasks.length} tasks complete</p>${button('Open project', 'projects')}</article>
-        <article class="card"><h2>Your working draft</h2><p>${wordCount(project.draft)} words saved in this browser.</p>${button('Open Library', 'draft')}</article>
-      </div>
-      <div class="notice"><strong>Quick start:</strong> create a project, open Chat to plan your work, then use Library to edit or export a draft. Sample content is fictional. Connect only to an Ollama server you control or trust; AI responses are not verified research.</div>`;
+      <section class="landing-section" id="demo" aria-labelledby="demo-title">
+        <div class="section-heading"><span class="eyebrow">Try it</span><h2 id="demo-title">Reach the useful part in under a minute.</h2></div>
+        <article class="demo-start-card">
+          <div><span class="hero-kicker">START WITH A SAMPLE PROJECT</span><h3>How should a city decide where to add street trees?</h3><p>Load the fictional Urban tree cover project, add the sample conversation, and review a structured next step. This demo does not retrieve or verify sources.</p></div>
+          <div class="landing-actions">${button('Load sample project', 'sample', 'class="primary"')}${button('Create a project', 'newProject')}</div>
+        </article>
+      </section>
+      <section class="landing-section" aria-labelledby="benefits-title">
+        <div class="section-heading"><span class="eyebrow">A focused workflow</span><h2 id="benefits-title">Keep the work connected.</h2></div>
+        <div class="benefit-grid">
+          <article class="card"><div class="card-icon" aria-hidden="true">01</div><h3>Organize the question</h3><p>Keep projects, conversations, tasks, source notes, and Markdown drafts together.</p><p class="proof-line">Browser proof: create projects and save them locally.</p></article>
+          <article class="card"><div class="card-icon" aria-hidden="true">02</div><h3>Examine alternatives</h3><p>Build a practical review brief across analytical, creative, practical, and skeptical lenses.</p><p class="proof-line">Browser proof: assemble a brief without a model or account.</p></article>
+          <article class="card"><div class="card-icon" aria-hidden="true">03</div><h3>Choose the AI setup</h3><p>Use sample responses in the demo or connect only to an Ollama server you control or trust.</p><p class="proof-line">Browser proof: live text is sent only to the configured server.</p></article>
+        </div>
+      </section>
+      <section class="landing-section" aria-labelledby="steps-title">
+        <div class="section-heading"><span class="eyebrow">How it works</span><h2 id="steps-title">Three steps from prompt to draft.</h2></div>
+        <ol class="steps-list">
+          <li><span>1</span><div><h3>Start a focused project</h3><p>Name the question and keep the work in one place.</p></div></li>
+          <li><span>2</span><div><h3>Plan and compare</h3><p>Use Chat or Perspectives to build a structured next step.</p></div></li>
+          <li><span>3</span><div><h3>Review and export</h3><p>Edit a Markdown draft and download the work for your own review.</p></div></li>
+        </ol>
+      </section>
+      <section class="landing-section privacy-section" aria-labelledby="privacy-title">
+        <div class="section-heading"><span class="eyebrow">Data and privacy</span><h2 id="privacy-title">Know what stays here and what leaves.</h2></div>
+        <div class="grid">
+          <article class="card"><h3>Saved in this browser</h3><p>Projects, conversations, tasks, drafts, and demo settings use local storage. Prism does not upload them to a Prism account or server.</p></article>
+          <article class="card"><h3>Sent only when you connect</h3><p>Live chat sends prompts and recent context directly to the Ollama address you configure. Remote servers require fresh consent and HTTPS.</p></article>
+        </div>
+        <p><a href="security.html">Read Security and Privacy</a> · <a href="docs/README.md">Open the handbook</a></p>
+      </section>
+      <section class="landing-section" aria-labelledby="compare-title">
+        <div class="section-heading"><span class="eyebrow">Choose a path</span><h2 id="compare-title">Try the preview or use the Windows applications.</h2></div>
+        <div class="comparison-wrap">
+          <table class="comparison-table">
+            <thead><tr><th>Capability</th><th>Browser demo</th><th>Windows applications</th></tr></thead>
+            <tbody>
+              <tr><td>Projects and Markdown drafts</td><td>Yes, in local storage</td><td>Prism Chat and Prism Studio workflows</td></tr>
+              <tr><td>AI assistance</td><td>Sample responses or optional Ollama</td><td>Documented local/cloud setup varies by app</td></tr>
+              <tr><td>Web search or source retrieval</td><td>Not included</td><td>Verify release-specific documentation</td></tr>
+              <tr><td>LaTeX papers and PDF compilation</td><td>Not included</td><td>Available in Prism Studio as documented</td></tr>
+              <tr><td>Installation</td><td>No install or account</td><td>Windows installer required</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="landing-actions"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a><a class="button-link" href="docs/installation.md">Review installation</a></div>
+      </section>
+      <section class="landing-section" aria-labelledby="faq-title">
+        <div class="section-heading"><span class="eyebrow">Questions</span><h2 id="faq-title">Before you get started.</h2></div>
+        <div class="faq-list">
+          <details><summary>Does the browser demo use a live AI model?</summary><p>No unless you explicitly connect Ollama. Sample mode is clearly labeled and does not search the web or verify sources.</p></details>
+          <details><summary>What is saved in my browser?</summary><p>Projects, drafts, tasks, conversations, theme choice, and demo connection settings may be saved locally. Use the settings page to export or clear them.</p></details>
+          <details><summary>What does Ollama receive?</summary><p>The configured Ollama server receives the prompt, recent conversation context, and any document context selected by the chat mode. Prism does not proxy it through a Prism backend.</p></details>
+          <details><summary>Can I trust AI-generated claims?</summary><p>No. Review original sources and verify important claims, citations, and edits yourself.</p></details>
+          <details><summary>Is Prism Studio included in the browser demo?</summary><p>No. The browser demo previews a research and drafting workspace. Prism Studio is a separate Windows application.</p></details>
+          <details><summary>What happens to my work if I clear browser data?</summary><p>Locally saved demo projects and AI settings are removed. Export projects before clearing browser storage.</p></details>
+        </div>
+      </section>
+      <section class="landing-close">
+        <h2>Move the work forward in Prism AI.</h2>
+        <div class="landing-actions"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a><button class="button-link" data-action="openChat">Try the browser demo</button></div>
+      </section>
+      <aside class="mobile-landing-cta" id="mobileLandingCta" aria-label="Windows download">
+        <a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a>
+        <button type="button" data-action="dismissMobileCta" aria-label="Dismiss Windows download prompt">×</button>
+      </aside>`;
     } else if (screen === 'Chat') {
       html = project.messages.length ? project.messages.map((message, index) =>
         `<article class="message ${message.role === 'You' ? 'user' : ''}" data-message-index="${index}"><div class="who">${esc(message.role)}</div><div class="body${!message.text && aiBusy && index === project.messages.length - 1 ? ' thinking' : ''}">${renderMessageText(!message.text && aiBusy && index === project.messages.length - 1 ? 'Thinking' : message.text)}</div>${index === project.messages.length - 1 && message.role === 'Prism · connection issue' ? button('Retry response', 'retryChat', typeof navigator !== 'undefined' && navigator.onLine === false ? 'disabled' : '') : ''}</article>`
@@ -1136,6 +1197,10 @@
     else if (action === 'close') $('dialog').close();
     else if (action === 'menu') setMobileMenu(!$('sidebar').classList.contains('open'));
     else if (action === 'closeMenu') setMobileMenu(false);
+    else if (action === 'dismissMobileCta') {
+      const cta = $('mobileLandingCta');
+      if (cta) cta.hidden = true;
+    }
     else if (action === 'panel') $('panel').classList.toggle(innerWidth <= 1150 ? 'open' : 'collapsed');
   }
 
