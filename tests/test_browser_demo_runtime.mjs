@@ -173,6 +173,10 @@ assert.equal(themeToggle.elements.get("themeToggle").attributes["aria-pressed"],
 const systemTheme = boot({ prefersLight: true });
 assert.equal(systemTheme.context.document.documentElement.dataset.theme, "light", "a new workspace should follow the system theme");
 
+const mobileCta = boot();
+mobileCta.documentHandlers.click({ target: { dataset: { action: "dismissMobileCta" }, closest() { return this; } } });
+assert.equal(mobileCta.elements.get("mobileLandingCta").hidden, true, "the mobile download prompt should dismiss without blocking the page");
+
 const mobileMenu = boot();
 mobileMenu.documentHandlers.click({ target: { dataset: { action: "menu" }, closest() { return this; } } });
 assert.equal(mobileMenu.elements.get("sidebar").classList.contains("open"), true);

@@ -60,7 +60,10 @@ def _local_target(reference: str, source: Path, root: Path) -> Path | None:
         return None
     raw_path = unquote(parsed.path)
     if raw_path.startswith("/"):
-        target = root / raw_path.lstrip("/")
+        parts = Path(raw_path.lstrip("/")).parts
+        if parts and parts[0].casefold() == root.name.casefold():
+            parts = parts[1:]
+        target = root.joinpath(*parts)
     else:
         target = source.parent / raw_path
     try:

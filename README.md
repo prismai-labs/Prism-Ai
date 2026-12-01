@@ -11,7 +11,7 @@ A Windows research and writing workspace for Markdown, LaTeX, and AI.
 </p>
 
 <p align="center">
-  <img src="prism-banner.png" alt="Prism AI research and writing workspace" width="1200">
+  <img src="prism-banner.jpg" alt="Prism AI research and writing workspace" width="1200">
 </p>
 
 **Your research. Your writing. Your AI.**
