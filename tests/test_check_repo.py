@@ -48,6 +48,14 @@ class RepositoryCheckTests(unittest.TestCase):
         self.write("README.md", "[External](https://example.com) [Anchor](#section)")
         self.assertEqual(scan_repo(self.root), [])
 
+    def test_github_pages_project_paths_resolve_from_repository_root(self) -> None:
+        self.write("demo.css", "/* stylesheet */")
+        self.write(
+            "404.html",
+            f'<link rel="stylesheet" href="/{self.root.name}/demo.css">',
+        )
+        self.assertEqual(scan_repo(self.root), [])
+
     def test_reference_cannot_escape_repository(self) -> None:
         self.write("README.md", "[Outside](../outside.md)")
         issues = scan_repo(self.root)

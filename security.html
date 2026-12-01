@@ -13,6 +13,7 @@
   <meta property="og:title" content="Security and Privacy | Prism AI">
   <meta property="og:description" content="Learn what the Prism browser workspace stores and sends to a configured Ollama server.">
   <meta property="og:url" content="https://prismai-labs.github.io/Prism-Ai/security.html">
+  <meta name="twitter:card" content="summary">
   <title>Security and Privacy | Prism AI</title>
   <link rel="stylesheet" href="demo.css">
 </head>
@@ -27,14 +28,14 @@
       </header>
       <section class="landing-section" aria-labelledby="stored-title">
         <h2 id="stored-title">What stays in the browser</h2>
-        <p>Projects, conversations, tasks, Markdown drafts, theme selection, and demo connection settings can be saved in local storage. Prism does not upload them to a Prism account or backend.</p>
+        <p>Projects, conversations, tasks, Markdown drafts, theme selection, and demo connection settings can be saved in local storage. The workspace stores projects under <code>prism-browser-demo-v2</code> and Ollama settings under <code>prism-browser-ai-v1</code>. Prism does not upload them to a Prism account or backend.</p>
         <p>Use <strong>Settings → Export projects (JSON)</strong> for a backup. Use <strong>Clear all data</strong> to remove saved projects and AI settings from this browser.</p>
       </section>
       <section class="landing-section" aria-labelledby="sent-title">
         <h2 id="sent-title">What leaves the browser</h2>
         <p>Without Ollama connected, sample chat responses are scripted locally and no prompt is sent anywhere.</p>
-        <p>When live Ollama chat is enabled, the prompt, recent conversation context, and relevant draft context may be sent directly to the server address you enter. Prism does not proxy that traffic through a Prism server.</p>
-        <p>Loopback addresses stay on the same computer. Remote HTTP is rejected. Remote HTTPS endpoints require fresh confirmation before each reconnect.</p>
+        <p>When live Ollama chat is enabled, the prompt and up to 48,000 characters of recent conversation context may be sent directly to the server address you enter. Documents and Create mode can add up to 8,000 characters of the current draft. Prism does not proxy that traffic through a Prism server.</p>
+        <p><code>localhost</code>, <code>127.0.0.1</code>, and <code>[::1]</code> are treated as loopback. HTTP is allowed only for loopback; Remote HTTP is rejected. Remote HTTPS endpoints require fresh confirmation after reload and before reconnection. HTTPS does not prove that a server is operated or controlled by someone you trust.</p>
       </section>
       <section class="landing-section" aria-labelledby="ollama-title">
         <h2 id="ollama-title">Ollama connection</h2>

@@ -62,11 +62,11 @@ def main() -> int:
 
     require(has_windows_installer(readme), "README must document downloading, inspecting, and running the pinned PowerShell installer helper.", errors)
 
-    banner_path = ROOT / "prism-banner.png"
-    require(banner_path.is_file(), "Root prism-banner.png is missing.", errors)
+    banner_path = ROOT / "prism-banner.jpg"
+    require(banner_path.is_file(), "Root prism-banner.jpg is missing.", errors)
     require(
-        any("prism-banner.png" in source for source in IMAGE_SOURCE.findall(readme)),
-        "README must embed the root prism-banner.png image.",
+        any("prism-banner.jpg" in source for source in IMAGE_SOURCE.findall(readme)),
+        "README must embed the root prism-banner.jpg image.",
         errors,
     )
     require(has_trusted_shields_badge(readme), "README must include an HTTPS image hosted by img.shields.io.", errors)

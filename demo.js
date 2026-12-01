@@ -79,6 +79,7 @@
   let perspectiveResult = null;
   let perspectiveSaved = false;
   let saveStatus = 'Saved in this browser';
+  let mobileCtaDismissed = false;
   let dialogReturnFocus = null;
   let mobileMenuReturnFocus = null;
 
@@ -692,23 +693,30 @@
   }
 
   function updateThemeToggle() {
-    const header = document.querySelector('.top');
-    if (!header) return;
-    let toggle = $('themeToggle');
-    if (!toggle) {
-      toggle = document.createElement('button');
-      toggle.id = 'themeToggle';
-      toggle.type = 'button';
-      toggle.className = 'theme-toggle';
-      const panelButton = document.querySelector('[data-action="panel"]');
-      header.insertBefore(toggle, panelButton || null);
+    const toggles = Array.from(document.querySelectorAll('[data-theme-toggle]'));
+    if (!toggles.length) {
+      const header = document.querySelector('.top');
+      if (!header) return;
+      let toggle = $('themeToggle');
+      if (!toggle) {
+        toggle = document.createElement('button');
+        toggle.id = 'themeToggle';
+        toggle.type = 'button';
+        toggle.className = 'theme-toggle';
+        const panelButton = document.querySelector('[data-action="panel"]');
+        header.insertBefore(toggle, panelButton || null);
+      }
+      toggle.dataset.themeToggle = 'true';
+      toggles.push(toggle);
     }
     const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
-    toggle.dataset.action = 'toggleTheme';
-    toggle.textContent = state.theme === 'dark' ? '☼' : '☾';
-    toggle.setAttribute('aria-label', `Switch to ${nextTheme} theme`);
-    toggle.setAttribute('aria-pressed', String(state.theme === 'light'));
-    toggle.title = `Switch to ${nextTheme} theme`;
+    toggles.forEach((toggle) => {
+      toggle.dataset.action = 'toggleTheme';
+      toggle.textContent = state.theme === 'dark' ? '☼' : '☾';
+      toggle.setAttribute('aria-label', `Switch to ${nextTheme} theme`);
+      toggle.setAttribute('aria-pressed', String(state.theme === 'light'));
+      toggle.title = `Switch to ${nextTheme} theme`;
+    });
   }
 
   function download(name, content, type) {
@@ -753,6 +761,9 @@
 
   function render() {
     const project = current();
+    if (typeof document !== 'undefined' && document.body && document.body.classList) {
+      document.body.classList.toggle('public-home', screen === 'Home');
+    }
     $('crumb').textContent = screen;
     $('composerArea').hidden = screen !== 'Chat';
     $('input').setAttribute('name', 'message');
@@ -760,83 +771,113 @@
     renderNav();
     let html = '';
     if (screen === 'Home') {
-      const aiReady = aiConnection.status === 'connected' && aiConfig.enabled;
-      const aiRemote = !isLoopbackHost(new URL(aiConfig.url).hostname);
-      html = `<section class="landing-hero home-hero">
-        <div class="hero-kicker">PRISM AI FOR WINDOWS</div>
-        <h1>From research question to finished document.</h1>
-        <p>Organize questions, notes, conversations, and drafts in a Windows research and writing workspace.</p>
-        <div class="landing-actions">
-          <a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a>
-          <button class="button-link" data-action="openChat">Try the browser demo</button>
+      html = `<nav class="public-nav" aria-label="Primary navigation">
+        <a class="public-wordmark" href="#top" aria-label="Prism AI home">Prism <span>AI</span></a>
+        <div class="public-nav-links"><a href="#demo">Try it</a><a href="#how">How it works</a><a href="security.html">Privacy</a></div>
+        <button id="publicThemeToggle" type="button" class="theme-toggle public-theme-toggle" data-theme-toggle="true" data-action="toggleTheme" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">☼</button>
+        <a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a>
+      </nav>
+      <section class="landing-hero home-hero" id="top">
+        <div class="hero-copy">
+          <div class="hero-kicker">PRISM AI FOR WINDOWS</div>
+          <h1>Turn research into a finished draft.</h1>
+          <p>For researchers, students, and technical writers: organize a question, compare perspectives, and draft in one Windows workspace.</p>
+          <div class="landing-actions">
+            <a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a>
+            <a class="button-link" href="#demo">Try the browser demo</a>
+          </div>
+          <p class="cta-note">The demo runs in your browser. No account needed; live Ollama is optional.</p>
         </div>
-        <p class="cta-note">The demo runs in your browser. No account or sign-up.</p>
-        <div class="hero-status"><span class="status-dot ${aiReady ? 'live' : ''}"></span><strong>${aiReady ? `${aiRemote ? 'Remote' : 'Local'} AI is connected` : 'Browser demo ready'}</strong><span>${aiReady ? esc(aiConfig.model) : 'Optional Ollama connection'}</span></div>
-        <div class="proof-placeholder"><span>[REPLACE: real user testimonial]</span></div>
+        <div class="hero-preview" role="img" aria-label="Illustration of a sample browser project. The response is scripted and no sources are searched.">
+          <div class="preview-bar"><span class="preview-dot"></span><span class="preview-dot"></span><span class="preview-dot"></span><span class="preview-title">Urban tree cover</span></div>
+          <div class="preview-body">
+            <aside class="preview-sidebar" aria-hidden="true"><strong>Prism</strong><span class="preview-active">Chat</span><span>Projects</span><span>Library</span></aside>
+            <div class="preview-work">
+              <div class="preview-project"><span class="eyebrow">CURRENT PROJECT</span><strong>Define the question</strong></div>
+              <div class="preview-message"><span>You</span><p>How should a city decide where to add street trees?</p></div>
+              <div class="preview-message preview-result"><span>Prism · sample response</span><p>Define the location and population, choose a measurement, and compare evidence across neighborhoods.</p></div>
+              <div class="preview-status">Static sample · scripted response · no source search</div>
+            </div>
+          </div>
+        </div>
       </section>
       <section class="landing-section" id="demo" aria-labelledby="demo-title">
-        <div class="section-heading"><span class="eyebrow">Try it</span><h2 id="demo-title">Reach the useful part in under a minute.</h2></div>
+        <div class="section-heading"><span class="eyebrow">Try it</span><h2 id="demo-title">Start with a guided sample project.</h2></div>
         <article class="demo-start-card">
-          <div><span class="hero-kicker">START WITH A SAMPLE PROJECT</span><h3>How should a city decide where to add street trees?</h3><p>Load the fictional Urban tree cover project, add the sample conversation, and review a structured next step. This demo does not retrieve or verify sources.</p></div>
+          <div><span class="hero-kicker">FICTIONAL SAMPLE PROJECT</span><h3>How should a city decide where to add street trees?</h3><p>Load the sample to see a scripted conversation, project tasks, and example source notes. The browser demo does not retrieve or verify sources.</p></div>
           <div class="landing-actions">${button('Load sample project', 'sample', 'class="primary"')}${button('Create a project', 'newProject')}</div>
         </article>
       </section>
       <section class="landing-section" aria-labelledby="benefits-title">
-        <div class="section-heading"><span class="eyebrow">A focused workflow</span><h2 id="benefits-title">Keep the work connected.</h2></div>
+        <div class="section-heading"><span class="eyebrow">A focused workflow</span><h2 id="benefits-title">Keep the next step clear.</h2></div>
         <div class="benefit-grid">
-          <article class="card"><div class="card-icon" aria-hidden="true">01</div><h3>Organize the question</h3><p>Keep projects, conversations, tasks, source notes, and Markdown drafts together.</p><p class="proof-line">Browser proof: create projects and save them locally.</p></article>
-          <article class="card"><div class="card-icon" aria-hidden="true">02</div><h3>Examine alternatives</h3><p>Build a practical review brief across analytical, creative, practical, and skeptical lenses.</p><p class="proof-line">Browser proof: assemble a brief without a model or account.</p></article>
-          <article class="card"><div class="card-icon" aria-hidden="true">03</div><h3>Choose the AI setup</h3><p>Use sample responses in the demo or connect only to an Ollama server you control or trust.</p><p class="proof-line">Browser proof: live text is sent only to the configured server.</p></article>
+          <article class="card"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.75 7.25h6l1.5 1.5h9v9.5H3.75z"/><path d="M3.75 7.25v-2.5h6l1.5 2.5"/></svg></span><h3>Keep research together</h3><p>Organize projects, conversations, tasks, and Markdown drafts in one workspace.</p><p class="proof-line">Browser proof: projects and drafts save in this browser.</p></article>
+          <article class="card"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.5" cy="10.5" r="6.25"/><path d="m15.1 15.1 5.15 5.15M8 10.5h5M10.5 8v5"/></svg></span><h3>Compare useful perspectives</h3><p>Build a brief from analytical, creative, practical, and skeptical lenses.</p><p class="proof-line">Browser proof: the brief is assembled without a model or source search.</p></article>
+          <article class="card"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.75v4.5M7 8.25h10v5.5a5 5 0 0 1-10 0zM9.5 18.75v1.5h5v-1.5"/><path d="M4.5 11h2.25M17.25 11H19.5"/></svg></span><h3>Choose your AI setup</h3><p>Use scripted examples or connect directly to an Ollama server you control or trust.</p><p class="proof-line">Browser proof: live requests go directly to the configured server.</p></article>
         </div>
+        <p class="section-cta"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a></p>
       </section>
-      <section class="landing-section" aria-labelledby="steps-title">
-        <div class="section-heading"><span class="eyebrow">How it works</span><h2 id="steps-title">Three steps from prompt to draft.</h2></div>
+      <section class="landing-section" id="how" aria-labelledby="steps-title">
+        <div class="section-heading"><span class="eyebrow">How it works</span><h2 id="steps-title">Three steps from question to draft.</h2></div>
         <ol class="steps-list">
           <li><span>1</span><div><h3>Start a focused project</h3><p>Name the question and keep the work in one place.</p></div></li>
-          <li><span>2</span><div><h3>Plan and compare</h3><p>Use Chat or Perspectives to build a structured next step.</p></div></li>
-          <li><span>3</span><div><h3>Review and export</h3><p>Edit a Markdown draft and download the work for your own review.</p></div></li>
+          <li><span>2</span><div><h3>Compare perspectives</h3><p>Use Chat or build a Perspectives brief to plan what to check next.</p></div></li>
+          <li><span>3</span><div><h3>Edit and export</h3><p>Revise a Markdown draft and download a copy for your own review.</p></div></li>
         </ol>
+        <p class="section-cta"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a></p>
       </section>
       <section class="landing-section privacy-section" aria-labelledby="privacy-title">
-        <div class="section-heading"><span class="eyebrow">Data and privacy</span><h2 id="privacy-title">Know what stays here and what leaves.</h2></div>
+        <div class="section-heading"><span class="eyebrow">Data and privacy</span><h2 id="privacy-title">Know what stays in this browser.</h2></div>
         <div class="grid">
           <article class="card"><h3>Saved in this browser</h3><p>Projects, conversations, tasks, drafts, and demo settings use local storage. Prism does not upload them to a Prism account or server.</p></article>
           <article class="card"><h3>Sent only when you connect</h3><p>Live chat sends prompts and recent context directly to the Ollama address you configure. Remote servers require fresh consent and HTTPS.</p></article>
         </div>
         <p><a href="security.html">Read Security and Privacy</a> · <a href="docs/README.md">Open the handbook</a></p>
+        <p class="section-cta"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a></p>
       </section>
       <section class="landing-section" aria-labelledby="compare-title">
-        <div class="section-heading"><span class="eyebrow">Choose a path</span><h2 id="compare-title">Try the preview or use the Windows applications.</h2></div>
+        <div class="section-heading"><span class="eyebrow">Choose a path</span><h2 id="compare-title">See what the demo includes.</h2></div>
         <div class="comparison-wrap">
           <table class="comparison-table">
             <thead><tr><th>Capability</th><th>Browser demo</th><th>Windows applications</th></tr></thead>
             <tbody>
               <tr><td>Projects and Markdown drafts</td><td>Yes, in local storage</td><td>Prism Chat and Prism Studio workflows</td></tr>
-              <tr><td>AI assistance</td><td>Sample responses or optional Ollama</td><td>Documented local/cloud setup varies by app</td></tr>
-              <tr><td>Web search or source retrieval</td><td>Not included</td><td>Verify release-specific documentation</td></tr>
-              <tr><td>LaTeX papers and PDF compilation</td><td>Not included</td><td>Available in Prism Studio as documented</td></tr>
+              <tr><td>AI assistance</td><td>Scripted examples or optional Ollama</td><td>Ollama or configured providers, depending on the app</td></tr>
+              <tr><td>Web search or source retrieval</td><td>Not included</td><td>Supported sources in Prism Chat; check the source list</td></tr>
+              <tr><td>LaTeX papers and PDF compilation</td><td>Not included</td><td>Prism Studio supports LaTeX and Tectonic PDF compilation</td></tr>
+              <tr><td>System requirements</td><td>Compatible browser; no install</td><td>Windows PC; local model needs depend on hardware and model</td></tr>
               <tr><td>Installation</td><td>No install or account</td><td>Windows installer required</td></tr>
             </tbody>
           </table>
         </div>
-        <div class="landing-actions"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a><a class="button-link" href="docs/installation.md">Review installation</a></div>
+        <p class="tiny">The installation guide does not yet list a specific Windows version or hardware minimum.</p>
+        <div class="landing-actions"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a><a class="button-link" href="docs/installation.md">Open installation guide</a></div>
       </section>
       <section class="landing-section" aria-labelledby="faq-title">
-        <div class="section-heading"><span class="eyebrow">Questions</span><h2 id="faq-title">Before you get started.</h2></div>
+        <div class="section-heading"><span class="eyebrow">Questions</span><h2 id="faq-title">Common questions.</h2></div>
         <div class="faq-list">
           <details><summary>Does the browser demo use a live AI model?</summary><p>No unless you explicitly connect Ollama. Sample mode is clearly labeled and does not search the web or verify sources.</p></details>
           <details><summary>What is saved in my browser?</summary><p>Projects, drafts, tasks, conversations, theme choice, and demo connection settings may be saved locally. Use the settings page to export or clear them.</p></details>
-          <details><summary>What does Ollama receive?</summary><p>The configured Ollama server receives the prompt, recent conversation context, and any document context selected by the chat mode. Prism does not proxy it through a Prism backend.</p></details>
+          <details><summary>What does Ollama receive?</summary><p>The server receives the prompt and bounded recent conversation context. Documents and Create also include up to 8,000 characters of the current draft. Prism does not proxy the request through a backend.</p></details>
           <details><summary>Can I trust AI-generated claims?</summary><p>No. Review original sources and verify important claims, citations, and edits yourself.</p></details>
           <details><summary>Is Prism Studio included in the browser demo?</summary><p>No. The browser demo previews a research and drafting workspace. Prism Studio is a separate Windows application.</p></details>
+          <details><summary>Does the Windows app have a price?</summary><p>This page does not confirm a Windows app price. Check the current release information before installing. Cloud-provider charges depend on your provider and account.</p></details>
+          <details><summary>Can I use the demo offline?</summary><p>The demo can show scripted examples and saved local projects without sending prompts. Live Ollama needs Ollama and an installed model; Windows installation, research retrieval, provider access, and first-time TeX or model downloads may need internet access.</p></details>
+          <details><summary>How do I connect Ollama?</summary><p>Install Ollama and a model, allow this site origin in Ollama, restart Ollama, then connect from Settings. Remote servers must use HTTPS and require fresh confirmation.</p></details>
+          <details><summary>Which platforms are supported?</summary><p>The documented packaged applications target Windows. This browser demo can be used by a compatible browser; it does not replace the Windows applications.</p></details>
           <details><summary>What happens to my work if I clear browser data?</summary><p>Locally saved demo projects and AI settings are removed. Export projects before clearing browser storage.</p></details>
         </div>
+        <p class="section-cta"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a></p>
       </section>
       <section class="landing-close">
-        <h2>Move the work forward in Prism AI.</h2>
-        <div class="landing-actions"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a><button class="button-link" data-action="openChat">Try the browser demo</button></div>
+        <h2>Get Prism AI for Windows.</h2>
+        <div class="landing-actions"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a><a class="button-link" href="#demo">Try the browser demo</a></div>
       </section>
-      <aside class="mobile-landing-cta" id="mobileLandingCta" aria-label="Windows download">
+      <footer class="public-footer">
+        <a class="public-wordmark" href="#top">Prism <span>AI</span></a>
+        <nav aria-label="Footer navigation"><a href="#demo">Browser demo</a><a href="#how">How it works</a><a href="security.html">Security and Privacy</a><a href="docs/README.md">Documentation</a><a href="CHANGELOG.md">Changelog</a><a href="project/ROADMAP.md">Roadmap</a></nav>
+      </footer>
+      <aside class="mobile-landing-cta" id="mobileLandingCta" aria-label="Windows download" ${mobileCtaDismissed ? 'hidden' : ''}>
         <a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a>
         <button type="button" data-action="dismissMobileCta" aria-label="Dismiss Windows download prompt">×</button>
       </aside>`;
@@ -1199,6 +1240,7 @@
     else if (action === 'menu') setMobileMenu(!$('sidebar').classList.contains('open'));
     else if (action === 'closeMenu') setMobileMenu(false);
     else if (action === 'dismissMobileCta') {
+      mobileCtaDismissed = true;
       const cta = $('mobileLandingCta');
       if (cta) cta.hidden = true;
     }

@@ -177,6 +177,87 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn("--radius-lg:", styles)
         self.assertIn("--shadow-md:", styles)
         self.assertIn("--duration-normal:", styles)
+        self.assertNotIn("--font-sans: Inter", styles)
+
+    def test_landing_page_conversion_and_mobile_cta_are_available(self) -> None:
+        source = (ROOT / "demo.js").read_text(encoding="utf-8")
+        styles = (ROOT / "demo.css").read_text(encoding="utf-8")
+        landing = source.split("if (screen === 'Home') {", 1)[1].split("} else if (screen === 'Chat')", 1)[0]
+        self.assertIn('class="public-nav"', source)
+        self.assertIn("Turn research into a finished draft.", source)
+        self.assertIn('id="demo"', source)
+        self.assertIn('id="how"', source)
+        self.assertIn("mobile-landing-cta", source)
+        self.assertIn(".public-home .sidebar", styles)
+        self.assertIn(".public-home .top", styles)
+        self.assertRegex(
+            styles,
+            r"body\.public-home\s*\{\s*overflow-x:\s*hidden;\s*overflow-y:\s*auto;",
+        )
+        self.assertIn("Dismiss Windows download prompt", source)
+        self.assertIn("min-height: 44px", styles)
+        self.assertIn(".public-nav .theme-toggle", styles)
+        self.assertIn("width: 44px", styles)
+        self.assertIn("animation: none;", styles)
+        self.assertIn("scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom))", styles)
+        self.assertEqual(styles.count("@media (prefers-reduced-motion: reduce)"), 1)
+
+        for href in re.findall(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>', landing, re.DOTALL):
+            if href.startswith("#"):
+                anchor = href[1:]
+                self.assertRegex(landing, rf'\bid="{re.escape(anchor)}"')
+            elif not href.startswith(("https://", "http://", "mailto:")):
+                self.assertTrue((ROOT / href).is_file(), f"Missing landing-page link target: {href}")
+
+        for link in re.findall(r'<a\b[^>]*target="_blank"[^>]*>', landing, re.DOTALL):
+            self.assertIn('rel="noopener noreferrer"', link)
+
+    def test_security_page_matches_ollama_runtime_behavior(self) -> None:
+        page = (ROOT / "security.html").read_text(encoding="utf-8")
+        source = (ROOT / "demo.js").read_text(encoding="utf-8")
+        self.assertIn("prism-browser-demo-v2", page)
+        self.assertIn("prism-browser-ai-v1", page)
+        self.assertIn("48,000 characters", page)
+        self.assertIn("8,000 characters", page)
+        self.assertIn("Remote HTTP is rejected", page)
+        self.assertIn("fresh confirmation", page)
+        self.assertIn("Remote HTTP is rejected", page)
+        self.assertIn("HTTPS does not prove that a server is operated or controlled by someone you trust", page)
+        self.assertIn("[::1]", page)
+        self.assertIn("parsed.protocol === 'http:' && !isLoopbackHost(parsed.hostname)", source)
+        self.assertIn("maxHistoryContextChars", source)
+
+    def test_public_page_paths_and_placeholder_honesty_are_present(self) -> None:
+        for relative in ("security.html", "404.html"):
+            page = (ROOT / relative).read_text(encoding="utf-8")
+            with self.subTest(page=relative):
+                self.assertIn('rel="canonical"', page)
+                self.assertIn('name="twitter:card"', page)
+        not_found = (ROOT / "404.html").read_text(encoding="utf-8")
+        landing = (ROOT / "demo.js").read_text(encoding="utf-8")
+        self.assertNotIn("[REPLACE: real user testimonial]", landing)
+        for href in re.findall(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>', not_found, re.DOTALL):
+            if href.startswith("/Prism-Ai/"):
+                self.assertTrue((ROOT / href[len("/Prism-Ai/"):]).is_file(), href)
+        self.assertIn('href="/Prism-Ai/demo.css"', not_found)
+        self.assertTrue((ROOT / "demo.css").is_file())
+
+        banner = ROOT / "prism-banner.jpg"
+        self.assertTrue(banner.is_file())
+        self.assertEqual(banner.read_bytes()[:3], b"\xff\xd8\xff")
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/"', index)
+        self.assertIn('property="og:url" content="https://prismai-labs.github.io/Prism-Ai/"', index)
+        self.assertIn("Prism-Ai/prism-banner.jpg", index)
+        docs_index = (ROOT / "docs/index.html").read_text(encoding="utf-8")
+        self.assertNotIn("DudeSquad999/Prism-Ai", docs_index)
+
+        security = (ROOT / "security.html").read_text(encoding="utf-8")
+        for href in re.findall(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>', security, re.DOTALL):
+            if not href.startswith(("https://", "http://", "mailto:", "#")):
+                self.assertTrue((ROOT / href).is_file(), f"Missing security-page link target: {href}")
+        for link in re.findall(r'<a\b[^>]*target="_blank"[^>]*>', security, re.DOTALL):
+            self.assertIn('rel="noopener noreferrer"', link)
 
     def test_ai_code_blocks_are_escaped_and_copyable(self) -> None:
         source = (ROOT / "demo.js").read_text(encoding="utf-8")
