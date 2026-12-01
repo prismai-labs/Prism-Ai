@@ -348,7 +348,8 @@
   }
 
   function isLoopbackHost(hostname) {
-    return ['localhost', '127.0.0.1', '[::1]'].includes(String(hostname || '').toLowerCase());
+    const host = String(hostname || '').trim().toLowerCase().replace(/^\[|\]$/g, '');
+    return host === 'localhost' || host.endsWith('.localhost') || host === '127.0.0.1' || host === '::1';
   }
 
   function validateOllamaUrl(value) {
