@@ -162,3 +162,14 @@
     transition: none;
   }
 }
+
+.prism-tour-sample {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
+  background: var(--soft);
+  color: var(--accent);
+  font-weight: 650;
+}
+
+@media (max-width: 480px) {
+  .prism-tour-sample { width: 100%; }
+}
