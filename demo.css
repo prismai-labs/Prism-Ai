@@ -3112,3 +3112,17 @@ main > img[alt="Prism AI logo"] {
     text-align: center;
   }
 }
+
+/* Phase 3: make the send shortcut discoverable without cluttering the row. */
+
+.composer-key-hint {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .composer-key-hint {
+    display: none;
+  }
+}

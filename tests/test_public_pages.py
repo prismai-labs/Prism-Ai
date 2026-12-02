@@ -212,6 +212,15 @@ class AccessibilityContractTest(unittest.TestCase):
         self.assertIn("box-sizing: border-box", section, "width: 100% plus padding overflowed at 320px")
 
 
+    def test_composer_documents_the_keyboard_shortcut(self) -> None:
+        page = read("index.html")
+        self.assertIn(
+            "Enter sends. Shift+Enter inserts a newline.",
+            page,
+            "the composer should tell people how the send shortcut works",
+        )
+
+
 
 if __name__ == "__main__":
     unittest.main()
