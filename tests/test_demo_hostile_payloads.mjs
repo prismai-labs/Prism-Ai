@@ -13,7 +13,8 @@ const payloads = [
   '"\'><svg/onload=alert(5)>',
   '</button><script>alert(6)</script>',
   '<a href="javascript:alert(7)">x</a>',
-  '<iframe src="javascript:alert(8)"></iframe>'
+  '<iframe src="javascript:alert(8)"></iframe>',
+  '```js\n<script>alert(9)</script>\n```'
 ];
 
 // Tags the demo never renders, and that would execute or embed content if a
@@ -103,6 +104,21 @@ assert.ok(
 assert.ok(
   (conversationHtml.match(/data-action="copyMessage"/g) || []).length === hostileProject.messages.length,
   'every message should expose a copy control'
+);
+
+// A fenced code block keeps its own copy control, and the fence body is escaped.
+assert.ok(
+  conversationHtml.includes('class="code-block"'),
+  'a fenced code block should render as a code block'
+);
+assert.ok(
+  conversationHtml.includes('data-action="copyCode"') &&
+    conversationHtml.includes('aria-label="Copy code block"'),
+  'every code block should offer an accessible copy control'
+);
+assert.ok(
+  (conversationHtml.match(/data-action="copyCode"/g) || []).length === 1,
+  'each code block should get exactly one copy control'
 );
 
 // The chat empty state renders literal example prompts, not stored text.
