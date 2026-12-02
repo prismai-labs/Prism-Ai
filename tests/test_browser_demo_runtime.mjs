@@ -237,4 +237,24 @@ retryMessages = retryState.projects[retryState.active].messages;
 assert.equal(retryMessages.at(-1).text, "Recovered response", "retry should replace the failed response with a successful one");
 assert.equal(retry.fetchCalls.filter((url) => url.endsWith("/api/chat")).length, 2);
 
-console.log("Browser runtime tests passed: endpoint validation, bounded discovery, duplicate-submit protection, and response retry.");
+
+const tourSource = readFileSync(`${root}/demo-tour.js`, "utf8");
+const tourCss = readFileSync(`${root}/demo-tour.css`, "utf8");
+const rootHtml = readFileSync(`${root}/index.html`, "utf8");
+const nestedHtml = readFileSync(`${root}/demo/index.html`, "utf8");
+assert.match(rootHtml, /href="demo-tour\\.css"/, "root workspace should load tour styles");
+assert.match(rootHtml, /demo\\.js" defer><script src="demo-tour\\.js" defer/, "root workspace should load the tour after the app");
+assert.match(nestedHtml, /href="\\.\\.\\/demo-tour\\.css"/, "nested workspace should load tour styles");
+assert.match(nestedHtml, /demo\\.js" defer><script src="\\.\\.\\/demo-tour\\.js" defer/, "nested workspace should load the tour after the app");
+for (const view of ["Chat", "Perspectives", "Projects", "Settings"]) {
+  assert.match(tourSource, new RegExp(`view: ['"]${view}['"]`), `tour should explain ${view}`);
+}
+assert.match(tourSource, /showModal\\(\\)/, "tour should use a native modal dialog");
+assert.match(tourSource, /aria-valuenow/, "tour progress should be announced accessibly");
+assert.doesNotMatch(tourSource, /\\.style\\s*\\./, "tour must not use inline style mutations under the demo CSP");
+for (const step of [1, 2, 3, 4]) {
+  assert.match(tourCss, new RegExp(`step-${step}\\s*\\{\\s*width:`), `progress should support step ${step}`);
+}
+
+console.log("Browser runtime tests passed: AI safety, workspace behavior, and guided-tour integration.");
+
