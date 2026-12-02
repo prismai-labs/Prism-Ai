@@ -34,7 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The landing page file size is now computed from the release byte count instead of being typed, so it cannot drift from the asset.
 - The Git history scan now recognises `sk-proj-` and `sk-ant-` keys, which the previous generic `sk-` pattern missed because it stopped at the first hyphen. New tests build fake keys from fragments so no key-shaped literal is stored in the repository.
 
-- Release tags were re-pointed to commits on `Main` whose trees are byte-identical to the commits they referenced before (`v0.1.0`, `v1.0.0` and `v2.0.0` to the same tree, `v3.1.0` to its own). The previous tag targets are preserved as `archive/v0.1.0-orphan`, `archive/v1.0.0-orphan`, `archive/v2.0.0-orphan` and `archive/v3.1.0-orphan` so the original history stays recoverable. No file contents changed.
+- Release tags are planned to move to commits already on `Main` whose trees are byte-identical to the commits they reference now (`v0.1.0`, `v1.0.0` and `v2.0.0` to the same tree, `v3.1.0` to its own). The move has not been run at the time of this entry; the maintainer runs it after the pull requests are merged. Before the move, the current targets are preserved as four annotated `archive/*-orphan` tags (`archive/v0.1.0-orphan`, `archive/v1.0.0-orphan`, `archive/v2.0.0-orphan`, `archive/v3.1.0-orphan`), so the original history stays recoverable. The release tags themselves become annotated tags when they move. No file contents change.
 
 ## [3.1.0] - 2026-10-13
 
