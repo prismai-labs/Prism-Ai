@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The browser demo landing page now leads with the Windows download: a plain headline and subhead lead into a primary "Download for Windows" button with the version, file size, SHA-256 digest and a verify link beside it, plus the existing note that the installer is unsigned and the app closed-source. "Try the live demo" is the secondary action, and the navigation carries a one-click download link.
+- The demo opens on a seeded sample project with a short scripted exchange, so the conversation is not empty on first visit. Each of the four example prompts returns a labelled sample answer that reveals progressively, and the four benefit cards now show real screenshots of the browser demo with alt text and explicit dimensions.
+- The privacy section became "Privacy and safety", covering what sample mode does not send, how the loopback Ollama setup works, the unsigned installer, and the warning that Prism does not verify sources. It links the checksum, the changelog and the security contact.
 - Browser demo chat: distinct sender bubbles with timestamps and a copy control per message, a Prism mark avatar beside assistant replies, a four-prompt empty state, a typing indicator, a retry control on connection errors, and a jump-to-latest control when you scroll back through a long conversation.
 - The composer now grows with its content, keeps Enter as send and Shift+Enter as a newline, disables send while the message is empty or a reply is pending, and keeps focus after sending. Conversations are still saved in this browser and can be cleared with confirmation.
 - Documentation links on the published site now point to GitHub-rendered pages instead of raw Markdown files, which browsers were displaying as plain text.
@@ -15,8 +18,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- A guided "Watch it work" path that loads the sample project, sends one scripted prompt, streams the labelled answer, and adds three follow-up tasks to the project panel in about twenty seconds.
+- A dismissible "Get the app" card inside the demo, shown once after the first sample answer and remembered when dismissed.
+- A 1200 by 630 social preview image built from the committed Prism mark by `scripts/make_social_preview.py`, now used by the Open Graph and Twitter tags with explicit dimensions and alt text.
 - A sitemap `lastmod` for each published URL, a Prism mark on the 404 page and the redirect page, and tests that fail when a page links to a raw Markdown file, when a sitemap URL is missing, or when a logo reference points at a missing or remote file.
 - Chat behaviour tests for sending, keyboard handling, disabled states, clearing, copying, composer growth, and scroll handling, plus hostile-payload coverage for message text, timestamps, error text, and example prompts.
+- Tests for the scripted sample answers, their progressive reveal, the reduced-motion path, the download facts in the hero, and the dismissible app offer, each checked against a mutation of the code it covers.
+- Before-and-after screenshots at 320, 768 and 1280 pixels under `docs/screenshots/phase-3.5/`.
 
 ### Repository
 

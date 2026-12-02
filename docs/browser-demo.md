@@ -8,9 +8,15 @@ Open the [Prism AI browser workspace](https://prismai-labs.github.io/Prism-Ai/).
 
 The browser workspace uses the Prism faceted mark in the sidebar, header, and browser tab. The interface uses layered surfaces, a restrained lavender and cyan ambient glow, responsive hover and focus feedback, and short view and message entrance transitions. Motion is CSS-only and automatically reduces when the operating system requests reduced motion. No animation library or remote asset dependency is added.
 
+## What opens first
+
+The workspace starts on a sample project with one short scripted exchange, so the conversation is populated on a first visit. Every answer that comes from a fixed string is labelled **Sample response** and says that no model was called and no sources were searched. Four example prompts each have their own labelled answer, shown with a short streaming reveal unless your system asks for reduced motion.
+
+**Watch it work** runs a guided path in about twenty seconds: it opens the sample project, sends one scripted prompt, reveals the answer, and adds three follow-up tasks to the project panel. After the first sample answer a single "Get the app" card points at the Windows download; dismissing it is remembered in this browser and it does not return.
+
 ## Guided research journey
 
-Choose **Explore the full research journey** to open a dedicated sample project without replacing your existing projects. It includes:
+Choose **Open the full sample project** to open a dedicated sample project without replacing your existing projects. It includes:
 
 - A multi-turn scripted conversation that narrows a broad topic into a research plan.
 - Five editable project tasks for scoping, evidence collection, source review, comparison, and community feedback.
