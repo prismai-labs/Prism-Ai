@@ -61,6 +61,7 @@
       <div class="prism-tour-footer">
         <button type="button" class="prism-tour-skip" data-tour-close>Skip tour</button>
         <div class="prism-tour-actions">
+          <button type="button" class="prism-tour-sample" id="prismTourSample" hidden>Try sample conversation</button>
           <button type="button" id="prismTourBack">Back</button>
           <button type="button" class="primary" id="prismTourNext">Next</button>
         </div>
@@ -85,6 +86,7 @@
       dialog.querySelector('[role="progressbar"]').setAttribute('aria-valuenow', String(index + 1));
       document.getElementById('prismTourBack').disabled = index === 0;
       document.getElementById('prismTourNext').textContent = index === steps.length - 1 ? 'Finish' : 'Next';
+      document.getElementById('prismTourSample').hidden = index !== steps.length - 1;
     };
     const openTour = () => {
       showStep(0);
@@ -94,6 +96,16 @@
     trigger.addEventListener('click', openTour);
     dialog.querySelectorAll('[data-tour-close]').forEach(button => button.addEventListener('click', close));
     document.getElementById('prismTourBack').addEventListener('click', () => showStep(index - 1));
+    document.getElementById('prismTourSample').addEventListener('click', () => {
+      close();
+      const sampleAction = document.createElement('button');
+      sampleAction.type = 'button';
+      sampleAction.dataset.action = 'sample';
+      sampleAction.hidden = true;
+      document.body.append(sampleAction);
+      sampleAction.click();
+      sampleAction.remove();
+    });
     document.getElementById('prismTourNext').addEventListener('click', () => {
       if (index === steps.length - 1) close();
       else showStep(index + 1);
