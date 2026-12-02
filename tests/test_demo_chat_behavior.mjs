@@ -288,3 +288,77 @@ console.log("Chat behaviour tests passed: send, keyboard, states, clearing, copy
   assert.match(html, /href="#demo"/, "the secondary action should point at the demo section");
   assert.match(html, /class="nav-download"/, "the navigation should offer a one-click download");
 }
+
+// 14. The sample label and the "no model ran" note survive the streaming reveal.
+{
+  const prompt = "Outline a paper from this project and tell me what evidence belongs in each section.";
+  const run = boot();
+  const input = run.elements.get("input");
+  input.value = prompt;
+  input.handlers.input();
+  const pending = run.elements.get("composer").handlers.submit({ preventDefault() {} });
+
+  const badgeCount = (html) => (html.match(/class="sample-badge"/g) || []).length;
+  const baseline = badgeCount(run.elements.get("view").innerHTML);
+  assert.ok(baseline >= 2, "the seeded conversation should already show sample badges");
+
+  let previous = 0;
+  for (let step = 0; step < 6; step += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    const html = run.elements.get("view").innerHTML;
+    assert.equal(badgeCount(html), baseline, `the sample badge must stay on screen at streaming step ${step}`);
+    assert.match(html, /Prism · sample response/, "the sender label must stay on screen while streaming");
+    const body = run.elements.get("submitButton").innerHTML;
+    const length = body.length;
+    assert.ok(length >= previous, "the reveal should only ever add text");
+    previous = length;
+  }
+  await pending;
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  const finished = run.elements.get("view").innerHTML;
+  assert.equal(badgeCount(finished), baseline, "the badge must still be there when the answer finishes");
+  assert.match(finished, /No model was called, no sources were searched/, "the finished answer must state that no model ran");
+  assert.match(finished, /nothing here is a finding/, "the finished answer must not present the sample as a finding");
+}
+
+// 15. Each benefit card ships a dark and a light capture, and the theme swaps them.
+{
+  const run = boot();
+  const html = run.elements.get("view").innerHTML;
+  const pictures = html.match(/<picture><source media="\(prefers-color-scheme: light\)" srcset="[^"]+"><img class="benefit-shot"/g) || [];
+  assert.equal(pictures.length, 4, "all four benefit cards should offer a light-mode source");
+  assert.equal(run.shots.length, 4, "the harness should see four swappable screenshots");
+  for (const { img } of run.shots) {
+    assert.match(img.dataset.shotDark, /assets\/images\/demo-[a-z]+\.jpg$/, "the dark capture should be a local asset");
+    assert.match(img.dataset.shotLight, /assets\/images\/demo-[a-z]+-light\.jpg$/, "the light capture should be a local asset");
+    assert.equal(img.getAttribute("src"), img.dataset.shotDark, "dark is the default capture");
+  }
+
+  click(run, { action: "toggleTheme" });
+  for (const { img, sources } of run.shots) {
+    assert.equal(img.getAttribute("src"), img.dataset.shotLight, "light theme should load the light capture");
+    assert.equal(sources[0].media, "not all", "the stale prefers-color-scheme source must stop overriding the toggle");
+  }
+  click(run, { action: "toggleTheme" });
+  for (const { img } of run.shots) {
+    assert.equal(img.getAttribute("src"), img.dataset.shotDark, "switching back should restore the dark capture");
+  }
+}
+
+// 16. Escape closes the app offer and hands focus back to the composer.
+{
+  const run = boot({ prefersReducedMotion: true });
+  const input = run.elements.get("input");
+  input.value = "Outline a paper from this project and tell me what evidence belongs in each section.";
+  input.handlers.input();
+  await run.elements.get("composer").handlers.submit({ preventDefault() {} });
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.match(run.elements.get("view").innerHTML, /class="app-offer"/, "the offer should be on screen first");
+
+  input.focus();
+  const focusedBefore = input.focused || 0;
+  run.documentHandlers.keydown({ key: "Escape", preventDefault() {}, target: input });
+  assert.doesNotMatch(run.elements.get("view").innerHTML, /class="app-offer"/, "Escape should dismiss the offer");
+  assert.ok((input.focused || 0) > focusedBefore, "focus should land back in the composer");
+  assert.equal(JSON.parse(run.values.get(workspaceKey)).projects[0].messages.length > 2, true, "dismissing must not delete the conversation");
+}

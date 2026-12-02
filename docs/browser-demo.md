@@ -12,7 +12,7 @@ The browser workspace uses the Prism faceted mark in the sidebar, header, and br
 
 The workspace starts on a sample project with one short scripted exchange, so the conversation is populated on a first visit. Every answer that comes from a fixed string is labelled **Sample response** and says that no model was called and no sources were searched. Four example prompts each have their own labelled answer, shown with a short streaming reveal unless your system asks for reduced motion.
 
-**Watch it work** runs a guided path in about twenty seconds: it opens the sample project, sends one scripted prompt, reveals the answer, and adds three follow-up tasks to the project panel. After the first sample answer a single "Get the app" card points at the Windows download; dismissing it is remembered in this browser and it does not return.
+**Watch it work** runs a guided path in about twenty seconds: it opens the sample project, sends one scripted prompt, reveals the answer, and adds three follow-up tasks to the project panel. After the first sample answer a single "Get the app" card points at the Windows download; dismissing it is remembered in this browser and it does not return. The card is in the tab order and Escape closes it, returning focus to the message box.
 
 ## Guided research journey
 

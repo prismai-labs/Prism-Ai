@@ -22,8 +22,12 @@ const payloads = [
 // because the inline-handler and URL checks below still catch payload versions.
 const forbiddenTags = new Set([
   'script', 'iframe', 'object', 'embed', 'math', 'link', 'meta', 'style',
-  'base', 'frame', 'frameset', 'template', 'audio', 'video', 'source', 'track', 'applet'
+  'base', 'frame', 'frameset', 'template', 'audio', 'video', 'track', 'applet'
 ]);
+
+// The landing page legitimately renders <source> for its light-mode screenshots,
+// so those are allowed only for local image assets and a fixed media query.
+const allowedSources = new Set(['(prefers-color-scheme: light)']);
 
 // Only these attributes are interpreted as URLs by the browser; the same string is
 // harmless as plain text in, for example, an aria-label.
@@ -36,6 +40,12 @@ function scan(html, where) {
     const name = match[1].toLowerCase();
     const attrs = match[2];
     assert.ok(!forbiddenTags.has(name), `${where} rendered a forbidden <${name}> element`);
+    if (name === 'source') {
+      const srcset = /srcset="([^"]*)"/.exec(attrs);
+      const media = /media="([^"]*)"/.exec(attrs);
+      assert.match(srcset?.[1] || '', /^assets\/images\/demo-[a-z-]+\.jpg$/, `${where} rendered a <source> that is not a local demo capture`);
+      assert.ok(allowedSources.has(media?.[1] || ''), `${where} rendered a <source> with an unexpected media query`);
+    }
     const attrPattern = /([a-zA-Z:@*#][\w-]*)\s*=\s*("([^"]*)"|'([^']*)'|([^\s"'>=]+))/g;
     let attr;
     while ((attr = attrPattern.exec(attrs))) {

@@ -6,10 +6,11 @@
 
   // Download facts are taken from the published v3.1.0 release asset and the
   // committed SHA256SUMS file. Update all three together.
+  // Release facts mirror release-manifest.json. The size label is derived from
+  // the byte count so the page can never show a size the release does not have.
   const release = {
     version: '3.1.0',
     bytes: 31324475,
-    size: '31.3 MB',
     sha256Short: '36b261bf…5947c9',
     installerUrl: 'https://github.com/prismai-labs/Prism-Ai/releases/download/v3.1.0/Prism-3.1.0.exe',
     sumsUrl: 'https://github.com/prismai-labs/Prism-Ai/blob/Main/SHA256SUMS',
@@ -18,6 +19,7 @@
     securityUrl: 'https://github.com/prismai-labs/Prism-Ai/security/advisories/new'
   };
   const downloadUrl = release.installerUrl;
+  const sizeLabel = `${(release.bytes / 1000000).toFixed(1)} MB`;
   const aiStorageKey = 'prism-browser-ai-v1';
   const defaultOllamaUrl = 'http://localhost:11434';
   const maxFileSize = 1024 * 1024;
@@ -894,7 +896,19 @@ ${sampleNote}`
     state.theme = theme;
     document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f5f7fb' : '#0c0e13';
+    updateBenefitShots();
     updateThemeToggle();
+  }
+
+  function updateBenefitShots() {
+    document.querySelectorAll('img[data-shot-dark]').forEach((shot) => {
+      const next = state.theme === 'light' ? shot.dataset.shotLight : shot.dataset.shotDark;
+      // The <picture> source only covers the first paint; the in-app toggle is authoritative afterwards.
+      shot.closest('picture')?.querySelectorAll('source').forEach((source) => {
+        source.media = 'not all';
+      });
+      if (next && shot.getAttribute('src') !== next) shot.setAttribute('src', next);
+    });
   }
 
   function setMobileMenu(open) {
@@ -1127,7 +1141,7 @@ ${sampleNote}`
           </div>
           <p class="download-meta">
             <span class="version-pill">v${esc(release.version)}</span>
-            <span>${esc(release.size)}</span>
+            <span>${esc(sizeLabel)}</span>
             <a href="${esc(release.sumsUrl)}" target="_blank" rel="noopener noreferrer">Verify SHA-256</a>
             <code class="digest">${esc(release.sha256Short)}</code>
           </p>
@@ -1148,19 +1162,19 @@ ${sampleNote}`
         <div class="section-heading"><span class="eyebrow">A focused workflow</span><h2 id="benefits-title">Keep the next step clear.</h2></div>
         <div class="benefit-grid">
           <article class="card benefit-card">
-            <img src="assets/images/demo-chat.jpg" alt="Prism AI browser demo showing a conversation with a sample answer, sender labels, and timestamps" width="1000" height="625" loading="lazy">
+            <picture><source media="(prefers-color-scheme: light)" srcset="assets/images/demo-chat-light.jpg"><img class="benefit-shot" src="assets/images/demo-chat.jpg" data-shot-dark="assets/images/demo-chat.jpg" data-shot-light="assets/images/demo-chat-light.jpg" alt="Prism AI browser demo showing a conversation with a sample answer, sender labels, and timestamps" width="1000" height="625" loading="lazy"></picture>
             <div class="benefit-copy"><h3>Keep the project together</h3><p>Conversations, source notes, tasks, and the draft live in one project instead of six browser tabs.</p><p class="proof-line">Browser demo screenshot.</p></div>
           </article>
           <article class="card benefit-card">
-            <img src="assets/images/demo-perspectives.jpg" alt="Prism AI Perspectives view building a brief from analytical, practical, and skeptical lenses" width="1000" height="625" loading="lazy">
+            <picture><source media="(prefers-color-scheme: light)" srcset="assets/images/demo-perspectives-light.jpg"><img class="benefit-shot" src="assets/images/demo-perspectives.jpg" data-shot-dark="assets/images/demo-perspectives.jpg" data-shot-light="assets/images/demo-perspectives-light.jpg" alt="Prism AI Perspectives view building a brief from analytical, practical, and skeptical lenses" width="1000" height="625" loading="lazy"></picture>
             <div class="benefit-copy"><h3>Decide what to check next</h3><p>Perspectives assembles a brief from analytical, practical, and skeptical lenses so the gaps are visible before you write.</p><p class="proof-line">Browser demo screenshot.</p></div>
           </article>
           <article class="card benefit-card">
-            <img src="assets/images/demo-library.jpg" alt="Prism AI Library view with an editable Markdown draft and a download control" width="1000" height="625" loading="lazy">
+            <picture><source media="(prefers-color-scheme: light)" srcset="assets/images/demo-library-light.jpg"><img class="benefit-shot" src="assets/images/demo-library.jpg" data-shot-dark="assets/images/demo-library.jpg" data-shot-light="assets/images/demo-library-light.jpg" alt="Prism AI Library view with an editable Markdown draft and a download control" width="1000" height="625" loading="lazy"></picture>
             <div class="benefit-copy"><h3>Draft and export</h3><p>The Library editor autosaves your Markdown draft and downloads a clean copy. Prism Studio in the Windows app adds LaTeX and PDF compilation.</p><p class="proof-line">Browser demo screenshot.</p></div>
           </article>
           <article class="card benefit-card">
-            <img src="assets/images/demo-privacy.jpg" alt="Prism AI settings view showing the local Ollama connection and privacy controls" width="1000" height="625" loading="lazy">
+            <picture><source media="(prefers-color-scheme: light)" srcset="assets/images/demo-privacy-light.jpg"><img class="benefit-shot" src="assets/images/demo-privacy.jpg" data-shot-dark="assets/images/demo-privacy.jpg" data-shot-light="assets/images/demo-privacy-light.jpg" alt="Prism AI settings view showing the local Ollama connection and privacy controls" width="1000" height="625" loading="lazy"></picture>
             <div class="benefit-copy"><h3>Choose what leaves your machine</h3><p>Sample mode makes no network request. Live chat talks straight to the Ollama address you configure, with consent before any remote server.</p><p class="proof-line">Browser demo screenshot.</p></div>
           </article>
         </div>
@@ -1231,7 +1245,7 @@ ${sampleNote}`
       </section>
       <section class="landing-close">
         <h2>Install it for Windows, or try the demo first.</h2>
-        <p>v${esc(release.version)} · ${esc(release.size)} · unsigned installer. The browser demo stays open in this tab, so you can compare before you download.</p>
+        <p>v${esc(release.version)} · ${esc(sizeLabel)} · unsigned installer. The browser demo stays open in this tab, so you can compare before you download.</p>
         <div class="landing-actions"><a class="download-link download-primary" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download for Windows</a><a class="button-link" href="#demo">Try the live demo</a><a class="button-link" href="https://github.com/prismai-labs/Prism-Ai" target="_blank" rel="noopener noreferrer">View on GitHub</a></div>
       </section>
       <footer class="public-footer">
@@ -1257,7 +1271,7 @@ ${sampleNote}`
       }).join('');
       const emptyState = `<div class="page chat-empty"><img class="empty-mark" src="${esc(prismMarkSrc)}" alt="" width="56" height="56" aria-hidden="true"><h1>What are you working on?</h1><p>Ask a question, plan a research workflow, or work on your current draft. Connect Ollama in Settings for live model responses.</p><div class="example-prompts">${chatExamples.map((example) => `<button type="button" class="example-prompt" data-action="examplePrompt" data-prompt="${esc(example.prompt)}">${esc(example.label)}</button>`).join('')}</div></div>`;
       const showAppOffer = appOfferMoment && !sampleReveal && !getAppDismissed();
-      const appOffer = showAppOffer ? `<aside class="app-offer" aria-label="Get the Windows app">
+      const appOffer = showAppOffer ? `<aside class="app-offer" aria-label="Get the Windows app" role="region" data-app-offer="true">
         <img class="app-offer-mark" src="${esc(prismMarkSrc)}" alt="" width="44" height="37" aria-hidden="true">
         <div class="app-offer-copy"><strong>Want the full workspace?</strong><p>The Windows app adds Prism Studio with LaTeX and PDF compilation. Sample responses in this browser stay scripted.</p></div>
         <a class="download-link" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download for Windows</a>
@@ -1817,6 +1831,8 @@ ${sampleNote}`
     } else if (target.dataset.action === 'dismissAppOffer') {
       dismissGetApp();
       render();
+      if ($('input')) $('input').focus();
+      toast('App offer dismissed.');
     } else if (target.dataset.action === 'examplePrompt') {
       const prompt = target.dataset.prompt || '';
       if (!prompt) return;
@@ -1956,7 +1972,18 @@ ${sampleNote}`
         setPublicMenu(false, true);
         return;
       }
-      if (sidebar.classList.contains('open')) setMobileMenu(false);
+      if (sidebar.classList.contains('open')) { setMobileMenu(false); return; }
+      // The app offer is inline, so it only gets Escape once no overlay is open.
+      const offer = document.querySelector('.app-offer');
+      if (offer) {
+        const wasInside = typeof offer.contains === 'function' && offer.contains(document.activeElement);
+        event.preventDefault();
+        dismissGetApp();
+        render();
+        if (wasInside && $('input')) $('input').focus();
+        toast('App offer dismissed.');
+        return;
+      }
     }
     const workflowTab = event.target && event.target.closest && event.target.closest('[data-workflow-tab]');
     if (workflowTab && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {

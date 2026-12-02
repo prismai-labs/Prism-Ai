@@ -39,10 +39,31 @@ export function boot({ savedAI, savedWorkspace, prefersLight = false, prefersRed
     insertBefore(node) { if (node && node.id) elements.set(node.id, node); },
     replaceChildren() {}, remove() {}, click() { this.clicked = (this.clicked || 0) + 1; },
     focus() { activeElement = this; this.focused = (this.focused || 0) + 1; }, select() {},
+    contains(node) { return Boolean(node) && node === activeElement; },
     showModal() { this.open = true; }, close() { this.open = false; },
     requestSubmit() { this.submitRequests = (this.submitRequests || 0) + 1; },
     scrollTop: 0, scrollHeight: 0, clientHeight: 0, rows: 2, value: "", textContent: "", innerHTML: "", isConnected: true
   };
+  };
+  // The landing screenshots are declared in rendered markup, so the harness
+  // collects them from the first render and lets the theme swap mutate them.
+  const shots = [];
+  const collectShots = (html) => {
+    if (typeof html !== "string") return;
+    const pattern = /<img class="benefit-shot" src="([^"]+)" data-shot-dark="([^"]+)" data-shot-light="([^"]+)"[^>]*>/g;
+    let match;
+    while ((match = pattern.exec(html))) {
+      if (shots.some((shot) => shot.img.dataset.shotDark === match[2])) continue;
+      const sources = [{ media: "(prefers-color-scheme: light)" }];
+      const img = {
+        dataset: { shotDark: match[2], shotLight: match[3] },
+        attributes: { src: match[1] },
+        getAttribute(name) { return this.attributes[name] ?? null; },
+        setAttribute(name, value) { this.attributes[name] = String(value); },
+        closest(tag) { return tag === "picture" ? { querySelectorAll: () => sources } : null; }
+      };
+      shots.push({ img, sources });
+    }
   };
   const getElement = (id) => {
     if (!elements.has(id)) elements.set(id, makeElement(id));
@@ -59,7 +80,10 @@ export function boot({ savedAI, savedWorkspace, prefersLight = false, prefersRed
       if (selector === "#view .tiny" || selector === "#draftWordCount") return getElement("draftWordCount");
       return getElement(selector);
     },
-    querySelectorAll() { return []; },
+    querySelectorAll(selector) {
+      if (selector === "img[data-shot-dark]") return shots.map((shot) => shot.img);
+      return [];
+    },
     createElement(tag) { return makeElement(tag); },
     createTextNode(text) { return { textContent: text }; },
     body: { append() {} },
@@ -136,7 +160,8 @@ export function boot({ savedAI, savedWorkspace, prefersLight = false, prefersRed
   else context.window.top = context.window;
   context.framed = undefined;
   vm.runInNewContext(source, context, { filename: "demo.js" });
-  return { context, values, elements, documentHandlers, fetchCalls, fetchOptions, confirmations };
+  collectShots(elements.get("view")?.innerHTML);
+  return { context, values, elements, documentHandlers, fetchCalls, fetchOptions, confirmations, shots };
 }
 
 export { aiKey, workspaceKey };
