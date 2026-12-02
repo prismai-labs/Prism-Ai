@@ -56,6 +56,28 @@ class RepositoryCheckTests(unittest.TestCase):
         )
         self.assertEqual(scan_repo(self.root), [])
 
+    def test_pages_path_resolves_when_clone_directory_has_a_different_name(self) -> None:
+        # The deployed site lives under /Prism-Ai/. A clone named anything else
+        # (for example "repo") must still resolve those absolute paths.
+        named_root = self.root / "some-other-clone-name"
+        named_root.mkdir()
+        (named_root / "demo.css").write_text("/* stylesheet */", encoding="utf-8")
+        (named_root / "404.html").write_text(
+            '<link rel="stylesheet" href="/Prism-Ai/demo.css">', encoding="utf-8"
+        )
+        self.assertNotEqual(named_root.name, "Prism-Ai")
+        self.assertEqual(scan_repo(named_root), [])
+
+    def test_pages_path_still_reports_a_genuinely_missing_asset(self) -> None:
+        named_root = self.root / "another-clone-name"
+        named_root.mkdir()
+        (named_root / "404.html").write_text(
+            '<link rel="stylesheet" href="/Prism-Ai/demo.css">', encoding="utf-8"
+        )
+        issues = scan_repo(named_root)
+        self.assertEqual(len(issues), 1)
+        self.assertIn("missing local reference", issues[0])
+
     def test_reference_cannot_escape_repository(self) -> None:
         self.write("README.md", "[Outside](../outside.md)")
         issues = scan_repo(self.root)

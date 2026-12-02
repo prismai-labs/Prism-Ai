@@ -26,20 +26,35 @@ Prism AI brings research organization and academic writing into one Windows-firs
 
 The latest published Windows release documented in this README is **v3.1.0**. Download the Windows installer (.exe) from the release assets. GitHub's source-code ZIP and tar archives are not installers.
 
-**Recommended:** download the installer directly from the [latest release](https://github.com/prismai-labs/Prism-Ai/releases/latest). Review the release notes and verify the published checksum before launching it.
+**Recommended:** download the installer directly from the [latest release](https://github.com/prismai-labs/Prism-Ai/releases/latest). Review the release notes and verify the published SHA-256 digest before launching it.
+
+**Verify your download**
+
+The release assets include a `SHA256SUMS` file next to the installer. If the v3.1.0 release does not list that file yet, use the copy committed in this repository ([SHA256SUMS](SHA256SUMS)); it contains the same digest. Download the installer, then compare the digest before running anything:
+
+```powershell
+Get-FileHash .\Prism-3.1.0.exe -Algorithm SHA256
+Get-Content .\SHA256SUMS
+```
+
+The installer's digest must match the line for `Prism-3.1.0.exe`. If the values differ, delete the file and download it again. The expected digest for `Prism-3.1.0.exe` is `36b261bff2efb42195aa137d50f38cd81c7901f8c9aa78bbb761b5fb4f5947c9`.
 
 **Optional PowerShell helper**
 
-The repository includes an installer helper pinned to v3.1.0. Download and inspect the script before running it; do not pipe a remote script directly into PowerShell:
+The repository includes an installer helper pinned to v3.1.0. It refuses to launch the installer if the SHA-256 digest does not match. Download and inspect the script before running it; do not pipe a remote script directly into PowerShell:
 
-\`\`\`powershell
+```powershell
 $script = Join-Path $env:TEMP "install-prism-ai.ps1"
 Invoke-WebRequest -Uri "https://raw.githubusercontent.com/prismai-labs/Prism-Ai/Main/scripts/install.ps1" -OutFile $script
 Get-Content $script
 & $script
-\`\`\`
+```
 
-The helper downloads the published v3.1.0 Windows installer, verifies its SHA-256 checksum, and opens it. The helper itself is not a signed installer. Check the releases page for a newer version before using this pinned helper.
+The helper is not a signed installer and it is not a substitute for verifying the download yourself. Check the releases page for a newer version before using this pinned helper.
+
+**Source and signing status**
+
+The Windows applications and the `Prism-3.1.0.exe` installer are closed-source. This repository contains the browser workspace, documentation, project records, and repository automation only. The v3.1.0 installer is currently not code-signed, so Windows SmartScreen may warn you when you run it. Verify the published SHA-256 digest before launching it, and download only from this repository's releases.
 
 Need help? Start with the [Windows installation guide](docs/installation.md).
 
