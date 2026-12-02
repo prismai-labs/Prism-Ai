@@ -242,10 +242,24 @@ const tourSource = readFileSync(`${root}/demo-tour.js`, "utf8");
 const tourCss = readFileSync(`${root}/demo-tour.css`, "utf8");
 const rootHtml = readFileSync(`${root}/index.html`, "utf8");
 const nestedHtml = readFileSync(`${root}/demo/index.html`, "utf8");
+const pagesHtml = readFileSync(`${root}/docs/index.html`, "utf8");
+const demoCss = readFileSync(`${root}/demo.css`, "utf8");
 assert.ok(rootHtml.includes('href="demo-tour.css"'), "root workspace should load tour styles");
 assert.ok(rootHtml.includes('<script src="demo.js" defer></script><script src="demo-tour.js" defer></script>'), "root workspace should load the tour after the app");
+assert.ok(rootHtml.includes('src="assets/images/prism-mark.svg"'), "root workspace should show the official Prism mark asset");
+assert.ok(rootHtml.includes('rel="icon" type="image/svg+xml" href="assets/images/prism-mark.svg"'), "root workspace should use the Prism mark as its browser tab icon");
+assert.ok(nestedHtml.includes('rel="icon" type="image/svg+xml" href="../assets/images/prism-mark.svg"'), "nested workspace should use the Prism mark as its browser tab icon");
+assert.ok(pagesHtml.includes('rel="icon" type="image/svg+xml" href="../assets/images/prism-mark.svg"'), "GitHub Pages should use the Prism mark as its browser tab icon");
+
+assert.ok(nestedHtml.includes('src="../assets/images/prism-mark.svg"'), "nested workspace should resolve the Prism mark asset");
+assert.ok(pagesHtml.includes('src="../assets/images/prism-mark.svg"'), "GitHub Pages workspace should show the Prism mark asset");
+assert.ok(demoCss.includes("@keyframes prism-ambient-drift"), "the workspace should include subtle ambient motion");
+assert.ok(demoCss.includes("@keyframes prism-view-arrive"), "view transitions should animate into place");
+assert.ok(demoCss.includes("@media (prefers-reduced-motion: reduce)"), "all motion should respect reduced-motion preferences");
 assert.ok(nestedHtml.includes('href="../demo-tour.css"'), "nested workspace should load tour styles");
 assert.ok(nestedHtml.includes('<script src="../demo.js" defer></script><script src="../demo-tour.js" defer></script>'), "nested workspace should load the tour after the app");
+assert.ok(pagesHtml.includes('href="../demo.css"'), "GitHub Pages workspace should load the refreshed design system");
+assert.ok(pagesHtml.includes('href="../demo-tour.css"'), "GitHub Pages workspace should load tour styles");
 for (const view of ["Chat", "Perspectives", "Projects", "Settings"]) {
   assert.ok(tourSource.includes(`view: '${view}'`), `tour should explain ${view}`);
 }
@@ -258,6 +272,23 @@ for (const step of [1, 2, 3, 4]) {
 assert.ok(tourSource.includes('Try sample conversation'), "the final tour step should offer a hands-on next action");
 assert.ok(tourSource.includes("document.getElementById('prismTourSample').hidden = index !== steps.length - 1"), "the sample action should appear only on the final step");
 assert.ok(tourSource.includes("sampleAction.dataset.action = 'sample'"), "the final tour action should invoke the existing scripted sample flow");
+
+assert.ok(source.includes("Explore the full research journey"), "the landing page should clearly offer the expanded guided sample");
+assert.ok(source.includes("new URL('assets/images/prism-mark.svg', document.currentScript.src)"), "the public landing page should resolve the Prism mark relative to the shared script");
+assert.ok(source.includes('class="public-wordmark-mark"'), "the public landing navigation should display the faceted Prism logo");
+
+const guidedJourney = boot();
+guidedJourney.documentHandlers.click({ target: { dataset: { action: "sample" }, closest() { return this; } } });
+const guidedState = JSON.parse(guidedJourney.values.get(workspaceKey));
+const journeyProject = guidedState.projects.find((project) => project.id === "guided-research-journey");
+assert.ok(journeyProject, "the sample action should create a dedicated guided research project");
+assert.equal(guidedState.active, guidedState.projects.indexOf(journeyProject), "the guided project should become active");
+assert.equal(journeyProject.messages.length, 8, "the guided project should contain a multi-turn conversation");
+assert.equal(journeyProject.tasks.length, 5, "the guided project should include actionable research tasks");
+assert.equal(journeyProject.sources.length, 3, "the guided project should include clearly labeled example source notes");
+assert.match(journeyProject.draft, /Prioritizing street-tree investment/, "the guided project should include a substantive Markdown draft");
+assert.match(journeyProject.sources[0].detail, /Fictional placeholder only/, "sample source notes must not be mistaken for verified sources");
+assert.ok(guidedJourney.elements.get("panel").classList.contains("collapsed") === false, "the sample should open with the project panel available");
 
 console.log("Browser runtime tests passed: AI safety, workspace behavior, and guided-tour integration.");
 

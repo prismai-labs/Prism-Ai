@@ -86,6 +86,10 @@
   const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
+  const prismMarkSrc = document.currentScript && document.currentScript.src
+    ? new URL('assets/images/prism-mark.svg', document.currentScript.src).href
+    : 'assets/images/prism-mark.svg';
+
   function renderMessageText(value) {
     const text = String(value);
     const fence = /```([^\n`]*)\n([\s\S]*?)```/g;
@@ -772,7 +776,7 @@
     let html = '';
     if (screen === 'Home') {
       html = `<nav class="public-nav" aria-label="Primary navigation">
-        <a class="public-wordmark" href="#top" aria-label="Prism AI home">Prism <span>AI</span></a>
+        <a class="public-wordmark" href="#top" aria-label="Prism AI home"><img class="public-wordmark-mark" src="${esc(prismMarkSrc)}" alt="" width="34" height="34" aria-hidden="true"><strong>Prism</strong><span>AI</span></a>
         <div class="public-nav-links"><a href="#demo">Try it</a><a href="#how">How it works</a><a href="security.html">Privacy</a></div>
         <button id="publicThemeToggle" type="button" class="theme-toggle public-theme-toggle" data-theme-toggle="true" data-action="toggleTheme" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">☼</button>
         <a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a>
@@ -804,8 +808,8 @@
       <section class="landing-section" id="demo" aria-labelledby="demo-title">
         <div class="section-heading"><span class="eyebrow">Try it</span><h2 id="demo-title">Start with a guided sample project.</h2></div>
         <article class="demo-start-card">
-          <div><span class="hero-kicker">FICTIONAL SAMPLE PROJECT</span><h3>How should a city decide where to add street trees?</h3><p>Load the sample to see a scripted conversation, project tasks, and example source notes. The browser demo does not retrieve or verify sources.</p></div>
-          <div class="landing-actions">${button('Load sample project', 'sample', 'class="primary"')}${button('Create a project', 'newProject')}</div>
+          <div><span class="hero-kicker">FICTIONAL SAMPLE PROJECT</span><h3>Go from a broad question to a working research plan.</h3><p>Explore a complete sample project with a multi-turn conversation, editable task list, clearly labeled example source notes, a substantial Markdown draft, and a prefilled Perspectives review. Everything is fictional and stays in this browser.</p></div>
+          <div class="landing-actions">${button('Explore the full research journey', 'sample', 'class="primary"')}${button('Create a project', 'newProject')}</div>
         </article>
       </section>
       <section class="landing-section" aria-labelledby="benefits-title">
@@ -1117,14 +1121,56 @@
   }
 
   function sampleConversation() {
-    if (current().messages.length + 2 > maxConversationMessages) {
-      return toast('This project has reached the 300-message limit. Start a new chat before adding the sample conversation.');
+    const sampleId = 'guided-research-journey';
+    let index = state.projects.findIndex((item) => item.id === sampleId);
+    if (index < 0) {
+      if (state.projects.length >= 20) {
+        return toast('This workspace already has 20 projects. Delete one before loading the guided sample.');
+      }
+      const project = blankProject('Research journey: Urban tree canopy');
+      project.id = sampleId;
+      project.messages = [
+        { role: 'You', text: 'I want to explore how a city could decide which neighborhoods should receive more street trees. Help me turn that into a focused research question.' },
+        { role: 'Prism · scripted example', text: 'A useful starting question is: “How can a city prioritize street-tree investment across neighborhoods using canopy coverage, heat exposure, pedestrian needs, and maintenance capacity?”\n\nThis is a planning example, not a factual conclusion. Before treating any factor as decisive, define how it will be measured and find evidence from sources you review yourself.' },
+        { role: 'You', text: 'What should I collect before comparing neighborhoods?' },
+        { role: 'Prism · scripted example', text: 'Build an evidence table with one row per neighborhood and columns for: canopy coverage, summer heat indicators, population affected, sidewalk or transit access, existing tree condition, available planting space, and maintenance constraints.\n\nRecord the source, date, geographic scale, method, and limitations for every measure. Do not combine datasets until their boundaries and time periods are comparable.' },
+        { role: 'You', text: 'Help me avoid making the research biased or oversimplified.' },
+        { role: 'Prism · scripted example', text: 'Use a transparent scoring method and publish the individual measures alongside any combined score. Check whether averages hide differences within neighborhoods, include residents’ lived experience, and test how rankings change when weights change. Look for missing data and explain who may be left out.\n\nNo sources were searched or verified in this sample.' },
+        { role: 'You', text: 'What should I do next in Prism?' },
+        { role: 'Prism · scripted example', text: 'Your sample project now includes a working outline, editable tasks, and example source notes. Open the Tasks panel to track the research, switch to Perspectives to build a structured review brief, then open Library to revise or export the Markdown draft.\n\nThe source cards are fictional placeholders, not citations or search results. Replace them with real material you have checked.' }
+      ];
+      project.draft = `# Prioritizing street-tree investment across neighborhoods\n\n> Working outline for a fictional product demo. No research was retrieved, and no claims or sources have been verified.\n\n## Research question\nHow can a city prioritize street-tree investment across neighborhoods using canopy coverage, heat exposure, pedestrian needs, and maintenance capacity?\n\n## Purpose and scope\nDefine the city boundary, neighborhood units, population of interest, and decision the research is intended to inform. Explain why these units are appropriate and note where boundaries may hide differences within a neighborhood.\n\n## Evidence to collect\n- Tree canopy coverage and measurement date\n- Heat exposure indicators and their geographic resolution\n- Population and pedestrian activity measures relevant to the decision\n- Existing tree condition, planting space, and maintenance capacity\n- Community priorities and lived experience gathered through an appropriate process\n\n## Comparison approach\nCreate a transparent evidence table before combining measures. Document each source, date, method, scale, missing values, and limitations. If a composite score is used, publish its components and explain the weighting choices. Test whether reasonable changes to those weights change the outcome.\n\n## Risks and limitations\nAvoid treating neighborhood averages as uniform experiences. Check for incomplete or outdated data, incompatible geographic boundaries, selection bias, and measures that could disadvantage communities with less available data. Do not interpret correlation as causation.\n\n## Next steps\n1. Define the study area and comparison units.\n2. Find and verify suitable original datasets and documents.\n3. Record source metadata and limitations.\n4. Compare individual indicators before creating any combined ranking.\n5. Review the approach with affected communities and revise the analysis.\n\n## Source log\nReplace the fictional example cards in the project panel with sources you have personally reviewed. Add complete citations only after checking the original material.`;
+      project.tasks = [
+        { id: 'journey-task-1', text: 'Define the study area and neighborhood units', done: false },
+        { id: 'journey-task-2', text: 'Find and verify original canopy and heat datasets', done: false },
+        { id: 'journey-task-3', text: 'Record source dates, methods, and limitations', done: false },
+        { id: 'journey-task-4', text: 'Compare individual measures before scoring', done: false },
+        { id: 'journey-task-5', text: 'Review assumptions with affected communities', done: false }
+      ];
+      project.sources = [
+        { title: 'Example dataset placeholder: tree canopy', detail: 'Fictional placeholder only. Add the real publisher, dataset title, geographic coverage, measurement date, and original URL after independent verification.' },
+        { title: 'Example dataset placeholder: heat exposure', detail: 'Fictional placeholder only. Check the indicator definition, collection period, spatial resolution, and known gaps before comparing it with other data.' },
+        { title: 'Example research note: community priorities', detail: 'Illustrative note only. Document how participants were selected, what questions were asked, and whose experiences may be missing.' }
+      ];
+      state.projects.push(project);
+      index = state.projects.length - 1;
     }
-    current().messages.push(
-      { role: 'You', text: 'Help me plan a question about urban tree cover.' },
-      { role: 'Prism · scripted example', text: 'Example plan only. No AI or search was used. Start with a specific location and population, decide how you will measure tree cover, compare access across neighborhoods, and check each claim against original sources.' }
-    );
-    save(); screen = 'Chat'; render();
+    state.active = index;
+    if (!save()) return;
+    mode = 'Ask';
+    perspectiveQuestion = 'How should a city decide where to add more street trees?';
+    selectedPerspectives = ['Analytical', 'Creative', 'Practical', 'Skeptical'];
+    perspectiveResult = null;
+    perspectiveSaved = false;
+    panelTab = 'Tasks';
+    screen = 'Chat';
+    const panel = $('panel');
+    if (panel) {
+      panel.classList.remove('collapsed');
+      if (typeof innerWidth === 'number' && innerWidth <= 1150) panel.classList.add('open');
+    }
+    render();
+    toast('Guided research project loaded. Explore the tasks, example notes, Perspectives, and draft.');
   }
 
   function handleAction(action) {
