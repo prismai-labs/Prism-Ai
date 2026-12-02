@@ -1653,6 +1653,25 @@
     });
   }
 
+  // The page policy deliberately omits frame-ancestors, which browsers ignore in a
+  // meta tag. Refuse to run the workspace inside someone else's frame instead.
+  function isFramedByAnotherPage() {
+    try {
+      return Boolean(window.top) && window.top !== window.self;
+    } catch (error) {
+      return true;
+    }
+  }
+  if (isFramedByAnotherPage()) {
+    const view = $('view');
+    if (view) {
+      view.innerHTML = '<div class="page"><h1>Open Prism AI in its own tab</h1>' +
+        '<p>This workspace will not run inside another site frame. Open it directly to keep your saved projects private.</p>' +
+        '<p><a href="https://prismai-labs.github.io/Prism-Ai/" target="_blank" rel="noopener noreferrer">Open the Prism AI workspace</a></p></div>';
+    }
+    return;
+  }
+
   load();
   loadAIConfig();
   render();

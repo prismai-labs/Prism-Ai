@@ -41,6 +41,9 @@ jobs:
       - name: Test browser AI privacy and endpoint runtime behavior
         run: node tests/test_browser_demo_runtime.mjs
 
+      - name: Test demo rendering against hostile stored payloads
+        run: node tests/test_demo_hostile_payloads.mjs
+
       - name: Run repository checker unit tests
         run: python -m unittest discover -s tests -v
 

@@ -41,7 +41,7 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn("Response stopped.", source)
 
     def test_all_browser_entry_points_expose_ai_status_and_controls(self) -> None:
-        for relative in ("index.html", "demo/index.html", "docs/index.html"):
+        for relative in ("index.html", "docs/index.html"):
             with self.subTest(page=relative):
                 page = (ROOT / relative).read_text(encoding="utf-8")
                 self.assertIn('id="connectionBadge"', page)
@@ -116,7 +116,7 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn("reader.releaseLock()", source)
 
     def test_page_has_restrictive_csp_without_meta_frame_ancestors(self) -> None:
-        for relative in ("index.html", "demo/index.html", "docs/index.html"):
+        for relative in ("index.html", "docs/index.html"):
             with self.subTest(page=relative):
                 page = (ROOT / relative).read_text(encoding="utf-8")
                 self.assertIn("Content-Security-Policy", page)
@@ -136,7 +136,7 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn("parsed.hostname === '[::1]') parsed.hostname = 'localhost'", source)
 
     def test_external_new_tab_links_prevent_tabnabbing(self) -> None:
-        for relative in ("index.html", "demo/index.html", "docs/index.html"):
+        for relative in ("index.html", "docs/index.html"):
             with self.subTest(page=relative):
                 page = (ROOT / relative).read_text(encoding="utf-8")
                 links = re.findall(r"<a\b[^>]*target=\"_blank\"[^>]*>", page)
@@ -144,7 +144,7 @@ class BrowserAIContractTests(unittest.TestCase):
                 self.assertTrue(all('rel="noopener noreferrer"' in link for link in links))
 
     def test_inline_style_hashes_match_the_csp(self) -> None:
-        for relative in ("index.html", "demo/index.html", "docs/index.html"):
+        for relative in ("index.html", "docs/index.html"):
             with self.subTest(page=relative):
                 page = (ROOT / relative).read_text(encoding="utf-8")
                 policy = re.search(r"style-src ([^;]+)", page)

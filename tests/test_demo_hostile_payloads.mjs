@@ -1,0 +1,120 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { boot, workspaceKey } from "./demo-harness.mjs";
+
+// Guard test: untrusted text stored in the browser workspace must never become
+// markup, attributes, or a script-capable URL when the demo re-renders it.
+
+const payloads = [
+  '<script>alert(1)</script>',
+  '"><img src=x onerror=alert(2)>',
+  'javascript:alert(3)',
+  "' onmouseover='alert(4)",
+  '"\'><svg/onload=alert(5)>',
+  '</button><script>alert(6)</script>',
+  '<a href="javascript:alert(7)">x</a>',
+  '<iframe src="javascript:alert(8)"></iframe>'
+];
+
+// Tags the demo never renders, and that would execute or embed content if a
+// payload reached the markup unescaped. Static <img>/<svg> assets are allowed
+// because the inline-handler and URL checks below still catch payload versions.
+const forbiddenTags = new Set([
+  'script', 'iframe', 'object', 'embed', 'math', 'link', 'meta', 'style',
+  'base', 'frame', 'frameset', 'template', 'audio', 'video', 'source', 'track', 'applet'
+]);
+
+// Only these attributes are interpreted as URLs by the browser; the same string is
+// harmless as plain text in, for example, an aria-label.
+const urlAttributes = new Set(['href', 'src', 'srcset', 'action', 'formaction', 'poster', 'data', 'background', 'xlink:href']);
+
+function scan(html, where) {
+  const tagPattern = /<\s*([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;
+  let match;
+  while ((match = tagPattern.exec(html))) {
+    const name = match[1].toLowerCase();
+    const attrs = match[2];
+    assert.ok(!forbiddenTags.has(name), `${where} rendered a forbidden <${name}> element`);
+    const attrPattern = /([a-zA-Z:@*#][\w-]*)\s*=\s*("([^"]*)"|'([^']*)'|([^\s"'>=]+))/g;
+    let attr;
+    while ((attr = attrPattern.exec(attrs))) {
+      const attrName = attr[1].toLowerCase();
+      const attrValue = attr[3] ?? attr[4] ?? attr[5] ?? '';
+      assert.ok(!attrName.startsWith('on'), `${where} rendered an inline event handler attribute (${attrName})`);
+      if (urlAttributes.has(attrName)) {
+        assert.ok(
+          !/^\s*(javascript|vbscript|data):/i.test(attrValue),
+          `${where} rendered a script-capable URL in ${attrName}`
+        );
+      }
+    }
+  }
+  assert.ok(!/<script/i.test(html), `${where} leaked an unescaped <script`);
+}
+
+const hostileProject = {
+  id: 'hostile-project',
+  name: payloads[1].slice(0, 100),
+  draft: payloads.join('\n'),
+  messages: payloads.map((text, index) => ({ role: index % 2 ? 'assistant' : 'user', text })),
+  tasks: payloads.map((text) => ({ id: `t-${text.length}`, text: text.slice(0, 200), done: false })),
+  sources: payloads.map((text) => ({ title: text.slice(0, 100), detail: text }))
+};
+
+const hostileWorkspace = {
+  version: 2,
+  theme: 'dark',
+  active: 1,
+  projects: [
+    { id: 'sample-project', name: 'Sample', draft: '', messages: [], tasks: [], sources: [] },
+    hostileProject
+  ]
+};
+
+const run = boot({ savedWorkspace: hostileWorkspace });
+const click = (dataset) => run.documentHandlers.click({ target: { dataset, closest() { return this; } } });
+
+// Chrome rendered on startup: sidebar navigation and project switcher.
+scan(run.elements.get('nav').innerHTML, 'sidebar navigation');
+scan(run.elements.get('projectLinks').innerHTML, 'project switcher');
+scan(run.elements.get('view').innerHTML, 'initial workspace view');
+
+// Every right-hand panel tab renders stored task and source text.
+click({ tab: 'Tasks' });
+scan(run.elements.get('panelBody').innerHTML, 'tasks panel');
+click({ tab: 'Sources' });
+scan(run.elements.get('panelBody').innerHTML, 'sources panel');
+click({ tab: 'Drafts' });
+scan(run.elements.get('panelBody').innerHTML, 'drafts panel');
+
+// Conversation rendering, including the markdown and code-fence paths.
+click({ view: 'Chat' });
+scan(run.elements.get('view').innerHTML, 'conversation view');
+
+// Remaining screens that echo workspace state back to the page.
+for (const view of ['Home', 'Search', 'Documents', 'Settings']) {
+  click({ view });
+  scan(run.elements.get('view').innerHTML, `${view} screen`);
+}
+
+// Message bodies are written with textContent, which keeps hostile text inert.
+const demoSource = readFileSync(new URL('../demo.js', import.meta.url), 'utf8');
+assert.match(
+  demoSource,
+  /body\.textContent\s*=\s*message\.text/,
+  'conversation bodies must be assigned with textContent rather than innerHTML'
+);
+
+// Guard against a silent fallback: the hostile workspace must be the one rendered,
+// otherwise this test would only be scanning the built-in sample project.
+assert.ok(
+  run.elements.get('projectLinks').innerHTML.includes('hostile-project') === false &&
+  run.elements.get('projectLinks').innerHTML.includes('img src=x'),
+  'the hostile workspace must load instead of falling back to the sample project'
+);
+
+// Stored settings must not gain script-capable values either.
+const storedAIConfig = JSON.parse(run.values.get(workspaceKey) || '{}');
+assert.equal(storedAIConfig.version, 2, 'the hostile workspace should still normalize to the versioned schema');
+
+console.log('Hostile payload tests passed: script tags, event handlers, javascript: URLs, and nested quotes stay inert.');
