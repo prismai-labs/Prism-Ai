@@ -4,6 +4,24 @@ All notable user-visible changes to Prism AI will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to semantic versioning where practical.
 
+## [Unreleased]
+
+### Changed
+
+- Browser demo chat: distinct sender bubbles with timestamps and a copy control per message, a Prism mark avatar beside assistant replies, a four-prompt empty state, a typing indicator, a retry control on connection errors, and a jump-to-latest control when you scroll back through a long conversation.
+- The composer now grows with its content, keeps Enter as send and Shift+Enter as a newline, disables send while the message is empty or a reply is pending, and keeps focus after sending. Conversations are still saved in this browser and can be cleared with confirmation.
+- Documentation links on the published site now point to GitHub-rendered pages instead of raw Markdown files, which browsers were displaying as plain text.
+- The nested `/demo/` path is a small redirect to the workspace instead of a second copy of the app.
+
+### Added
+
+- A sitemap `lastmod` for each published URL, a Prism mark on the 404 page and the redirect page, and tests that fail when a page links to a raw Markdown file, when a sitemap URL is missing, or when a logo reference points at a missing or remote file.
+- Chat behaviour tests for sending, keyboard handling, disabled states, clearing, copying, composer growth, and scroll handling, plus hostile-payload coverage for message text, timestamps, error text, and example prompts.
+
+### Repository
+
+- Release tags were re-pointed to commits on `Main` whose trees are byte-identical to the commits they referenced before (`v0.1.0`, `v1.0.0` and `v2.0.0` to the same tree, `v3.1.0` to its own). The previous tag targets are preserved as `archive/v0.1.0-orphan`, `archive/v1.0.0-orphan`, `archive/v2.0.0-orphan` and `archive/v3.1.0-orphan` so the original history stays recoverable. No file contents changed.
+
 ## [3.1.0] - 2026-10-13
 
 Prism AI 3.1.0 is a Windows release containing Prism Chat and Prism Studio. It is an early-stage release; review the installation guide and limitations before use.

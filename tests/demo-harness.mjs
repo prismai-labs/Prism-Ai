@@ -12,6 +12,7 @@ export function boot({ savedAI, savedWorkspace, prefersLight = false, approveRem
   const values = new Map([[aiKey, JSON.stringify(savedAI || { url: "http://localhost:11434", model: "", enabled: false })]]);
   if (savedWorkspace) values.set(workspaceKey, JSON.stringify(savedWorkspace));
   const elements = new Map();
+  let activeElement = null;
   const documentHandlers = {};
   const fetchCalls = [];
   const fetchOptions = [];
@@ -36,9 +37,11 @@ export function boot({ savedAI, savedWorkspace, prefersLight = false, approveRem
     querySelectorAll() { return []; },
     setAttribute(name, value) { this.attributes ||= {}; this.attributes[name] = String(value); }, append(node) { if (node && node.id) elements.set(node.id, node); },
     insertBefore(node) { if (node && node.id) elements.set(node.id, node); },
-    replaceChildren() {}, remove() {}, click() {}, focus() {}, select() {},
+    replaceChildren() {}, remove() {}, click() { this.clicked = (this.clicked || 0) + 1; },
+    focus() { activeElement = this; this.focused = (this.focused || 0) + 1; }, select() {},
     showModal() { this.open = true; }, close() { this.open = false; },
-    requestSubmit() {}, scrollTop: 0, scrollHeight: 0, value: "", textContent: "", innerHTML: "", isConnected: true
+    requestSubmit() { this.submitRequests = (this.submitRequests || 0) + 1; },
+    scrollTop: 0, scrollHeight: 0, clientHeight: 0, rows: 2, value: "", textContent: "", innerHTML: "", isConnected: true
   };
   };
   const getElement = (id) => {
@@ -47,6 +50,7 @@ export function boot({ savedAI, savedWorkspace, prefersLight = false, approveRem
   };
   const document = {
     getElementById: getElement,
+    get activeElement() { return activeElement; },
     addEventListener(type, callback) { documentHandlers[type] = callback; },
     querySelector(selector) {
       if (selector === 'meta[name="theme-color"]') return getElement("themeMeta");
@@ -70,7 +74,8 @@ export function boot({ savedAI, savedWorkspace, prefersLight = false, approveRem
     document, localStorage, URL, Blob, TextDecoder, AbortController, Date, Math, JSON, Array, Object, String, Number, Boolean, Error,
     crypto: { randomUUID: () => "test-id" },
     location: { origin: "https://prismai-labs.github.io", pathname: "/Prism-Ai/" },
-    navigator: {}, innerWidth: 1280,
+    navigator: { clipboard: { written: [], writeText(text) { this.written.push(String(text)); return Promise.resolve(); } } },
+    innerWidth: 1280,
     window: {
       matchMedia: (query) => ({ matches: prefersLight && query === "(prefers-color-scheme: light)" }),
       addEventListener() {}

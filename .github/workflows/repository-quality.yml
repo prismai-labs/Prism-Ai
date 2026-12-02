@@ -22,6 +22,9 @@ jobs:
       - name: Test demo rendering against hostile stored payloads
         run: node tests/test_demo_hostile_payloads.mjs
 
+      - name: Test chat controls and conversation states
+        run: node tests/test_demo_chat_behavior.mjs
+
       - name: Set up Python
         uses: actions/setup-python@v7
         with:

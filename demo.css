@@ -2833,3 +2833,296 @@ a:focus-visible {
   .main::before { inset: -10% -35% auto -15%; height: 42%; }
   .main::after { width: 90vw; right: -45%; }
 }
+
+/* Phase 3: conversation layout, states, and chat controls. */
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 4px 2px 28px;
+}
+
+.messages:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+
+.message {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  max-width: 100%;
+  margin: 0;
+  animation: prism-enter 200ms ease-out both;
+}
+
+.message.user {
+  flex-direction: row-reverse;
+}
+
+.msg-avatar {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  margin-top: 2px;
+  border-radius: 8px;
+  background: var(--raised);
+  padding: 5px;
+  box-sizing: border-box;
+}
+
+.msg-main {
+  min-width: 0;
+  max-width: min(68ch, 100%);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  padding: 12px 16px;
+}
+
+.message.user .msg-main {
+  background: var(--soft);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+}
+
+.msg-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.msg-meta .who {
+  font-weight: 650;
+  color: var(--accent);
+  margin: 0;
+}
+
+.message.user .msg-meta .who {
+  color: var(--muted);
+}
+
+.stamp {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.msg-copy {
+  margin-left: auto;
+  min-height: 22px;
+  padding: 2px 8px;
+  font-size: 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity var(--duration-150) ease;
+}
+
+.message:hover .msg-copy,
+.msg-copy:focus-visible {
+  opacity: 1;
+}
+
+.msg-copy:hover {
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.message .body {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.message .code-block {
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--raised);
+}
+
+.message .code-block pre {
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+.message .code-block code {
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre;
+}
+
+.chat-empty {
+  text-align: center;
+  padding-top: 12px;
+}
+
+.chat-empty .empty-mark {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  display: block;
+  border-radius: 14px;
+  background: var(--raised);
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.example-prompts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 22px auto 0;
+  max-width: 640px;
+}
+
+.example-prompt {
+  min-height: 46px;
+  padding: 12px 14px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.example-prompt:hover,
+.example-prompt:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.jump-latest {
+  position: fixed;
+  bottom: 104px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  min-height: 36px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--raised-2);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 22%);
+}
+
+.jump-latest:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.composer textarea {
+  max-height: 160px;
+  overflow-y: auto;
+  resize: none;
+}
+
+@media (max-width: 480px) {
+  .messages {
+    gap: 16px;
+    padding-bottom: 18px;
+  }
+
+  .message {
+    gap: 8px;
+  }
+
+  .msg-avatar {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+    padding: 4px;
+  }
+
+  .msg-main {
+    padding: 10px 12px;
+    border-radius: 12px;
+    max-width: 100%;
+  }
+
+  .msg-copy {
+    opacity: 1;
+  }
+
+  .example-prompts {
+    grid-template-columns: 1fr;
+  }
+
+  .jump-latest {
+    bottom: 96px;
+    max-width: calc(100vw - 32px);
+  }
+}
+
+/* Phase 3: logo sizing on the error page and redirect stub. */
+
+.not-found-mark,
+main > img[alt="Prism AI logo"] {
+  display: block;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--raised);
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+/* Phase 3: the ambient glow pseudo-elements bleed past the viewport, which
+   created a horizontal scrollbar at every width. Clip them at the main column
+   without creating a scroll container (so sticky headers keep working). */
+
+.main {
+  overflow-x: clip;
+}
+
+@supports not (overflow-x: clip) {
+  .main {
+    overflow-x: hidden;
+  }
+}
+
+/* Phase 3: stacked call-to-action links keep a nowrap intrinsic width, which
+   pushed the narrow landing page 18 px past the viewport. Let them wrap. */
+
+@media (max-width: 760px) {
+  .landing-actions > * {
+    min-width: 0;
+  }
+
+  .landing-actions .download-link,
+  .landing-actions .button-link,
+  .landing-actions button {
+    box-sizing: border-box;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* Phase 3: make the send shortcut discoverable without cluttering the row. */
+
+.composer-key-hint {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .composer-key-hint {
+    display: none;
+  }
+}

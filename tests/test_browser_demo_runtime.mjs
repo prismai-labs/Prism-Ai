@@ -182,6 +182,7 @@ for (const view of ["Chat", "Perspectives", "Projects", "Settings"]) {
   assert.ok(tourSource.includes(`view: '${view}'`), `tour should explain ${view}`);
 }
 assert.ok(tourSource.includes("showModal()"), "tour should use a native modal dialog");
+assert.ok(tourSource.includes("Skip tour"), "the guided tour must be skippable");
 assert.ok(tourSource.includes("aria-valuenow"), "tour progress should be announced accessibly");
 assert.equal(tourSource.includes(".style."), false, "tour must not use inline style mutations under the demo CSP");
 for (const step of [1, 2, 3, 4]) {
