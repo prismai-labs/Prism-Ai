@@ -4,6 +4,22 @@
 
 Open the [Prism AI browser workspace](https://prismai-labs.github.io/Prism-Ai/). It runs as a static GitHub Pages site and does not require a Prism account or a download.
 
+## Visual design and motion
+
+The browser workspace uses the Prism faceted mark in the sidebar, header, and browser tab. The interface uses layered surfaces, a restrained lavender and cyan ambient glow, responsive hover and focus feedback, and short view and message entrance transitions. Motion is CSS-only and automatically reduces when the operating system requests reduced motion. No animation library or remote asset dependency is added.
+
+## Guided research journey
+
+Choose **Explore the full research journey** to open a dedicated sample project without replacing your existing projects. It includes:
+
+- A multi-turn scripted conversation that narrows a broad topic into a research plan.
+- Five editable project tasks for scoping, evidence collection, source review, comparison, and community feedback.
+- Three clearly labeled fictional source-note placeholders. They are not citations, search results, or verified evidence.
+- A substantial editable Markdown outline in the Draft Library.
+- A prefilled Perspectives question with four review lenses ready for you to build into a local checklist.
+
+The sample is designed to let visitors move between Chat, the project panel, Perspectives, and the Draft Library. It uses no AI model or web search unless you separately connect Ollama for live chat. The guided sample is saved in this browser as its own project and does not overwrite existing project data.
+
 ## What works in the browser
 
 - Create, rename, switch between, and delete research projects.
@@ -15,6 +31,7 @@ Open the [Prism AI browser workspace](https://prismai-labs.github.io/Prism-Ai/).
 - Build a Perspectives brief from analytical, creative, practical, and skeptical review prompts.
 - Save work in browser storage and import or export versioned Prism project files.
 - Switch between dark and light themes.
+- Open the built-in quick tour for a guided walkthrough of Chat, Perspectives, Projects, and AI settings.
 
 Without an active Ollama connection, Chat remains in clearly labeled sample mode. Sample responses are examples, not generated answers.
 

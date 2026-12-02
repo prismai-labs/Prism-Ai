@@ -63,12 +63,14 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn("aiAbortController.abort()", clear_action)
         self.assertIn("aiModels = []", clear_action)
 
-    def test_chat_history_limit_matches_project_import_limit(self) -> None:
+    def test_chat_history_limit_and_guided_sample_isolation(self) -> None:
         source = (ROOT / "demo.js").read_text(encoding="utf-8")
         self.assertIn("const maxConversationMessages = 300;", source)
         self.assertIn("project.messages.length > maxConversationMessages", source)
         self.assertIn("project.messages.length + 2 > maxConversationMessages", source)
-        self.assertIn("current().messages.length + 2 > maxConversationMessages", source)
+        self.assertIn("const sampleId = 'guided-research-journey';", source)
+        self.assertIn("if (state.projects.length >= 20)", source)
+        self.assertIn("state.projects.push(project);", source)
 
     def test_remote_ollama_http_is_rejected_and_https_is_confirmed(self) -> None:
         source = (ROOT / "demo.js").read_text(encoding="utf-8")
