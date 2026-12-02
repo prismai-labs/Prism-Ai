@@ -127,6 +127,20 @@ assert.match(manualRemote.confirmations[0], /ollama\.example\.test/);
 assert.deepEqual(manualRemote.fetchCalls, ["https://ollama.example.test/api/tags"]);
 assert.equal(manualRemote.fetchOptions[0].redirect, "error", "endpoint redirects must be rejected");
 assert.equal(JSON.parse(manualRemote.values.get(aiKey)).enabled, true);
+assert.equal(JSON.parse(manualRemote.values.get(aiKey)).version, 1, "saved AI settings should use the versioned schema");
+
+const invalidAIConfig = boot({
+  savedAI: { url: "http://localhost:11434", model: "test-model", enabled: false, token: "unexpected" }
+});
+assert.deepEqual(invalidAIConfig.fetchCalls, [], "unrecognized AI settings must never trigger a connection");
+assert.match(invalidAIConfig.elements.get("view").innerHTML, /Saved AI settings were invalid and have been reset/);
+assert.equal(invalidAIConfig.elements.get("view").attributes["aria-live"], "off", "conversation content must not live-announce streamed tokens");
+
+const versionedAIConfig = boot({
+  savedAI: { version: 1, url: "http://localhost:11434", model: "test-model", enabled: false }
+});
+assert.doesNotMatch(versionedAIConfig.elements.get("view").innerHTML, /Saved AI settings were invalid/);
+assert.deepEqual(versionedAIConfig.fetchCalls, [], "valid versioned local settings should load without contacting Ollama");
 
 const ipv6Loopback = boot({ savedAI: { url: "http://localhost:11434", model: "test-model", enabled: false } });
 ipv6Loopback.context.document.getElementById("ollamaUrl").value = "http://[::1]:11434";
@@ -176,6 +190,7 @@ assert.equal(systemTheme.context.document.documentElement.dataset.theme, "light"
 const mobileCta = boot();
 mobileCta.documentHandlers.click({ target: { dataset: { action: "dismissMobileCta" }, closest() { return this; } } });
 assert.equal(mobileCta.elements.get("mobileLandingCta").hidden, true, "the mobile download prompt should dismiss without blocking the page");
+assert.equal(mobileCta.elements.get("mobileCtaDock").hidden, true, "dismissing the mobile prompt should release its reserved space");
 
 const mobileMenu = boot();
 mobileMenu.documentHandlers.click({ target: { dataset: { action: "menu" }, closest() { return this; } } });
@@ -183,6 +198,14 @@ assert.equal(mobileMenu.elements.get("sidebar").classList.contains("open"), true
 assert.ok(mobileMenu.elements.has("drawerScrim"), "opening mobile navigation should add a dismissible scrim");
 mobileMenu.documentHandlers.keydown({ key: "Escape", preventDefault() {} });
 assert.equal(mobileMenu.elements.get("sidebar").classList.contains("open"), false, "Escape should close mobile navigation");
+
+const publicMenu = boot();
+publicMenu.documentHandlers.click({ target: { dataset: { action: "publicMenu" }, closest() { return this; } } });
+assert.equal(publicMenu.elements.get(".public-nav").classList.contains("menu-open"), true);
+assert.equal(publicMenu.elements.get(".public-menu-toggle").attributes["aria-expanded"], "true");
+publicMenu.documentHandlers.keydown({ key: "Escape", preventDefault() {} });
+assert.equal(publicMenu.elements.get(".public-nav").classList.contains("menu-open"), false, "Escape should close the public navigation");
+assert.equal(publicMenu.elements.get(".public-menu-toggle").attributes["aria-expanded"], "false");
 
 const keyboardDialog = boot();
 keyboardDialog.documentHandlers.click({ target: { dataset: { action: "search" }, closest() { return this; } } });
@@ -236,5 +259,6 @@ retryState = JSON.parse(retry.values.get("prism-browser-demo-v2"));
 retryMessages = retryState.projects[retryState.active].messages;
 assert.equal(retryMessages.at(-1).text, "Recovered response", "retry should replace the failed response with a successful one");
 assert.equal(retry.fetchCalls.filter((url) => url.endsWith("/api/chat")).length, 2);
+assert.equal(retry.elements.get("announce").textContent, "Response complete.", "stream completion should be announced once in the separate status region");
 
 console.log("Browser runtime tests passed: endpoint validation, bounded discovery, duplicate-submit protection, and response retry.");

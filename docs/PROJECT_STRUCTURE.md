@@ -19,6 +19,8 @@ This repository contains the public Prism AI project site, the static browser pr
 | `.github/workflows/` | Automated repository checks | Workflows should be read-only and avoid secrets unless a later feature demonstrably needs them. |
 | `scripts/` | Small repository-maintenance utilities | Prefer Python's standard library; document each script's purpose and invocation. |
 | `tests/` | Tests for repository tooling | Keep tests independent of live provider accounts and paid services. |
+| `testimonials.json` | Optional owner-approved public quote data | Add only real, permissioned quotes; the landing page currently displays no testimonials. |
+| `testimonials.pending.json` | Local-only draft quote data | Ignored by Git; never commit pending quotes or identifying details without consent. |
 | `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE` | Project entry point and repository policies | Keep the root README concise and link to detailed guides. |
 
 ## Important file-layout decisions
@@ -28,6 +30,10 @@ The root `index.html`, `demo.js`, and `demo.css` are kept at the root because th
 The files `demo/index.html` and `docs/index.html` currently contain the same alternate preview page. They are retained for existing paths; changes to that page should be applied to both copies until the published routes have been checked and one copy can safely be retired.
 
 The root-level `v71_chat_1440x900_dark.png` is a duplicate of the canonical image in `docs/screenshots/`. New screenshot references should use the copy under `docs/screenshots/`. Do not add more screenshots to the repository root.
+
+## Public quote handling
+
+The optional `testimonials.json` file is checked by `python scripts/check_public_quotes.py`. It must contain only approved records with publication consent and dates. Records identifying a minor require guardian consent. The checker reports field names and record numbers, never quote text. Keep working drafts in the ignored `testimonials.pending.json`; the landing page should not show social proof until real, permissioned material is available.
 
 ## Where new work belongs
 
@@ -56,6 +62,7 @@ The repository uses Node.js for a syntax-only check of the browser demo and Pyth
 node --check demo.js
 python -m unittest discover -s tests -v
 python scripts/check_repo.py
+python scripts/check_public_quotes.py
 ```
 
 These checks validate the repository tooling and detect broken local Markdown, HTML, and CSS references. They do not replace manual browser testing or Windows-application testing.

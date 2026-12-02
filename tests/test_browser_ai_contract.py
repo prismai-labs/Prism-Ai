@@ -30,6 +30,16 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertNotIn("apiKey:", source)
         self.assertNotIn("Authorization: Bearer", source)
 
+    def test_ai_settings_are_versioned_and_chat_updates_use_a_separate_live_region(self) -> None:
+        source = (ROOT / "demo.js").read_text(encoding="utf-8")
+        self.assertIn("function normalizeAIConfig(value)", source)
+        self.assertIn("value.version === 1", source)
+        self.assertIn("version: 1, ...aiConfig", source)
+        self.assertIn("$('view').setAttribute('aria-live', 'off')", source)
+        self.assertIn("announceStatus('Generating response.')", source)
+        self.assertIn("Response complete.", source)
+        self.assertIn("Response stopped.", source)
+
     def test_all_browser_entry_points_expose_ai_status_and_controls(self) -> None:
         for relative in ("index.html", "demo/index.html", "docs/index.html"):
             with self.subTest(page=relative):
@@ -183,23 +193,38 @@ class BrowserAIContractTests(unittest.TestCase):
         source = (ROOT / "demo.js").read_text(encoding="utf-8")
         styles = (ROOT / "demo.css").read_text(encoding="utf-8")
         landing = source.split("if (screen === 'Home') {", 1)[1].split("} else if (screen === 'Chat')", 1)[0]
-        self.assertIn('class="public-nav"', source)
+        self.assertIn('class="public-nav${publicMenuOpen', source)
         self.assertIn("Turn research into a finished draft.", source)
         self.assertIn('id="demo"', source)
         self.assertIn('id="how"', source)
+        self.assertIn('id="workflows"', source)
+        self.assertIn('role="tablist"', source)
+        self.assertIn('role="tabpanel"', source)
+        self.assertIn("Try the demo", landing)
+        self.assertIn("View on GitHub", landing)
+        self.assertNotIn(">Download for Windows</a>", landing)
+        self.assertEqual(landing.count("<details><summary>"), 7)
+        for guide in ("docs/research-workflow.md", "docs/browser-demo.md", "docs/latex-workflow.md", "docs/installation.md"):
+            self.assertTrue((ROOT / guide).is_file(), f"Missing workflow proof guide: {guide}")
         self.assertIn("mobile-landing-cta", source)
+        self.assertIn("mobile-cta-dock", source)
+        self.assertIn("public-menu-toggle", source)
         self.assertIn(".public-home .sidebar", styles)
         self.assertIn(".public-home .top", styles)
         self.assertRegex(
             styles,
-            r"body\.public-home\s*\{\s*overflow-x:\s*hidden;\s*overflow-y:\s*auto;",
+            r"body\.public-home\s*\{[^}]*display:\s*flex;[^}]*height:\s*100dvh;[^}]*overflow:\s*hidden;",
         )
-        self.assertIn("Dismiss Windows download prompt", source)
+        self.assertRegex(styles, r"\.public-home \.view\s*\{[^}]*overflow-y:\s*auto;")
+        self.assertIn("Dismiss demo action", source)
         self.assertIn("min-height: 44px", styles)
         self.assertIn(".public-nav .theme-toggle", styles)
         self.assertIn("width: 44px", styles)
         self.assertIn("animation: none;", styles)
-        self.assertIn("scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom))", styles)
+        self.assertIn("scroll-padding-top: 72px", styles)
+        mobile_cta_styles = re.search(r"\.mobile-landing-cta\s*\{([^}]*)\}", styles)
+        self.assertIsNotNone(mobile_cta_styles)
+        self.assertNotIn("position: fixed;", mobile_cta_styles.group(1))
         self.assertEqual(styles.count("@media (prefers-reduced-motion: reduce)"), 1)
 
         for href in re.findall(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>', landing, re.DOTALL):
@@ -248,9 +273,14 @@ class BrowserAIContractTests(unittest.TestCase):
         index = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn('rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/"', index)
         self.assertIn('property="og:url" content="https://prismai-labs.github.io/Prism-Ai/"', index)
+        self.assertIn('name="description"', index)
+        self.assertIn("noscript", index)
         self.assertIn("Prism-Ai/prism-banner.jpg", index)
         docs_index = (ROOT / "docs/index.html").read_text(encoding="utf-8")
         self.assertNotIn("DudeSquad999/Prism-Ai", docs_index)
+        self.assertIn('rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/"', docs_index)
+        demo_index = (ROOT / "demo/index.html").read_text(encoding="utf-8")
+        self.assertIn('rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/"', demo_index)
 
         security = (ROOT / "security.html").read_text(encoding="utf-8")
         for href in re.findall(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>', security, re.DOTALL):

@@ -13,7 +13,7 @@ Open the [Prism AI browser preview](https://prismai-labs.github.io/Prism-Ai/).
 
 You can explore a sample workspace without installing the Windows applications or creating an account. Try creating a sample project, editing a Markdown draft, managing tasks, or exporting demo data.
 
-**Important:** The browser preview uses fictional sample sources and scripted replies. It does not connect to an AI model, search the web, verify citations, or upload your work. It demonstrates the interface and selected interactions, not live AI functionality. See the [browser demo guide](browser-demo.md) for details.
+**Important:** The browser demo uses fictional sample source cards and scripted replies until you choose to connect Ollama. With Ollama connected, prompts and recent context go directly to the configured server. The demo does not search the web or verify citations. See the [browser demo guide](browser-demo.md) for details.
 
 ## 2. Install the Windows applications
 
