@@ -15,6 +15,7 @@ Open the [Prism AI browser workspace](https://prismai-labs.github.io/Prism-Ai/).
 - Build a Perspectives brief from analytical, creative, practical, and skeptical review prompts.
 - Save work in browser storage and import or export versioned Prism project files.
 - Switch between dark and light themes.
+- Open the built-in quick tour for a guided walkthrough of Chat, Perspectives, Projects, and AI settings.
 
 Without an active Ollama connection, Chat remains in clearly labeled sample mode. Sample responses are examples, not generated answers.
 

@@ -1,0 +1,159 @@
+.prism-tour-trigger {
+  min-height: 36px;
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
+  background: var(--soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.prism-tour-dialog {
+  width: min(520px, calc(100vw - 32px));
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: clamp(22px, 4vw, 34px);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 28px 100px #0009;
+}
+
+.prism-tour-dialog::backdrop {
+  background: #080711bb;
+  backdrop-filter: blur(7px);
+}
+
+.prism-tour-topline,
+.prism-tour-footer,
+.prism-tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.prism-tour-topline {
+  margin-bottom: 22px;
+}
+
+.prism-tour-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.prism-tour-kicker,
+.prism-tour-count {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .14em;
+}
+
+.prism-tour-close {
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  margin-left: auto;
+  padding: 0;
+  font-size: 20px;
+}
+
+.prism-tour-progress {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--raised);
+}
+
+.prism-tour-progress span {
+  display: block;
+  width: 25%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 180ms ease;
+}
+
+.prism-tour-count {
+  margin: 22px 0 8px;
+}
+
+.prism-tour-dialog h2 {
+  margin: 0 0 10px;
+  font-size: clamp(24px, 5vw, 30px);
+  line-height: 1.2;
+}
+
+.prism-tour-copy {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.prism-tour-note {
+  margin-top: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--raised);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.prism-tour-footer {
+  justify-content: space-between;
+  margin-top: 26px;
+}
+
+.prism-tour-actions {
+  margin-left: auto;
+}
+
+.prism-tour-skip {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.prism-tour-dialog button:disabled {
+  opacity: .35;
+}
+
+@media (max-width: 480px) {
+  .prism-tour-trigger {
+    min-height: 44px;
+  }
+
+  .prism-tour-footer {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .prism-tour-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .prism-tour-actions button {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  .prism-tour-skip {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prism-tour-progress span {
+    transition: none;
+  }
+}
