@@ -17,7 +17,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The nested `/demo/` path is a small redirect to the workspace instead of a second copy of the app.
 
 ### Added
-
 - A guided "Watch it work" path that loads the sample project, sends one scripted prompt, streams the labelled answer, and adds three follow-up tasks to the project panel in about twenty seconds.
 - A dismissible "Get the app" card inside the demo, shown once after the first sample answer and remembered when dismissed.
 - A 1200 by 630 social preview image built from the committed Prism mark by `scripts/make_social_preview.py`, now used by the Open Graph and Twitter tags with explicit dimensions and alt text.
@@ -25,6 +24,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Chat behaviour tests for sending, keyboard handling, disabled states, clearing, copying, composer growth, and scroll handling, plus hostile-payload coverage for message text, timestamps, error text, and example prompts.
 - Tests for the scripted sample answers, their progressive reveal, the reduced-motion path, the download facts in the hero, and the dismissible app offer, each checked against a mutation of the code it covers.
 - Before-and-after screenshots at 320, 768 and 1280 pixels under `docs/screenshots/phase-3.5/`.
+- Light-mode captures for the four landing screenshots, swapped with the in-app theme through `data-shot-dark` / `data-shot-light`; the `prefers-color-scheme` source still covers a no-JS first paint.
+- Escape dismisses the demo's "Get the app" card and returns focus to the composer; the dismiss control is a 44 px target.
+- Tests for the sample label across the whole streaming reveal, the theme swap, and the keyboard path to the app offer, each with a mutation check.
 
 ### Repository
 
