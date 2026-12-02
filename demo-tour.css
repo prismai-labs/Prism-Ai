@@ -1,8 +1,8 @@
 .prism-tour-trigger {
   min-height: 36px;
-  border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
-  background: var(--soft);
-  color: var(--accent);
+  border: 0;
+  background: var(--surface);
+  color: var(--muted);
   font-size: 12px;
   font-weight: 650;
   white-space: nowrap;
@@ -10,12 +10,12 @@
 
 .prism-tour-dialog {
   width: min(520px, calc(100vw - 32px));
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  padding: clamp(22px, 4vw, 34px);
+  border: 0;
+  border-radius: var(--r-md, 14px);
+  padding: clamp(24px, 4vw, 32px);
   background: var(--surface);
   color: var(--text);
-  box-shadow: 0 28px 100px #0009;
+  box-shadow: var(--shadow-overlay, 0 18px 48px rgb(0 0 0 / 32%));
 }
 
 .prism-tour-dialog::backdrop {
@@ -40,8 +40,8 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
-  border-radius: 10px;
+  border: 0;
+  border-radius: var(--r-sm, 8px);
   background: var(--soft);
   color: var(--accent);
   font-weight: 800;
@@ -67,8 +67,8 @@
 .prism-tour-progress {
   height: 5px;
   overflow: hidden;
-  border-radius: 99px;
-  background: var(--raised);
+  border-radius: var(--r-sm, 8px);
+  background: var(--bg);
 }
 
 .prism-tour-progress-fill {
@@ -104,10 +104,10 @@
 
 .prism-tour-note {
   margin-top: 18px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px 14px;
-  background: var(--raised);
+  border: 0;
+  border-radius: var(--r-sm, 8px);
+  padding: var(--s3, 12px) var(--s4, 16px);
+  background: var(--bg);
   color: var(--muted);
   font-size: 12px;
   line-height: 1.65;
