@@ -30,6 +30,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Repository
 
+- `release-manifest.json` records the published version, asset name, byte count and SHA-256 for v3.1.0. A new cross-file test fails when the README, `SHA256SUMS`, `scripts/install.ps1`, `docs/installation.md`, the landing page or the CHANGELOG disagree with it.
+- The landing page file size is now computed from the release byte count instead of being typed, so it cannot drift from the asset.
+- The Git history scan now recognises `sk-proj-` and `sk-ant-` keys, which the previous generic `sk-` pattern missed because it stopped at the first hyphen. New tests build fake keys from fragments so no key-shaped literal is stored in the repository.
+
 - Release tags were re-pointed to commits on `Main` whose trees are byte-identical to the commits they referenced before (`v0.1.0`, `v1.0.0` and `v2.0.0` to the same tree, `v3.1.0` to its own). The previous tag targets are preserved as `archive/v0.1.0-orphan`, `archive/v1.0.0-orphan`, `archive/v2.0.0-orphan` and `archive/v3.1.0-orphan` so the original history stays recoverable. No file contents changed.
 
 ## [3.1.0] - 2026-10-13

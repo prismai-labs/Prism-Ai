@@ -6,10 +6,11 @@
 
   // Download facts are taken from the published v3.1.0 release asset and the
   // committed SHA256SUMS file. Update all three together.
+  // Release facts mirror release-manifest.json. The size label is derived from
+  // the byte count so the page can never show a size the release does not have.
   const release = {
     version: '3.1.0',
     bytes: 31324475,
-    size: '31.3 MB',
     sha256Short: '36b261bf…5947c9',
     installerUrl: 'https://github.com/prismai-labs/Prism-Ai/releases/download/v3.1.0/Prism-3.1.0.exe',
     sumsUrl: 'https://github.com/prismai-labs/Prism-Ai/blob/Main/SHA256SUMS',
@@ -18,6 +19,7 @@
     securityUrl: 'https://github.com/prismai-labs/Prism-Ai/security/advisories/new'
   };
   const downloadUrl = release.installerUrl;
+  const sizeLabel = `${(release.bytes / 1000000).toFixed(1)} MB`;
   const aiStorageKey = 'prism-browser-ai-v1';
   const defaultOllamaUrl = 'http://localhost:11434';
   const maxFileSize = 1024 * 1024;
@@ -1139,7 +1141,7 @@ ${sampleNote}`
           </div>
           <p class="download-meta">
             <span class="version-pill">v${esc(release.version)}</span>
-            <span>${esc(release.size)}</span>
+            <span>${esc(sizeLabel)}</span>
             <a href="${esc(release.sumsUrl)}" target="_blank" rel="noopener noreferrer">Verify SHA-256</a>
             <code class="digest">${esc(release.sha256Short)}</code>
           </p>
@@ -1243,7 +1245,7 @@ ${sampleNote}`
       </section>
       <section class="landing-close">
         <h2>Install it for Windows, or try the demo first.</h2>
-        <p>v${esc(release.version)} · ${esc(release.size)} · unsigned installer. The browser demo stays open in this tab, so you can compare before you download.</p>
+        <p>v${esc(release.version)} · ${esc(sizeLabel)} · unsigned installer. The browser demo stays open in this tab, so you can compare before you download.</p>
         <div class="landing-actions"><a class="download-link download-primary" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download for Windows</a><a class="button-link" href="#demo">Try the live demo</a><a class="button-link" href="https://github.com/prismai-labs/Prism-Ai" target="_blank" rel="noopener noreferrer">View on GitHub</a></div>
       </section>
       <footer class="public-footer">
