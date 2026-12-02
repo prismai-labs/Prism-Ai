@@ -4,7 +4,7 @@
 
 Do not publish exploitable security details, credentials, API keys, private user data, or proof-of-concept payloads in a public issue or discussion.
 
-Use GitHub's [private vulnerability reporting flow](https://github.com/prismai-labs/Prism-Ai/security/advisories/new) if it is enabled for this repository. If that option is unavailable, contact the maintainer privately through a verified channel listed on their GitHub profile. Do not post secrets publicly to get attention.
+Report vulnerabilities through GitHub's [private vulnerability reporting flow](https://github.com/prismai-labs/Prism-Ai/security/advisories/new). Private vulnerability reporting is enabled for this repository, so this link accepts new reports directly. If the form is ever unavailable, open a public issue that contains no technical detail and ask the maintainer to enable private reporting. Do not post secrets, exploit details, or personal data publicly to get attention.
 
 ## What to include
 

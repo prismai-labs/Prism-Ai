@@ -64,6 +64,13 @@ def _local_target(reference: str, source: Path, root: Path) -> Path | None:
         if parts and parts[0].casefold() == root.name.casefold():
             parts = parts[1:]
         target = root.joinpath(*parts)
+        if not target.exists() and len(parts) > 1:
+            # GitHub Pages project sites are served under /<repository>/. That
+            # base segment must resolve whether or not the local clone happens
+            # to use the repository name as its directory name.
+            without_base = root.joinpath(*parts[1:])
+            if without_base.exists():
+                target = without_base
     else:
         target = source.parent / raw_path
     try:

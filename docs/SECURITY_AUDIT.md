@@ -1,7 +1,7 @@
 # Repository security and typography audit
 
 **Audit date:** 2026-11-09  
-**Repository:** `DudeSquad999/Prism-Ai`  
+**Repository:** `prismai-labs/Prism-Ai`  
 **Reviewed default branch:** `Main`
 
 ## Git history review

@@ -34,6 +34,17 @@ For installation, do not choose:
 
 Those downloads contain source code rather than the Windows installer.
 
+### Verify the download
+
+Releases that ship a `SHA256SUMS` asset list it beside the installer. The v3.1.0 release does not include that asset yet, so use the copy committed in this repository (`SHA256SUMS`), which contains the same digest. Download the installer, then compare the digest before running it:
+
+```powershell
+Get-FileHash .\Prism-3.1.0.exe -Algorithm SHA256
+Get-Content .\SHA256SUMS
+```
+
+The digest must match the line for the installer you downloaded. If it does not match, delete the file and download it again. The v3.1.0 installer is not code-signed, so this digest check is the only integrity signal available; Windows SmartScreen may also warn you when you run it.
+
 ## 2. Install and launch
 
 1. Run the downloaded installer.
