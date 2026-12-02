@@ -242,18 +242,18 @@ const tourSource = readFileSync(`${root}/demo-tour.js`, "utf8");
 const tourCss = readFileSync(`${root}/demo-tour.css`, "utf8");
 const rootHtml = readFileSync(`${root}/index.html`, "utf8");
 const nestedHtml = readFileSync(`${root}/demo/index.html`, "utf8");
-assert.match(rootHtml, /href="demo-tour\\.css"/, "root workspace should load tour styles");
-assert.match(rootHtml, /demo\\.js" defer><script src="demo-tour\\.js" defer/, "root workspace should load the tour after the app");
-assert.match(nestedHtml, /href="\\.\\.\\/demo-tour\\.css"/, "nested workspace should load tour styles");
-assert.match(nestedHtml, /demo\\.js" defer><script src="\\.\\.\\/demo-tour\\.js" defer/, "nested workspace should load the tour after the app");
+assert.ok(rootHtml.includes('href="demo-tour.css"'), "root workspace should load tour styles");
+assert.ok(rootHtml.includes('<script src="demo.js" defer></script><script src="demo-tour.js" defer></script>'), "root workspace should load the tour after the app");
+assert.ok(nestedHtml.includes('href="../demo-tour.css"'), "nested workspace should load tour styles");
+assert.ok(nestedHtml.includes('<script src="../demo.js" defer></script><script src="../demo-tour.js" defer></script>'), "nested workspace should load the tour after the app");
 for (const view of ["Chat", "Perspectives", "Projects", "Settings"]) {
-  assert.match(tourSource, new RegExp(`view: ['"]${view}['"]`), `tour should explain ${view}`);
+  assert.ok(tourSource.includes(`view: '${view}'`), `tour should explain ${view}`);
 }
-assert.match(tourSource, /showModal\\(\\)/, "tour should use a native modal dialog");
-assert.match(tourSource, /aria-valuenow/, "tour progress should be announced accessibly");
-assert.doesNotMatch(tourSource, /\\.style\\s*\\./, "tour must not use inline style mutations under the demo CSP");
+assert.ok(tourSource.includes("showModal()"), "tour should use a native modal dialog");
+assert.ok(tourSource.includes("aria-valuenow"), "tour progress should be announced accessibly");
+assert.equal(tourSource.includes(".style."), false, "tour must not use inline style mutations under the demo CSP");
 for (const step of [1, 2, 3, 4]) {
-  assert.match(tourCss, new RegExp(`step-${step}\\s*\\{\\s*width:`), `progress should support step ${step}`);
+  assert.ok(tourCss.includes(`.step-${step} { width:`), `progress should support step ${step}`);
 }
 
 console.log("Browser runtime tests passed: AI safety, workspace behavior, and guided-tour integration.");
