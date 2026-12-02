@@ -8,11 +8,13 @@
 
 ## Approved direction
 
-- Primary CTA: Download for Windows.
+- Primary CTA: Try the browser demo. Secondary action: View on GitHub.
+- Windows releases remain available in the comparison/get-the-product section.
 - Primary audience: researchers, students, and technical writers.
 - Visual direction: dark-first, restrained indigo/violet accent, calm and tool-focused.
 - Browser preview remains clearly separate from the full Windows applications.
 - No fabricated proof, metrics, testimonials, badges, or release claims.
+- The latest Phase 3.5 status below supersedes earlier historical score tables and CTA descriptions.
 
 ## Decisions
 
@@ -199,3 +201,47 @@ The remaining weakest area is measured performance: static/browser checks do not
 - Verified Windows 3.1.0 screenshots if screenshots are desired; none are fabricated or shown.
 - Confirm GitHub Releases `/latest` remains the intended Windows download destination.
 - Optional permissioned testimonial if available; current page contains none.
+
+## Latest Phase 3.5 status
+
+- Phase 4 has not started.
+- Current CTA hierarchy is demo-first: “Try the demo” is primary, “View on GitHub” is secondary, and the Windows Releases link is in the product comparison section.
+- Updated the sample preview and workflow content to make the scripted demo boundary explicit; adjusted responsive layout at 240 CSS px and below.
+- Kept security copy aligned with the actual browser storage and Ollama request behavior. No testimonial content was added or inspected.
+- Added runtime regression coverage for valid versioned AI settings and dismissal of the mobile CTA's reserved space.
+
+### Current verification
+
+- PASS - `node --check demo.js`
+- PASS - `node tests/test_browser_demo_runtime.mjs`
+- PASS - `python -m unittest discover -s tests -v` (41 tests)
+- PASS - `python scripts/check_repo.py`
+- PASS - `python scripts/check_git_history_secrets.py` (heuristic scan; not proof that every secret format is absent)
+- PASS - `python scripts/check_public_quotes.py` (no quote content printed)
+- PASS - `git diff --check`
+- PASS - Integrated-browser widths 160, 320, 390, 768, 1024, 1440, and 1920 CSS px: no document/body horizontal overflow. At 320 and 390 px the CTA dock reserves its 61 px and places the CTA in a 44 px-tall target; at 160 px the dock is hidden.
+- PASS - Mouse-wheel scrolling moved the view by 650 px at 320 px width; reduced-motion emulation reduced the hero animation duration to `1e-05s`.
+- NOT VERIFIED - Actual 200% browser zoom, screen-reader behavior, real phones/soft keyboards, Lighthouse/Core Web Vitals, and 4x-CPU profiling.
+
+### Current self-review
+
+| Area | Round 1 | Round 2 | Evidence / remaining limitation |
+|---|---:|---:|---|
+| Clarity | 9 | 9 | Hero states audience, outcome, and a single primary demo action. |
+| Visual polish | 8 | 9 | Preview uses real demo concepts and is labeled fictional/scripted; inspected the rendered desktop hero. |
+| Hierarchy | 9 | 9 | Demo CTA is primary; GitHub is secondary; Windows release path is lower on the page. |
+| Typography | 8 | 9 | System font stack is retained; visible landing labels and mobile controls meet the intended readable sizing. |
+| Copy | 9 | 9 | Demo, app, privacy, and AI boundaries are stated without unsupported claims. |
+| Mobile | 8 | 9 | Tested seven widths and wheel scrolling; 320–390 px dock does not cover the page and its dismissal releases reserved space. |
+| Accessibility | 8 | 8 | Reduced-motion and keyboard/navigation checks pass; actual screen-reader and 200% zoom checks remain. |
+| Performance | 8 | 8 | No external fonts/CDNs added; Lighthouse, Core Web Vitals, and CPU-throttled profiling remain unmeasured. |
+| Honesty | 10 | 10 | No fabricated testimonials, counts, badges, or performance claims; sample content is identified as fictional. |
+| Rendering security | 9 | 9 | Runtime, AI-contract, CSP, and quote-validation tests pass; no quote text is printed by the checker. |
+
+Round 1 led to the narrow-width layout adjustment and regression tests for versioned settings and mobile CTA dismissal; round 2 confirmed those behaviors. Accessibility and performance remain the weakest areas because they need real assistive technology, zoom, and device-level measurements. No additional code change is justified without that evidence.
+
+### Remaining owner/device checks
+
+- Test a real phone and desktop browser at 200% zoom, including the composer, sticky CTA, and focus visibility.
+- Run screen-reader checks and Lighthouse/Core Web Vitals plus 4x-CPU profiling.
+- Supply a real logo, verified screenshots if desired, and a private security contact; confirm the GitHub Releases download route. A permissioned testimonial is optional and none is currently shown.

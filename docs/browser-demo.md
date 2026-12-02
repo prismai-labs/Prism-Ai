@@ -35,6 +35,10 @@ The sample is designed to let visitors move between Chat, the project panel, Per
 
 Without an active Ollama connection, Chat remains in clearly labeled sample mode. Sample responses are examples, not generated answers.
 
+## Plan with Perspectives
+
+Perspectives builds a review brief in the browser from the selected analytical, creative, practical, and skeptical lenses. The brief is assembled locally from fixed prompts; it is not an AI-generated conclusion, source search, or research result. You can add it to the current project draft or download a Markdown copy. Use the prompts to identify assumptions and evidence to verify.
+
 ## Connect live AI with Ollama
 
 The browser workspace uses the Ollama HTTP API directly from your browser. The model runs on your computer; Prism does not proxy prompts through a Prism backend and this page does not contain a cloud API key.
@@ -53,7 +57,7 @@ The browser workspace uses the Ollama HTTP API directly from your browser. The m
 
 Ollama allows additional browser origins through `OLLAMA_ORIGINS`. Use the exact origin shown in your browser if Prism is hosted elsewhere. On Windows, Ollama reads user and system environment variables when it starts, so restart the application after changing the variable.
 
-**Endpoint safety:** Prism permits HTTP only for loopback addresses (`localhost`, `127.0.0.1`, and `::1`). IPv6 loopback is normalized to `localhost` for the browser request so it works with the site's Content Security Policy. A remote Ollama server must use HTTPS. Before connecting to a remote HTTPS endpoint, Prism displays the remote host and asks you to confirm that the server will receive prompts, recent conversation context, and (in Documents/Create modes) up to 8,000 characters of the current project draft. This confirmation is required again after every page reload or reconnection. Saved remote endpoints are never reconnected silently. The connected-state labels and privacy text identify local versus remote destinations. Connect only to a server you control or trust.
+**Endpoint safety:** Prism permits HTTP only for loopback addresses (`localhost`, names ending in `.localhost`, `127.0.0.1`, and `::1`). IPv6 loopback is normalized to `localhost` for the browser request so it works with the site's Content Security Policy. A remote Ollama server must use HTTPS. Before connecting to a remote HTTPS endpoint, Prism displays the remote host and asks you to confirm that the server will receive prompts, recent conversation context, and (in Documents/Create modes) up to 8,000 characters of the current project draft. This confirmation is required again after every page reload or reconnection. Saved remote endpoints are never reconnected silently. The connected-state labels and privacy text identify local versus remote destinations. Connect only to a server you control or trust.
 
 Official setup references: [Ollama server configuration and CORS origins](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama), [Ollama chat API](https://docs.ollama.com/api/chat), and [Ollama model list API](https://docs.ollama.com/api/tags).
 
@@ -75,7 +79,7 @@ Projects, messages, tasks, and drafts are saved in this browser's local storage.
 
 When you use live chat, your prompt and recent conversation context are sent directly to the Ollama server address saved in Settings. A local loopback endpoint stays on this computer. If you configure a non-local HTTPS server, that server receives the request and Prism asks for explicit consent again after reload or reconnection. Remote HTTP is rejected. Do not send confidential material unless you control or trust the configured server. `OLLAMA_ORIGINS` only permits browser-origin access. It is not API authentication. Do not expose an unauthenticated Ollama listener to the public internet; use loopback/firewall controls or a properly authenticated trusted proxy.
 
-The AI connection settings contain only the Ollama URL, selected model name, and enabled state. The browser workspace does not ask for or store provider API keys. AI settings are not included in exported project JSON files.
+The AI connection settings contain a schema version, the Ollama URL, selected model name, and enabled state. The browser workspace does not ask for or store provider API keys. AI settings are not included in exported project JSON files.
 
 Use **Settings → Export projects (JSON)** to back up project work. Use **Clear all data** to remove projects and AI connection settings from this browser. Clearing site data in the browser also removes locally saved work.
 

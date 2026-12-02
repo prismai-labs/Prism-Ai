@@ -321,13 +321,30 @@
     if (settingsLabel) settingsLabel.textContent = message;
   }
 
+  function normalizeAIConfig(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      throw new Error('Saved AI settings must be an object.');
+    }
+    const keys = Object.keys(value).sort().join(',');
+    const legacy = keys === 'enabled,model,url';
+    const versioned = keys === 'enabled,model,url,version' && value.version === 1;
+    if (!legacy && !versioned) throw new Error('Saved AI settings use an unsupported schema.');
+    if (typeof value.enabled !== 'boolean' || typeof value.model !== 'string' ||
+        value.model.length > 200 || /[\u0000-\u001f\u007f]/.test(value.model)) {
+      throw new Error('Saved AI settings contain an invalid model or enabled value.');
+    }
+    return {
+      url: validateOllamaUrl(value.url),
+      model: value.model,
+      enabled: value.enabled
+    };
+  }
+
   function loadAIConfig() {
     try {
-      const saved = JSON.parse(localStorage.getItem(aiStorageKey) || 'null');
-      if (!saved || typeof saved !== 'object') return;
-      if (typeof saved.url === 'string') aiConfig.url = validateOllamaUrl(saved.url);
-      if (typeof saved.model === 'string' && saved.model.length <= 200) aiConfig.model = saved.model;
-      aiConfig.enabled = saved.enabled === true;
+      const raw = localStorage.getItem(aiStorageKey);
+      if (raw === null) return;
+      aiConfig = normalizeAIConfig(JSON.parse(raw));
       const savedRemote = !isLoopbackHost(new URL(aiConfig.url).hostname);
       if (aiConfig.enabled && savedRemote) {
         aiConfig.enabled = false;
@@ -338,13 +355,13 @@
       }
     } catch {
       aiConfig = { url: defaultOllamaUrl, model: '', enabled: false };
-      aiConnection = { status: 'disconnected', message: 'Saved AI settings were invalid and have been reset.' };
+      aiConnection = { status: 'error', message: 'Saved AI settings were invalid and have been reset. Re-enter the Ollama address and model in Settings.' };
     }
   }
 
   function saveAIConfig() {
     try {
-      localStorage.setItem(aiStorageKey, JSON.stringify(aiConfig));
+      localStorage.setItem(aiStorageKey, JSON.stringify({ version: 1, ...aiConfig }));
       return true;
     } catch {
       toast('Browser storage could not save the AI settings.');
@@ -403,6 +420,11 @@
       composerStatus.textContent = 'Offline · reconnect to your network, then retry';
     }
     updatePrivacy();
+  }
+
+  function announceStatus(message) {
+    const liveRegion = $('announce');
+    if (liveRegion) liveRegion.textContent = message;
   }
 
   async function connectAI(silent = false) {
@@ -499,7 +521,10 @@
       body.classList.toggle('thinking', !message.text);
     }
     const view = $('view');
-    if (view && screen === 'Chat') view.scrollTop = view.scrollHeight;
+    if (view && screen === 'Chat' &&
+        view.scrollHeight - view.scrollTop - view.clientHeight < 80) {
+      view.scrollTop = view.scrollHeight;
+    }
   }
 
   function buildOllamaMessages(project) {
@@ -623,9 +648,11 @@
       return;
     }
     aiBusy = true;
+    let announcement = 'Response complete.';
     save();
     render();
     updateAIChrome();
+    announceStatus('Generating response.');
     try {
       await streamOllamaChat(project, assistantMessage, messageIndex);
       if (selectedMode === 'Create' || selectedMode === 'Documents') {
@@ -636,6 +663,9 @@
       save();
     } catch (error) {
       const stopped = aiStopRequested && error && error.name === 'AbortError';
+      announcement = stopped
+        ? 'Response stopped. The partial reply is available in the conversation.'
+        : 'Response interrupted. Check the message for next steps.';
       assistantMessage.role = stopped ? 'Prism · response stopped' : 'Prism · connection issue';
       const detail = error && error.name === 'AbortError'
         ? (stopped ? 'Response stopped.' : 'The response timed out.')
@@ -652,6 +682,7 @@
       aiAbortController = null;
       render();
       updateAIChrome();
+      announceStatus(announcement);
     }
   }
 
@@ -763,8 +794,108 @@
     }
   }
 
+  const publicWorkflows = {
+    research: {
+      label: 'Research',
+      title: 'Keep a research question and its working notes together.',
+      summary: 'Prism Chat organizes the question, source notes, conversation, tasks, and Markdown draft in one project.',
+      points: [
+        ['Organize project notes and conversations in Prism Chat.', 'Research and Markdown guide', 'docs/research-workflow.md'],
+        ['Connect live model help directly to Ollama; the browser demo has no web-search tool.', 'Browser demo guide', 'docs/browser-demo.md'],
+        ['Check important claims and citations against original sources.', 'Browser demo limits', 'docs/browser-demo.md']
+      ]
+    },
+    writing: {
+      label: 'Writing',
+      title: 'Move from notes to a draft you can review and export.',
+      summary: 'The browser workspace edits Markdown. Prism Studio is a separate Windows application for LaTeX writing.',
+      points: [
+        ['Edit and export a Markdown draft in the browser workspace.', 'Browser demo guide', 'docs/browser-demo.md'],
+        ['Use Prism Studio for LaTeX authoring and Tectonic PDF compilation.', 'LaTeX writing guide', 'docs/latex-workflow.md'],
+        ['Check the current installer and platform requirements before installing.', 'Installation guide', 'docs/installation.md']
+      ]
+    },
+    perspectives: {
+      label: 'Plan',
+      title: 'Compare different ways to approach the same question.',
+      summary: 'Perspectives creates a locally assembled review brief; it is a planning aid, not research or an AI-generated conclusion.',
+      points: [
+        ['Compare analytical, creative, practical, and skeptical lenses.', 'Browser demo guide', 'docs/browser-demo.md'],
+        ['Save the brief to the project draft or download it as Markdown.', 'Browser demo guide', 'docs/browser-demo.md'],
+        ['Use the prompts to identify assumptions and evidence to verify.', 'Research and Markdown guide', 'docs/research-workflow.md']
+      ]
+    }
+  };
+  let activeWorkflow = 'research';
+  let publicMenuOpen = false;
+
+  function renderWorkflowPanel(workflowId) {
+    const workflow = publicWorkflows[workflowId];
+    return `<h3>${esc(workflow.title)}</h3><p>${esc(workflow.summary)}</p><ul class="workflow-points">${workflow.points.map(([point, guide, href]) =>
+      `<li><span>${esc(point)}</span><a href="${href}">${esc(guide)}</a></li>`
+    ).join('')}</ul>`;
+  }
+
+  function selectWorkflow(workflowId, restoreFocus = false) {
+    if (!Object.prototype.hasOwnProperty.call(publicWorkflows, workflowId)) return;
+    activeWorkflow = workflowId;
+    document.querySelectorAll('[data-workflow-tab]').forEach((tab) => {
+      const selected = tab.dataset.workflowTab === workflowId;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    });
+    const panel = $('workflowPanel');
+    if (panel) {
+      panel.innerHTML = renderWorkflowPanel(workflowId);
+      panel.setAttribute('aria-labelledby', `workflow-tab-${workflowId}`);
+    }
+    if (restoreFocus) document.querySelector(`[data-workflow-tab="${workflowId}"]`)?.focus();
+  }
+
+  function setPublicMenu(open, restoreFocus = false) {
+    publicMenuOpen = open;
+    const nav = document.querySelector('.public-nav');
+    const toggle = document.querySelector('.public-menu-toggle');
+    if (nav) nav.classList.toggle('menu-open', open);
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    }
+    if (!open && restoreFocus && toggle) toggle.focus();
+  }
+
+  function focusLandingAnchor(link) {
+    if (!link || typeof link.getAttribute !== 'function') return;
+    const href = link.getAttribute('href');
+    if (!href || !href.startsWith('#')) return;
+    const destination = document.getElementById(decodeURIComponent(href.slice(1)));
+    if (destination) {
+      destination.setAttribute('tabindex', '-1');
+      setTimeout(() => destination.focus(), 0);
+    }
+  }
+
+  function renderLandingPreview() {
+    const sample = starter();
+    const question = 'Help me plan a question about urban tree cover.';
+    const response = 'Example plan only. No AI or search was used. Start with a specific location and population, decide how you will measure tree cover, compare access across neighborhoods, and check each claim against original sources.';
+    return `<div class="hero-preview" role="group" aria-label="Browser demo preview using a fictional scripted sample">
+      <div class="preview-bar"><span class="preview-dot"></span><span class="preview-dot"></span><span class="preview-dot"></span><span class="preview-title">Browser demo · sample</span></div>
+      <div class="preview-body">
+        <aside class="preview-sidebar" aria-hidden="true"><strong>Prism</strong><span class="preview-active">Chat</span><span>Projects</span><span>Library</span></aside>
+        <div class="preview-work">
+          <div class="preview-project"><span class="eyebrow">FICTIONAL SAMPLE PROJECT</span><strong>${esc(sample.name)}</strong></div>
+          <div class="preview-message"><span>You</span><p>${esc(question)}</p></div>
+          <div class="preview-message preview-result"><span>Prism · scripted example</span><p>${esc(response)}</p></div>
+          <div class="preview-status">Scripted example · no AI or source search</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
   function render() {
     const project = current();
+    if (screen !== 'Home') publicMenuOpen = false;
     if (typeof document !== 'undefined' && document.body && document.body.classList) {
       document.body.classList.toggle('public-home', screen === 'Home');
     }
@@ -775,11 +906,11 @@
     renderNav();
     let html = '';
     if (screen === 'Home') {
-      html = `<nav class="public-nav" aria-label="Primary navigation">
+      html = `<nav class="public-nav${publicMenuOpen ? ' menu-open' : ''}" aria-label="Primary navigation">
         <a class="public-wordmark" href="#top" aria-label="Prism AI home"><img class="public-wordmark-mark" src="${esc(prismMarkSrc)}" alt="" width="34" height="34" aria-hidden="true"><strong>Prism</strong><span>AI</span></a>
-        <div class="public-nav-links"><a href="#demo">Try it</a><a href="#how">How it works</a><a href="security.html">Privacy</a></div>
+        <button type="button" class="public-menu-toggle" data-action="publicMenu" aria-expanded="${publicMenuOpen}" aria-label="${publicMenuOpen ? 'Close' : 'Open'} navigation">Menu</button>
+        <div class="public-nav-links"><a href="#demo">Demo</a><a href="#workflows">Workflows</a><a href="security.html">Privacy</a></div>
         <button id="publicThemeToggle" type="button" class="theme-toggle public-theme-toggle" data-theme-toggle="true" data-action="toggleTheme" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">☼</button>
-        <a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a>
       </nav>
       <section class="landing-hero home-hero" id="top">
         <div class="hero-copy">
@@ -787,23 +918,13 @@
           <h1>Turn research into a finished draft.</h1>
           <p>For researchers, students, and technical writers: organize a question, compare perspectives, and draft in one Windows workspace.</p>
           <div class="landing-actions">
-            <a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a>
-            <a class="button-link" href="#demo">Try the browser demo</a>
+            <a class="download-link" href="#demo">Try the demo</a>
+            <a class="button-link" href="https://github.com/prismai-labs/Prism-Ai" target="_blank" rel="noopener noreferrer">View on GitHub</a>
           </div>
-          <p class="cta-note">The demo runs in your browser. No account needed; live Ollama is optional.</p>
+          <p class="cta-note">Runs in your browser with no account. Load a fictional sample; live Ollama is optional.</p>
+          ${aiConnection.status === 'error' ? `<p class="notice" role="status">${esc(aiConnection.message)}</p>` : ''}
         </div>
-        <div class="hero-preview" role="img" aria-label="Illustration of a sample browser project. The response is scripted and no sources are searched.">
-          <div class="preview-bar"><span class="preview-dot"></span><span class="preview-dot"></span><span class="preview-dot"></span><span class="preview-title">Urban tree cover</span></div>
-          <div class="preview-body">
-            <aside class="preview-sidebar" aria-hidden="true"><strong>Prism</strong><span class="preview-active">Chat</span><span>Projects</span><span>Library</span></aside>
-            <div class="preview-work">
-              <div class="preview-project"><span class="eyebrow">CURRENT PROJECT</span><strong>Define the question</strong></div>
-              <div class="preview-message"><span>You</span><p>How should a city decide where to add street trees?</p></div>
-              <div class="preview-message preview-result"><span>Prism · sample response</span><p>Define the location and population, choose a measurement, and compare evidence across neighborhoods.</p></div>
-              <div class="preview-status">Static sample · scripted response · no source search</div>
-            </div>
-          </div>
-        </div>
+        ${renderLandingPreview()}
       </section>
       <section class="landing-section" id="demo" aria-labelledby="demo-title">
         <div class="section-heading"><span class="eyebrow">Try it</span><h2 id="demo-title">Start with a guided sample project.</h2></div>
@@ -819,7 +940,19 @@
           <article class="card"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.5" cy="10.5" r="6.25"/><path d="m15.1 15.1 5.15 5.15M8 10.5h5M10.5 8v5"/></svg></span><h3>Compare useful perspectives</h3><p>Build a brief from analytical, creative, practical, and skeptical lenses.</p><p class="proof-line">Browser proof: the brief is assembled without a model or source search.</p></article>
           <article class="card"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.75v4.5M7 8.25h10v5.5a5 5 0 0 1-10 0zM9.5 18.75v1.5h5v-1.5"/><path d="M4.5 11h2.25M17.25 11H19.5"/></svg></span><h3>Choose your AI setup</h3><p>Use scripted examples or connect directly to an Ollama server you control or trust.</p><p class="proof-line">Browser proof: live requests go directly to the configured server.</p></article>
         </div>
-        <p class="section-cta"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a></p>
+        <p class="section-cta"><a class="download-link" href="#demo">Try the demo</a></p>
+      </section>
+      <section class="landing-section workflow-section" id="workflows" aria-labelledby="workflows-title">
+        <div class="section-heading"><span class="eyebrow">Choose a workflow</span><h2 id="workflows-title">Start with the work in front of you.</h2></div>
+        <div class="workflow-tabs" role="tablist" aria-label="Prism AI workflows">
+          ${Object.entries(publicWorkflows).map(([id, workflow]) =>
+            `<button type="button" id="workflow-tab-${id}" role="tab" data-workflow-tab="${id}" aria-controls="workflowPanel" aria-selected="${activeWorkflow === id}" tabindex="${activeWorkflow === id ? '0' : '-1'}">${esc(workflow.label)}</button>`
+          ).join('')}
+        </div>
+        <section class="workflow-panel card" id="workflowPanel" role="tabpanel" tabindex="0" aria-labelledby="workflow-tab-${activeWorkflow}">
+          ${renderWorkflowPanel(activeWorkflow)}
+        </section>
+        <p class="section-cta"><a class="download-link" href="#demo">Try the demo</a></p>
       </section>
       <section class="landing-section" id="how" aria-labelledby="steps-title">
         <div class="section-heading"><span class="eyebrow">How it works</span><h2 id="steps-title">Three steps from question to draft.</h2></div>
@@ -828,16 +961,16 @@
           <li><span>2</span><div><h3>Compare perspectives</h3><p>Use Chat or build a Perspectives brief to plan what to check next.</p></div></li>
           <li><span>3</span><div><h3>Edit and export</h3><p>Revise a Markdown draft and download a copy for your own review.</p></div></li>
         </ol>
-        <p class="section-cta"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a></p>
+        <p class="section-cta"><a class="download-link" href="#demo">Try the demo</a></p>
       </section>
-      <section class="landing-section privacy-section" aria-labelledby="privacy-title">
+      <section class="landing-section privacy-section" id="privacy" aria-labelledby="privacy-title">
         <div class="section-heading"><span class="eyebrow">Data and privacy</span><h2 id="privacy-title">Know what stays in this browser.</h2></div>
         <div class="grid">
           <article class="card"><h3>Saved in this browser</h3><p>Projects, conversations, tasks, drafts, and demo settings use local storage. Prism does not upload them to a Prism account or server.</p></article>
           <article class="card"><h3>Sent only when you connect</h3><p>Live chat sends prompts and recent context directly to the Ollama address you configure. Remote servers require fresh consent and HTTPS.</p></article>
         </div>
         <p><a href="security.html">Read Security and Privacy</a> · <a href="docs/README.md">Open the handbook</a></p>
-        <p class="section-cta"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a></p>
+        <p class="section-cta"><a class="download-link" href="#demo">Try the demo</a></p>
       </section>
       <section class="landing-section" aria-labelledby="compare-title">
         <div class="section-heading"><span class="eyebrow">Choose a path</span><h2 id="compare-title">See what the demo includes.</h2></div>
@@ -855,35 +988,32 @@
           </table>
         </div>
         <p class="tiny">The installation guide does not yet list a specific Windows version or hardware minimum.</p>
-        <div class="landing-actions"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a><a class="button-link" href="docs/installation.md">Open installation guide</a></div>
+        <div class="landing-actions"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Get the Windows app</a><a class="button-link" href="docs/installation.md">Check installation details</a></div>
       </section>
       <section class="landing-section" aria-labelledby="faq-title">
         <div class="section-heading"><span class="eyebrow">Questions</span><h2 id="faq-title">Common questions.</h2></div>
         <div class="faq-list">
-          <details><summary>Does the browser demo use a live AI model?</summary><p>No unless you explicitly connect Ollama. Sample mode is clearly labeled and does not search the web or verify sources.</p></details>
+          <details><summary>Does the browser demo use a live AI model?</summary><p>Only if you connect Ollama. Sample mode uses scripted examples and does not search the web or verify sources.</p></details>
           <details><summary>What is saved in my browser?</summary><p>Projects, drafts, tasks, conversations, theme choice, and demo connection settings may be saved locally. Use the settings page to export or clear them.</p></details>
-          <details><summary>What does Ollama receive?</summary><p>The server receives the prompt and bounded recent conversation context. Documents and Create also include up to 8,000 characters of the current draft. Prism does not proxy the request through a backend.</p></details>
+          <details><summary>How does Ollama connect, and what is sent?</summary><p>Install Ollama and a model, allow this site origin in Ollama, restart Ollama, then connect from Settings. The server receives your prompt and up to 48,000 characters of recent conversation context; Documents and Create can also include up to 8,000 characters of the current draft. HTTP is allowed only for loopback. Remote HTTPS requires fresh confirmation, and Prism does not proxy the request through a backend.</p></details>
           <details><summary>Can I trust AI-generated claims?</summary><p>No. Review original sources and verify important claims, citations, and edits yourself.</p></details>
-          <details><summary>Is Prism Studio included in the browser demo?</summary><p>No. The browser demo previews a research and drafting workspace. Prism Studio is a separate Windows application.</p></details>
           <details><summary>Does the Windows app have a price?</summary><p>This page does not confirm a Windows app price. Check the current release information before installing. Cloud-provider charges depend on your provider and account.</p></details>
-          <details><summary>Can I use the demo offline?</summary><p>The demo can show scripted examples and saved local projects without sending prompts. Live Ollama needs Ollama and an installed model; Windows installation, research retrieval, provider access, and first-time TeX or model downloads may need internet access.</p></details>
-          <details><summary>How do I connect Ollama?</summary><p>Install Ollama and a model, allow this site origin in Ollama, restart Ollama, then connect from Settings. Remote servers must use HTTPS and require fresh confirmation.</p></details>
-          <details><summary>Which platforms are supported?</summary><p>The documented packaged applications target Windows. This browser demo can be used by a compatible browser; it does not replace the Windows applications.</p></details>
-          <details><summary>What happens to my work if I clear browser data?</summary><p>Locally saved demo projects and AI settings are removed. Export projects before clearing browser storage.</p></details>
+          <details><summary>Can I use it offline, and which platforms are supported?</summary><p>After the page has loaded, scripted examples and saved browser projects do not need to send prompts. The site is not packaged or guaranteed to work offline on a later visit. Live Ollama needs a running server and installed model. The packaged applications target Windows; this demo runs in a compatible browser and does not replace them.</p></details>
+          <details><summary>What happens if I clear browser data?</summary><p>Saved demo projects and AI connection settings are removed. Export your projects before clearing browser storage.</p></details>
         </div>
-        <p class="section-cta"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a></p>
+        <p class="section-cta"><a class="download-link" href="#demo">Try the demo</a></p>
       </section>
       <section class="landing-close">
-        <h2>Get Prism AI for Windows.</h2>
-        <div class="landing-actions"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a><a class="button-link" href="#demo">Try the browser demo</a></div>
+        <h2>Try Prism AI in your browser.</h2>
+        <div class="landing-actions"><a class="download-link" href="#demo">Try the demo</a><a class="button-link" href="https://github.com/prismai-labs/Prism-Ai" target="_blank" rel="noopener noreferrer">View on GitHub</a></div>
       </section>
       <footer class="public-footer">
         <a class="public-wordmark" href="#top">Prism <span>AI</span></a>
-        <nav aria-label="Footer navigation"><a href="#demo">Browser demo</a><a href="#how">How it works</a><a href="security.html">Security and Privacy</a><a href="docs/README.md">Documentation</a><a href="CHANGELOG.md">Changelog</a><a href="project/ROADMAP.md">Roadmap</a></nav>
+        <nav aria-label="Footer navigation"><a href="#demo">Browser demo</a><a href="#workflows">Workflows</a><a href="security.html">Security and Privacy</a><a href="docs/README.md">Documentation</a><a href="CHANGELOG.md">Changelog</a><a href="project/ROADMAP.md">Roadmap</a><a href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Windows releases</a></nav>
       </footer>
-      <aside class="mobile-landing-cta" id="mobileLandingCta" aria-label="Windows download" ${mobileCtaDismissed ? 'hidden' : ''}>
-        <a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a>
-        <button type="button" data-action="dismissMobileCta" aria-label="Dismiss Windows download prompt">×</button>
+      <aside class="mobile-landing-cta" id="mobileLandingCta" aria-label="Browser demo action" ${mobileCtaDismissed ? 'hidden' : ''}>
+        <a class="download-link" href="#demo">Try the demo</a>
+        <button type="button" data-action="dismissMobileCta" aria-label="Dismiss demo action">×</button>
       </aside>`;
     } else if (screen === 'Chat') {
       html = project.messages.length ? project.messages.map((message, index) =>
@@ -923,10 +1053,24 @@
         <section class="card settings-data-card"><h2>Appearance and reset</h2><div class="toolbar">${button('Dark theme', 'dark')}${button('Light theme', 'light')}${button('Restore sample project', 'restoreSample')}${button('Clear all data', 'clearData', 'class="danger"')}</div><p class="tiny">Clearing all data removes saved projects and AI connection settings from this browser. This cannot be undone.</p></section>`;
     }
     $('view').innerHTML = screen === 'Chat' ? html : `<div class="page">${html}</div>`;
-    $('view').setAttribute('role', screen === 'Chat' ? 'log' : 'region');
+    $('view').setAttribute('role', 'region');
     $('view').setAttribute('aria-label', screen === 'Chat' ? 'Conversation' : `${screen} workspace`);
-    $('view').setAttribute('aria-live', screen === 'Chat' ? 'polite' : 'off');
-    $('view').setAttribute('aria-relevant', 'additions text');
+    $('view').setAttribute('aria-live', 'off');
+    let mobileDock = $('mobileCtaDock');
+    if (!mobileDock && document.createElement && document.body) {
+      mobileDock = document.createElement('div');
+      mobileDock.id = 'mobileCtaDock';
+      mobileDock.className = 'mobile-cta-dock';
+      const dialog = $('dialog');
+      if (dialog && document.body.insertBefore) document.body.insertBefore(mobileDock, dialog);
+      else if (document.body.append) document.body.append(mobileDock);
+    }
+    const mobileCta = $('mobileLandingCta');
+    if (mobileDock) {
+      mobileDock.className = 'mobile-cta-dock';
+      if (mobileCta && mobileDock.replaceChildren) mobileDock.replaceChildren(mobileCta);
+      mobileDock.hidden = screen !== 'Home' || mobileCtaDismissed;
+    }
     $('modes').innerHTML = ['Ask', 'Research', 'Documents', 'Create'].map((name) =>
       `<button data-mode="${name}" class="${mode === name ? 'active' : ''}" aria-pressed="${mode === name}">${name}</button>`
     ).join('');
@@ -1283,17 +1427,32 @@
       screen = 'Home'; render(); toast('Demo data and saved AI connection settings cleared.');
     } else if (action === 'dark' || action === 'light') { setTheme(action); save(); }
     else if (action === 'close') $('dialog').close();
+    else if (action === 'publicMenu') setPublicMenu(!publicMenuOpen);
     else if (action === 'menu') setMobileMenu(!$('sidebar').classList.contains('open'));
     else if (action === 'closeMenu') setMobileMenu(false);
     else if (action === 'dismissMobileCta') {
       mobileCtaDismissed = true;
       const cta = $('mobileLandingCta');
       if (cta) cta.hidden = true;
+      const dock = $('mobileCtaDock');
+      if (dock) dock.hidden = true;
+      const demoLink = document.querySelector('.hero-copy .landing-actions a[href="#demo"]');
+      if (demoLink && document.activeElement === cta?.querySelector('button')) demoLink.focus();
     }
     else if (action === 'panel') $('panel').classList.toggle(innerWidth <= 1150 ? 'open' : 'collapsed');
   }
 
   document.addEventListener('click', (event) => {
+    const clickedLink = event.target.closest('a');
+    if (clickedLink) {
+      if (clickedLink.closest('.public-nav-links') && publicMenuOpen) setPublicMenu(false);
+      if (screen === 'Home') focusLandingAnchor(clickedLink);
+    }
+    const workflowTab = event.target.closest('[data-workflow-tab]');
+    if (workflowTab && workflowTab.dataset && workflowTab.dataset.workflowTab) {
+      selectWorkflow(workflowTab.dataset.workflowTab);
+      return;
+    }
     const target = event.target.closest('button');
     if (!target) return;
     const sidebar = $('sidebar');
@@ -1449,7 +1608,21 @@
         $('dialog').close();
         return;
       }
+      if (publicMenuOpen) {
+        setPublicMenu(false, true);
+        return;
+      }
       if (sidebar.classList.contains('open')) setMobileMenu(false);
+    }
+    const workflowTab = event.target && event.target.closest && event.target.closest('[data-workflow-tab]');
+    if (workflowTab && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+      const ids = Object.keys(publicWorkflows);
+      const currentIndex = ids.indexOf(workflowTab.dataset.workflowTab);
+      const nextIndex = event.key === 'Home' ? 0
+        : event.key === 'End' ? ids.length - 1
+          : (currentIndex + (event.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length;
+      event.preventDefault();
+      selectWorkflow(ids[nextIndex], true);
     }
     if (event.key === 'Tab' && sidebar.classList.contains('open')) {
       const focusable = Array.from(sidebar.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), [tabindex]:not([tabindex="-1"])'));

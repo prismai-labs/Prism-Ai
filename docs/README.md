@@ -29,10 +29,10 @@ downloads and package details.
 
 - [Project structure and maintenance checks](PROJECT_STRUCTURE.md)
 - [Project overview and screenshots](../README.md)
-- [GitHub Releases](https://github.com/akahn30/Prism-Ai/releases)
+- [GitHub Releases](https://github.com/prismai-labs/Prism-Ai/releases)
 - [Development roadmap](../project/ROADMAP.md)
 - [Contributing guidelines](../CONTRIBUTING.md)
-- [GitHub Discussions](https://github.com/akahn30/Prism-Ai/discussions)
+- [GitHub Discussions](https://github.com/prismai-labs/Prism-Ai/discussions)
 - [Prism AI community on Reddit](https://www.reddit.com/r/PrismAIApp/)
 
 ## Repository maintenance
@@ -43,6 +43,7 @@ Run the repository checks from the project root. Node.js is needed for the brows
 node --check demo.js
 python -m unittest discover -s tests -v
 python scripts/check_repo.py
+python scripts/check_public_quotes.py
 ```
 
 See [project structure](PROJECT_STRUCTURE.md) for file ownership and safe editing guidance.
