@@ -8,7 +8,7 @@ const source = readFileSync(`${root}/demo.js`, "utf8");
 const aiKey = "prism-browser-ai-v1";
 const workspaceKey = "prism-browser-demo-v2";
 
-export function boot({ savedAI, savedWorkspace, prefersLight = false, approveRemote = true, modelListText, failFirstChat = false, framed = false } = {}) {
+export function boot({ savedAI, savedWorkspace, prefersLight = false, prefersReducedMotion = false, approveRemote = true, modelListText, failFirstChat = false, framed = false } = {}) {
   const values = new Map([[aiKey, JSON.stringify(savedAI || { url: "http://localhost:11434", model: "", enabled: false })]]);
   if (savedWorkspace) values.set(workspaceKey, JSON.stringify(savedWorkspace));
   const elements = new Map();
@@ -77,7 +77,9 @@ export function boot({ savedAI, savedWorkspace, prefersLight = false, approveRem
     navigator: { clipboard: { written: [], writeText(text) { this.written.push(String(text)); return Promise.resolve(); } } },
     innerWidth: 1280,
     window: {
-      matchMedia: (query) => ({ matches: prefersLight && query === "(prefers-color-scheme: light)" }),
+      matchMedia: (query) => ({
+        matches: query === "(prefers-reduced-motion: reduce)" ? prefersReducedMotion : (prefersLight && query === "(prefers-color-scheme: light)")
+      }),
       addEventListener() {}
     },
     framed: Boolean(framed),
@@ -113,7 +115,21 @@ export function boot({ savedAI, savedWorkspace, prefersLight = false, approveRem
         text: async () => modelListText || JSON.stringify({ models: [{ name: "test-model" }] })
       };
     },
-    setTimeout, clearTimeout, console
+    setTimeout, clearTimeout, console,
+    // Sample answers are revealed on a short interval. The stub runs the
+    // callback on the timer queue so tests can observe both the partial and the
+    // finished state without waiting on wall-clock time.
+    setInterval: (callback) => {
+      const handle = { stopped: false, timer: null };
+      const loop = () => {
+        if (handle.stopped) return;
+        callback();
+        if (!handle.stopped) handle.timer = setTimeout(loop, 0);
+      };
+      loop();
+      return handle;
+    },
+    clearInterval: (handle) => { if (handle) { handle.stopped = true; if (handle.timer) clearTimeout(handle.timer); } }
   };
   context.window.self = context.window;
   if (framed) context.window.top = { host: "https://example.test" };

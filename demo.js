@@ -3,6 +3,21 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const storageKey = 'prism-browser-demo-v2';
+
+  // Download facts are taken from the published v3.1.0 release asset and the
+  // committed SHA256SUMS file. Update all three together.
+  const release = {
+    version: '3.1.0',
+    bytes: 31324475,
+    size: '31.3 MB',
+    sha256Short: '36b261bf…5947c9',
+    installerUrl: 'https://github.com/prismai-labs/Prism-Ai/releases/download/v3.1.0/Prism-3.1.0.exe',
+    sumsUrl: 'https://github.com/prismai-labs/Prism-Ai/blob/Main/SHA256SUMS',
+    releaseUrl: 'https://github.com/prismai-labs/Prism-Ai/releases/latest',
+    changelogUrl: 'https://github.com/prismai-labs/Prism-Ai/blob/Main/CHANGELOG.md',
+    securityUrl: 'https://github.com/prismai-labs/Prism-Ai/security/advisories/new'
+  };
+  const downloadUrl = release.installerUrl;
   const aiStorageKey = 'prism-browser-ai-v1';
   const defaultOllamaUrl = 'http://localhost:11434';
   const maxFileSize = 1024 * 1024;
@@ -48,7 +63,18 @@
   const starter = () => ({
     id: 'urban-tree-cover',
     name: 'Sample: Urban tree cover',
-    messages: [],
+    messages: [
+      {
+        role: 'You',
+        text: 'I want to explore how a city could decide which neighborhoods should receive more street trees. Where do I start?',
+        ts: '2026-11-30T15:02:00.000Z'
+      },
+      {
+        role: 'Prism · sample response',
+        text: 'Start by writing one question you can answer with evidence: which neighborhoods should be prioritized, using which measures, over what period?\n\nThen collect comparable measures before you rank anything: canopy coverage, summer heat, how many people walk there, existing tree condition, and the budget to maintain new planting. Record the source, date, and scale for each one.\n\nSample response. No model was called and no sources were searched.',
+        ts: '2026-11-30T15:02:04.000Z'
+      }
+    ],
     draft: 'Research plan\n\n1. Define a focused question about urban tree cover.\n2. Collect evidence from sources you review yourself.\n3. Build an outline that separates claims from evidence.\n4. Note limitations and unanswered questions.\n5. Revise the draft after checking every citation.\n\nFictional sample content. No research or source verification was performed.',
     tasks: taskIdeas.map((text, index) => ({ id: `sample-task-${index}`, text, done: false })),
     sources: [
@@ -122,13 +148,101 @@
     input.rows = Math.min(6, Math.max(2, lines));
   }
 
-  // Each prompt is a literal: nothing here is interpolated into markup.
+  // Each prompt and sample answer is a literal: nothing here is interpolated
+  // into markup, and every answer is labelled as a sample response.
+  const sampleNote = 'Sample response. No model was called, no sources were searched, and nothing here is a finding.';
   const chatExamples = [
-    { label: 'Plan a research question', prompt: 'Help me turn a broad interest into one focused research question with a testable scope.' },
-    { label: 'Outline a literature review', prompt: 'Outline a literature review for my topic and list the kinds of evidence I should look for.' },
-    { label: 'Tighten this paragraph', prompt: 'Tighten a paragraph I paste here without changing its meaning or adding claims.' },
-    { label: 'Compare two methods', prompt: 'Compare two research methods and explain which trade-offs would matter for a small study.' }
+    {
+      label: 'Summarize my source notes',
+      prompt: 'Summarize the source notes in this project and list what each one cannot tell me.',
+      reply: `I cannot read or summarize the notes themselves in this demo, so here is the structure to apply to each note.
+
+For every source, record:
+- the claim it actually supports
+- method, sample, and date
+- geographic and time scope
+- what it does not cover
+- where it conflicts with another note
+
+The two cards in this project are placeholders. Replace them with material you have read, then fill these fields from the original text.
+
+${sampleNote}`
+    },
+    {
+      label: 'Outline my paper',
+      prompt: 'Outline a paper from this project and tell me what evidence belongs in each section.',
+      reply: `Outline for a paper built from this project:
+
+1. Introduction: the question, why it matters, and the scope you chose.
+2. Background: definitions and prior work you verified yourself.
+3. Method: comparison units, measures, and how you handled missing data.
+4. Findings: one theme per subsection, each tied to a source you read.
+5. Discussion: what the evidence supports and where it is thin.
+6. Limitations: coverage, data quality, and who may be missing.
+7. Conclusion: the answer your evidence earns, plus next steps.
+
+For each section, name the specific notes or dataset that will fill it before you start drafting.
+
+${sampleNote}`
+    },
+    {
+      label: 'Organize my citations',
+      prompt: 'Help me organize citations so I can check every claim against a source.',
+      reply: `A citation system you can audit:
+
+- One source log with a stable key per source, for example author-year-shorttitle.
+- One row per claim, with the source key, page or section, and the date you checked it.
+- A status per claim: supported, partly supported, or unsupported.
+- Draft text cites the key inline; the reference list is generated from the log.
+
+Keep the log in the project so an export always travels with the draft. Never add a reference you have not opened.
+
+${sampleNote}`
+    },
+    {
+      label: 'Improve a paragraph',
+      prompt: 'Improve a paragraph without adding claims, then explain each edit.',
+      reply: `Before: "Tree canopy is very important for cities and there are many studies that show it helps with heat and also with people's health and it is a big issue for policy."
+
+After: "Tree canopy affects urban heat and residents' health, and both are relevant to planting policy."
+
+What changed:
+- Removed "very" and "big issue", which carry no information.
+- Replaced "many studies show" with a claim you can support or cut.
+- Split the run-on sentence and put the causal words in one place.
+- Kept the statement falsifiable so a reader can check it.
+
+${sampleNote}`
+    }
   ];
+
+  const sampleByPrompt = new Map(chatExamples.map((example) => [example.prompt, example]));
+
+  // Streaming reveal for scripted answers. The stored message always holds the
+  // full text; the reveal only controls how much of it is painted.
+  let sampleReveal = null;
+  // The app offer appears once, after the visitor has actually received an
+  // answer in this session. Dismissing it is remembered across visits.
+  let appOfferMoment = false;
+  const isSampleRole = (role) => /sample response|scripted example/i.test(String(role));
+
+  const reduceMotion = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const sampleTextFor = (message, index) => {
+    if (!sampleReveal || sampleReveal.index !== index) return message.text;
+    return message.text.slice(0, sampleReveal.shown);
+  };
+
+  // The "Get the app" card is remembered outside the workspace schema so that
+  // importing or exporting a project cannot change the demo's own UI state.
+  const getAppKey = 'prism-demo-getapp-v1';
+  const getAppDismissed = () => {
+    try { return localStorage.getItem(getAppKey) === 'dismissed'; } catch (error) { return false; }
+  };
+  const dismissGetApp = () => {
+    try { localStorage.setItem(getAppKey, 'dismissed'); } catch (error) { /* storage can be blocked */ }
+  };
 
   function renderMessageText(value) {
     const text = String(value);
@@ -666,6 +780,48 @@
     }
   }
 
+  function revealSampleAnswer(index, fullText) {
+    appOfferMoment = true;
+    if (reduceMotion()) {
+      sampleReveal = null;
+      render();
+      return Promise.resolve();
+    }
+    const tokens = fullText.match(/\S+\s*/g) || [fullText];
+    sampleReveal = { index, shown: 0 };
+    render();
+    const log = $('messageLog');
+    if (log) log.setAttribute('aria-live', 'off');
+    let step = 0;
+    return new Promise((resolve) => {
+      const timer = setInterval(() => {
+        step += 2;
+        let shown = 0;
+        for (let i = 0; i < Math.min(step, tokens.length); i += 1) shown += tokens[i].length;
+        sampleReveal = { index, shown };
+        const message = current().messages[index];
+        const body = $('messageLog')
+          ? $('messageLog').querySelector(`article.message[data-message-index="${index}"] .body`)
+          : null;
+        if (!message || !body) {
+          clearInterval(timer);
+          sampleReveal = null;
+          render();
+          resolve();
+          return;
+        }
+        body.innerHTML = renderMessageText(message.text.slice(0, shown));
+        if (chatIsNearBottom($('view'))) scrollChatToLatest();
+        if (step >= tokens.length) {
+          clearInterval(timer);
+          sampleReveal = null;
+          render();
+          resolve();
+        }
+      }, 32);
+    });
+  }
+
   async function submitChat(text) {
     const project = current();
     if (project.messages.length + 2 > maxConversationMessages) {
@@ -677,9 +833,10 @@
     $('input').value = '';
     screen = 'Chat';
     const liveAI = aiConfig.enabled && aiConnection.status === 'connected' && Boolean(aiConfig.model);
+    const scripted = liveAI ? null : sampleByPrompt.get(text);
     const assistantMessage = {
-      role: liveAI ? `Prism · ${aiConfig.model}` : 'Prism · sample mode',
-      text: liveAI ? '' : reply(text),
+      role: liveAI ? `Prism · ${aiConfig.model}` : (scripted ? 'Prism · sample response' : 'Prism · sample mode'),
+      text: liveAI ? '' : (scripted ? scripted.reply : reply(text)),
       ts: new Date().toISOString()
     };
     project.messages.push(assistantMessage);
@@ -687,7 +844,11 @@
     if (selectedMode === 'Create' && !liveAI) project.draft = assistantMessage.text;
     if (!liveAI) {
       save();
-      render();
+      if (scripted) {
+        revealSampleAnswer(messageIndex, assistantMessage.text);
+      } else {
+        render();
+      }
       return;
     }
     aiBusy = true;
@@ -952,19 +1113,25 @@
       html = `<nav class="public-nav${publicMenuOpen ? ' menu-open' : ''}" aria-label="Primary navigation">
         <a class="public-wordmark" href="#top" aria-label="Prism AI home"><img class="public-wordmark-mark" src="${esc(prismMarkSrc)}" alt="" width="34" height="34" aria-hidden="true"><strong>Prism</strong><span>AI</span></a>
         <button type="button" class="public-menu-toggle" data-action="publicMenu" aria-expanded="${publicMenuOpen}" aria-label="${publicMenuOpen ? 'Close' : 'Open'} navigation">Menu</button>
-        <div class="public-nav-links"><a href="#demo">Demo</a><a href="#workflows">Workflows</a><a href="security.html">Privacy</a></div>
+        <div class="public-nav-links"><a class="nav-download" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download</a><a href="#demo">Demo</a><a href="#workflows">Workflows</a><a href="security.html">Privacy</a></div>
         <button id="publicThemeToggle" type="button" class="theme-toggle public-theme-toggle" data-theme-toggle="true" data-action="toggleTheme" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">☼</button>
       </nav>
       <section class="landing-hero home-hero" id="top">
         <div class="hero-copy">
           <div class="hero-kicker">PRISM AI FOR WINDOWS</div>
-          <h1>Turn research into a finished draft.</h1>
-          <p>For researchers, students, and technical writers: organize a question, compare perspectives, and draft in one Windows workspace.</p>
-          <div class="landing-actions">
-            <a class="download-link" href="#demo">Try the demo</a>
-            <a class="button-link" href="https://github.com/prismai-labs/Prism-Ai" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+          <h1>From scattered sources to a finished draft.</h1>
+          <p class="hero-sub">Prism AI is a Windows workspace for research and academic writing. Keep sources, notes, and tasks with the draft, then write in Markdown or LaTeX with a local Ollama model or your own cloud API key.</p>
+          <div class="landing-actions hero-actions">
+            <a class="download-link download-primary" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download for Windows</a>
+            <a class="button-link" href="#demo">Try the live demo</a>
           </div>
-          <p class="cta-note">Runs in your browser with no account. Load a fictional sample; live Ollama is optional.</p>
+          <p class="download-meta">
+            <span class="version-pill">v${esc(release.version)}</span>
+            <span>${esc(release.size)}</span>
+            <a href="${esc(release.sumsUrl)}" target="_blank" rel="noopener noreferrer">Verify SHA-256</a>
+            <code class="digest">${esc(release.sha256Short)}</code>
+          </p>
+          <p class="download-note">Unsigned installer, closed-source app. Windows SmartScreen may warn you, so check the digest before you run it.</p>
           ${aiConnection.status === 'error' ? `<p class="notice" role="status">${esc(aiConnection.message)}</p>` : ''}
         </div>
         ${renderLandingPreview()}
@@ -973,15 +1140,29 @@
         <div class="section-heading"><span class="eyebrow">Try it</span><h2 id="demo-title">Start with a guided sample project.</h2></div>
         <article class="demo-start-card">
           <div><span class="hero-kicker">FICTIONAL SAMPLE PROJECT</span><h3>Go from a broad question to a working research plan.</h3><p>Explore a complete sample project with a multi-turn conversation, editable task list, clearly labeled example source notes, a substantial Markdown draft, and a prefilled Perspectives review. Everything is fictional and stays in this browser.</p></div>
-          <div class="landing-actions">${button('Explore the full research journey', 'sample', 'class="primary"')}${button('Create a project', 'newProject')}</div>
+          <div class="landing-actions">${button('Watch it work', 'wow', 'class="primary"')}${button('Open the full sample project', 'sample')}${button('Create a project', 'newProject')}</div>
+          <p class="tiny">The guided path takes about twenty seconds: one prompt, one sample answer, and the tasks it produces. Everything in it is scripted and labelled.</p>
         </article>
       </section>
       <section class="landing-section" aria-labelledby="benefits-title">
         <div class="section-heading"><span class="eyebrow">A focused workflow</span><h2 id="benefits-title">Keep the next step clear.</h2></div>
         <div class="benefit-grid">
-          <article class="card"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.75 7.25h6l1.5 1.5h9v9.5H3.75z"/><path d="M3.75 7.25v-2.5h6l1.5 2.5"/></svg></span><h3>Keep research together</h3><p>Organize projects, conversations, tasks, and Markdown drafts in one workspace.</p><p class="proof-line">Browser proof: projects and drafts save in this browser.</p></article>
-          <article class="card"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.5" cy="10.5" r="6.25"/><path d="m15.1 15.1 5.15 5.15M8 10.5h5M10.5 8v5"/></svg></span><h3>Compare useful perspectives</h3><p>Build a brief from analytical, creative, practical, and skeptical lenses.</p><p class="proof-line">Browser proof: the brief is assembled without a model or source search.</p></article>
-          <article class="card"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.75v4.5M7 8.25h10v5.5a5 5 0 0 1-10 0zM9.5 18.75v1.5h5v-1.5"/><path d="M4.5 11h2.25M17.25 11H19.5"/></svg></span><h3>Choose your AI setup</h3><p>Use scripted examples or connect directly to an Ollama server you control or trust.</p><p class="proof-line">Browser proof: live requests go directly to the configured server.</p></article>
+          <article class="card benefit-card">
+            <img src="assets/images/demo-chat.jpg" alt="Prism AI browser demo showing a conversation with a sample answer, sender labels, and timestamps" width="1000" height="625" loading="lazy">
+            <div class="benefit-copy"><h3>Keep the project together</h3><p>Conversations, source notes, tasks, and the draft live in one project instead of six browser tabs.</p><p class="proof-line">Browser demo screenshot.</p></div>
+          </article>
+          <article class="card benefit-card">
+            <img src="assets/images/demo-perspectives.jpg" alt="Prism AI Perspectives view building a brief from analytical, practical, and skeptical lenses" width="1000" height="625" loading="lazy">
+            <div class="benefit-copy"><h3>Decide what to check next</h3><p>Perspectives assembles a brief from analytical, practical, and skeptical lenses so the gaps are visible before you write.</p><p class="proof-line">Browser demo screenshot.</p></div>
+          </article>
+          <article class="card benefit-card">
+            <img src="assets/images/demo-library.jpg" alt="Prism AI Library view with an editable Markdown draft and a download control" width="1000" height="625" loading="lazy">
+            <div class="benefit-copy"><h3>Draft and export</h3><p>The Library editor autosaves your Markdown draft and downloads a clean copy. Prism Studio in the Windows app adds LaTeX and PDF compilation.</p><p class="proof-line">Browser demo screenshot.</p></div>
+          </article>
+          <article class="card benefit-card">
+            <img src="assets/images/demo-privacy.jpg" alt="Prism AI settings view showing the local Ollama connection and privacy controls" width="1000" height="625" loading="lazy">
+            <div class="benefit-copy"><h3>Choose what leaves your machine</h3><p>Sample mode makes no network request. Live chat talks straight to the Ollama address you configure, with consent before any remote server.</p><p class="proof-line">Browser demo screenshot.</p></div>
+          </article>
         </div>
         <p class="section-cta"><a class="download-link" href="#demo">Try the demo</a></p>
       </section>
@@ -1000,20 +1181,22 @@
       <section class="landing-section" id="how" aria-labelledby="steps-title">
         <div class="section-heading"><span class="eyebrow">How it works</span><h2 id="steps-title">Three steps from question to draft.</h2></div>
         <ol class="steps-list">
-          <li><span>1</span><div><h3>Start a focused project</h3><p>Name the question and keep the work in one place.</p></div></li>
-          <li><span>2</span><div><h3>Compare perspectives</h3><p>Use Chat or build a Perspectives brief to plan what to check next.</p></div></li>
-          <li><span>3</span><div><h3>Edit and export</h3><p>Revise a Markdown draft and download a copy for your own review.</p></div></li>
+          <li><span>1</span><div><h3>Start a project with your question</h3><p>Give it a name and a one-line question. Sources, notes, tasks, and the draft stay attached to it.</p></div></li>
+          <li><span>2</span><div><h3>Ask, then organize what you learn</h3><p>Chat against a local model, or build a Perspectives brief to see what to check next. Turn the gaps into tasks.</p></div></li>
+          <li><span>3</span><div><h3>Draft, export, and keep going</h3><p>Write in the Library editor, download the Markdown, and reopen the project tomorrow. Prism Studio adds LaTeX and PDF in the Windows app.</p></div></li>
         </ol>
-        <p class="section-cta"><a class="download-link" href="#demo">Try the demo</a></p>
+        <p class="section-cta"><a class="button-link" href="#demo">Try the live demo</a><a class="download-link download-primary" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download for Windows</a></p>
       </section>
       <section class="landing-section privacy-section" id="privacy" aria-labelledby="privacy-title">
-        <div class="section-heading"><span class="eyebrow">Data and privacy</span><h2 id="privacy-title">Know what stays in this browser.</h2></div>
-        <div class="grid">
-          <article class="card"><h3>Saved in this browser</h3><p>Projects, conversations, tasks, drafts, and demo settings use local storage. Prism does not upload them to a Prism account or server.</p></article>
-          <article class="card"><h3>Sent only when you connect</h3><p>Live chat sends prompts and recent context directly to the Ollama address you configure. Remote servers require fresh consent and HTTPS.</p></article>
+        <div class="section-heading"><span class="eyebrow">Privacy and safety</span><h2 id="privacy-title">Know exactly what leaves your machine.</h2></div>
+        <div class="grid trust-grid">
+          <article class="card"><h3>Sample mode stays here</h3><p>Every answer marked Sample response is a scripted string in this page. No model is called, no request is made, and no source is searched.</p></article>
+          <article class="card"><h3>Live chat talks only to your server</h3><p>Prism has no backend of its own. A live request goes straight from your machine to the Ollama address you enter, which by default is the loopback address on your own computer. A remote server needs fresh confirmation and HTTPS.</p></article>
+          <article class="card"><h3>The app is unsigned and closed-source</h3><p>The Windows installer is not code-signed, so SmartScreen may warn you. Published SHA-256 digests let you check the file before you run it.</p></article>
+          <article class="card"><h3>Prism does not verify your sources</h3><p>Model output can be wrong, including citations. Treat drafts as a starting point and check important claims against the original source.</p></article>
         </div>
-        <p><a href="security.html">Read Security and Privacy</a> · <a href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/README.md" target="_blank" rel="noopener noreferrer">Open the handbook on GitHub</a></p>
-        <p class="section-cta"><a class="download-link" href="#demo">Try the demo</a></p>
+        <p class="trust-links"><a href="${esc(release.sumsUrl)}" target="_blank" rel="noopener noreferrer">Verify the SHA-256 checksum</a><a href="${esc(release.changelogUrl)}" target="_blank" rel="noopener noreferrer">Read the changelog</a><a href="${esc(release.securityUrl)}" target="_blank" rel="noopener noreferrer">Report a security issue</a><a href="security.html">Security and Privacy</a></p>
+        <p class="section-cta"><a class="download-link download-primary" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download for Windows</a><a class="button-link" href="#demo">Try the live demo</a></p>
       </section>
       <section class="landing-section" aria-labelledby="compare-title">
         <div class="section-heading"><span class="eyebrow">Choose a path</span><h2 id="compare-title">See what the demo includes.</h2></div>
@@ -1047,8 +1230,9 @@
         <p class="section-cta"><a class="download-link" href="#demo">Try the demo</a></p>
       </section>
       <section class="landing-close">
-        <h2>Try Prism AI in your browser.</h2>
-        <div class="landing-actions"><a class="download-link" href="#demo">Try the demo</a><a class="button-link" href="https://github.com/prismai-labs/Prism-Ai" target="_blank" rel="noopener noreferrer">View on GitHub</a></div>
+        <h2>Install it for Windows, or try the demo first.</h2>
+        <p>v${esc(release.version)} · ${esc(release.size)} · unsigned installer. The browser demo stays open in this tab, so you can compare before you download.</p>
+        <div class="landing-actions"><a class="download-link download-primary" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download for Windows</a><a class="button-link" href="#demo">Try the live demo</a><a class="button-link" href="https://github.com/prismai-labs/Prism-Ai" target="_blank" rel="noopener noreferrer">View on GitHub</a></div>
       </section>
       <footer class="public-footer">
         <a class="public-wordmark" href="#top">Prism <span>AI</span></a>
@@ -1069,10 +1253,17 @@
         const retry = isLast && message.role === 'Prism · connection issue'
           ? button('Retry response', 'retryChat', typeof navigator !== 'undefined' && navigator.onLine === false ? 'disabled' : '')
           : '';
-        return `<article class="message ${isUser ? 'user' : 'assistant'}" data-message-index="${index}">${isUser ? '' : `<img class="msg-avatar" src="${esc(prismMarkSrc)}" alt="" width="28" height="28" aria-hidden="true">`}<div class="msg-main"><div class="msg-meta"><span class="who">${esc(message.role)}</span>${stamp}<button type="button" class="msg-copy" data-action="copyMessage" data-index="${index}" aria-label="Copy message ${index + 1}">Copy</button></div><div class="body${thinking ? ' thinking' : ''}">${renderMessageText(thinking ? 'Thinking' : message.text)}</div>${retry}</div></article>`;
+        return `<article class="message ${isUser ? 'user' : 'assistant'}" data-message-index="${index}">${isUser ? '' : `<img class="msg-avatar" src="${esc(prismMarkSrc)}" alt="" width="28" height="28" aria-hidden="true">`}<div class="msg-main"><div class="msg-meta"><span class="who">${esc(message.role)}</span>${isSampleRole(message.role) ? '<span class="sample-badge">Sample response</span>' : ''}${stamp}<button type="button" class="msg-copy" data-action="copyMessage" data-index="${index}" aria-label="Copy message ${index + 1}">Copy</button></div><div class="body${thinking ? ' thinking' : ''}">${renderMessageText(thinking ? 'Thinking' : sampleTextFor(message, index))}</div>${retry}</div></article>`;
       }).join('');
       const emptyState = `<div class="page chat-empty"><img class="empty-mark" src="${esc(prismMarkSrc)}" alt="" width="56" height="56" aria-hidden="true"><h1>What are you working on?</h1><p>Ask a question, plan a research workflow, or work on your current draft. Connect Ollama in Settings for live model responses.</p><div class="example-prompts">${chatExamples.map((example) => `<button type="button" class="example-prompt" data-action="examplePrompt" data-prompt="${esc(example.prompt)}">${esc(example.label)}</button>`).join('')}</div></div>`;
-      html = `<div class="messages" id="messageLog" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation" tabindex="0">${project.messages.length ? messageItems : emptyState}</div><button type="button" class="jump-latest" id="jumpLatest" data-action="jumpLatest" hidden>Jump to latest message</button>`;
+      const showAppOffer = appOfferMoment && !sampleReveal && !getAppDismissed();
+      const appOffer = showAppOffer ? `<aside class="app-offer" aria-label="Get the Windows app">
+        <img class="app-offer-mark" src="${esc(prismMarkSrc)}" alt="" width="44" height="37" aria-hidden="true">
+        <div class="app-offer-copy"><strong>Want the full workspace?</strong><p>The Windows app adds Prism Studio with LaTeX and PDF compilation. Sample responses in this browser stay scripted.</p></div>
+        <a class="download-link" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download for Windows</a>
+        <button type="button" class="app-offer-dismiss" data-action="dismissAppOffer" aria-label="Dismiss the app offer">×</button>
+      </aside>` : '';
+      html = `<div class="messages" id="messageLog" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation" tabindex="0">${project.messages.length ? messageItems : emptyState}</div>${appOffer}<button type="button" class="jump-latest" id="jumpLatest" data-action="jumpLatest" hidden>Jump to latest message</button>`;
     } else if (screen === 'Perspectives') {
       html = renderPerspectiveView();
     } else if (screen === 'Projects') {
@@ -1379,6 +1570,54 @@
     toast('Guided research project loaded. Explore the tasks, example notes, Perspectives, and draft.');
   }
 
+  // Guided path: one prompt, one streamed sample answer, and the tasks it
+  // produces. All content is scripted and labelled, so nothing is claimed.
+  async function runWowPath() {
+    const starterId = 'urban-tree-cover';
+    let index = state.projects.findIndex((project) => project.id === starterId);
+    if (index < 0) {
+      if (state.projects.length >= 20) return toast('This workspace already has 20 projects. Delete one before running the guided sample.');
+      state.projects.push(starter());
+      index = state.projects.length - 1;
+    }
+    state.active = index;
+    if (!save()) return;
+    mode = 'Ask';
+    panelTab = 'Tasks';
+    screen = 'Chat';
+    const panel = $('panel');
+    if (panel) {
+      panel.classList.remove('collapsed');
+      if (typeof innerWidth === 'number' && innerWidth <= 1150) panel.classList.add('open');
+    }
+    render();
+    const project = current();
+    const example = chatExamples.find((item) => item.label === 'Outline my paper');
+    if (!example) return;
+    if (project.messages.some((message) => message.role === 'You' && message.text === example.prompt)) {
+      toast('This project already has the guided outline. Continue the conversation, or open the Tasks panel to see the steps.');
+      return;
+    }
+    project.messages.push({ role: 'You', text: example.prompt, ts: new Date().toISOString() });
+    project.messages.push({
+      role: 'Prism · sample response',
+      text: example.reply,
+      ts: new Date().toISOString()
+    });
+    save();
+    await revealSampleAnswer(project.messages.length - 1, example.reply);
+    const added = ['Draft section 1: introduction and scope', 'Match each finding to a verified source', 'Write the limitations section before the conclusion']
+      .filter((text) => !current().tasks.some((task) => task.text === text));
+    added.forEach((text, position) => {
+      current().tasks.push({ id: `wow-task-${Date.now()}-${position}`, text, done: false });
+    });
+    save();
+    render();
+    toast(added.length
+      ? `Sample outline sent and ${added.length} tasks added from it. The Tasks panel is open on the right.`
+      : 'Sample outline sent. The Tasks panel is open on the right.');
+  }
+
   function handleAction(action) {
     const project = current();
     if (action === 'perspectives') { screen = 'Perspectives'; render(); }
@@ -1454,6 +1693,7 @@
         }
       });
     } else if (action === 'sample') sampleConversation();
+    else if (action === 'wow') runWowPath();
     else if (action === 'createDraft') {
       mode = 'Create'; project.draft = 'Research outline\n\n1. Question\n2. Context\n3. Evidence to verify\n4. Limitations\n5. Next steps'; save(); screen = 'Library'; render();
     } else if (action === 'draft') { screen = 'Library'; render(); }
@@ -1574,6 +1814,9 @@
       save(); renderPanel();
     } else if (target.dataset.action === 'removeTask') {
       current().tasks.splice(Number(target.dataset.index), 1); save(); renderPanel();
+    } else if (target.dataset.action === 'dismissAppOffer') {
+      dismissGetApp();
+      render();
     } else if (target.dataset.action === 'examplePrompt') {
       const prompt = target.dataset.prompt || '';
       if (!prompt) return;

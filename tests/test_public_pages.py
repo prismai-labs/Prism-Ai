@@ -167,7 +167,7 @@ class AccessibilityContractTest(unittest.TestCase):
                 self.assertIn("<noscript>", text)
                 self.assertRegex(
                     re.sub(r"\s+", " ", text),
-                    r"Enable JavaScript to use this interactive browser demo",
+                    r"Enable JavaScript to use (this|the) interactive browser demo",
                     "the no-script message should explain what is missing",
                 )
 

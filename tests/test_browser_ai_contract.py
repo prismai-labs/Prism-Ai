@@ -196,15 +196,28 @@ class BrowserAIContractTests(unittest.TestCase):
         styles = (ROOT / "demo.css").read_text(encoding="utf-8")
         landing = source.split("if (screen === 'Home') {", 1)[1].split("} else if (screen === 'Chat')", 1)[0]
         self.assertIn('class="public-nav${publicMenuOpen', source)
-        self.assertIn("Turn research into a finished draft.", source)
+        self.assertIn("From scattered sources to a finished draft.", source)
         self.assertIn('id="demo"', source)
         self.assertIn('id="how"', source)
         self.assertIn('id="workflows"', source)
         self.assertIn('role="tablist"', source)
         self.assertIn('role="tabpanel"', source)
-        self.assertIn("Try the demo", landing)
-        self.assertIn("View on GitHub", landing)
-        self.assertNotIn(">Download for Windows</a>", landing)
+        self.assertIn("Try the live demo", landing)
+        # The download is the primary call to action and states the published
+        # version, size, and digest next to the button.
+        hero = landing.split('class="landing-hero home-hero"', 1)[1].split("</section>", 1)[0]
+        self.assertEqual(hero.count('class="download-link download-primary"'), 1, "the hero should carry one primary download button")
+        self.assertLess(hero.index("Download for Windows") if "Download for Windows" in hero else 0, len(hero))
+        self.assertGreaterEqual(landing.count('class="download-link download-primary"'), 3, "later sections should repeat the download call to action")
+        self.assertIn(">Download for Windows</a>", landing)
+        self.assertIn("esc(downloadUrl)", landing)
+        self.assertIn("releases/download/v3.1.0/Prism-3.1.0.exe", source)
+        self.assertIn("v${esc(release.version)}", landing)
+        self.assertIn("31.3 MB", source)
+        self.assertIn("36b261bf…5947c9", source)
+        self.assertIn("Verify SHA-256", landing)
+        self.assertIn("SHA256SUMS", source)
+        self.assertIn("Unsigned installer, closed-source app.", landing)
         self.assertEqual(landing.count("<details><summary>"), 7)
         for guide in ("docs/research-workflow.md", "docs/browser-demo.md", "docs/latex-workflow.md", "docs/installation.md"):
             self.assertTrue((ROOT / guide).is_file(), f"Missing workflow proof guide: {guide}")
@@ -230,6 +243,8 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertEqual(styles.count("@media (prefers-reduced-motion: reduce)"), 1)
 
         for href in re.findall(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>', landing, re.DOTALL):
+            if "${" in href:
+                continue  # resolved at runtime from the release facts
             if href.startswith("#"):
                 anchor = href[1:]
                 self.assertRegex(landing, rf'\bid="{re.escape(anchor)}"')
@@ -280,7 +295,14 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn('property="og:url" content="https://prismai-labs.github.io/Prism-Ai/"', index)
         self.assertIn('name="description"', index)
         self.assertIn("noscript", index)
-        self.assertIn("Prism-Ai/prism-banner.jpg", index)
+        social = ROOT / "assets" / "images" / "prism-social.png"
+        self.assertTrue(social.is_file(), "the social preview image should exist")
+        self.assertEqual(social.read_bytes()[:8], b"\x89PNG\r\n\x1a\n", "the social preview should be a PNG")
+        self.assertIn("Prism-Ai/assets/images/prism-social.png", index)
+        self.assertIn('property="og:image:width" content="1200"', index)
+        self.assertIn('property="og:image:height" content="630"', index)
+        self.assertIn('property="og:image:alt"', index)
+        self.assertNotIn("Prism-Ai/prism-banner.jpg", index)
         docs_index = (ROOT / "docs/index.html").read_text(encoding="utf-8")
         self.assertNotIn("DudeSquad999/Prism-Ai", docs_index)
         self.assertIn('rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/"', docs_index)

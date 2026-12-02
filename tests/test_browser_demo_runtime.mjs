@@ -68,7 +68,7 @@ const submitHandler = doubleSubmit.elements.get("composer").handlers.submit;
 const submitEvent = { preventDefault() {} };
 await Promise.all([submitHandler(submitEvent), submitHandler(submitEvent)]);
 const savedProjects = JSON.parse(doubleSubmit.values.get("prism-browser-demo-v2"));
-assert.equal(savedProjects.projects[savedProjects.active].messages.length, 2, "rapid repeat submits must not duplicate a chat turn");
+assert.equal(savedProjects.projects[savedProjects.active].messages.length, 4, "rapid repeat submits must not duplicate a chat turn");
 
 const themeToggle = boot();
 assert.equal(themeToggle.elements.get("themeToggle").textContent, "☼");
@@ -192,7 +192,7 @@ assert.ok(tourSource.includes('Try sample conversation'), "the final tour step s
 assert.ok(tourSource.includes("document.getElementById('prismTourSample').hidden = index !== steps.length - 1"), "the sample action should appear only on the final step");
 assert.ok(tourSource.includes("sampleAction.dataset.action = 'sample'"), "the final tour action should invoke the existing scripted sample flow");
 
-assert.ok(source.includes("Explore the full research journey"), "the landing page should clearly offer the expanded guided sample");
+assert.ok(source.includes("Open the full sample project"), "the landing page should clearly offer the expanded guided sample");
 assert.ok(source.includes("new URL('assets/images/prism-mark.svg', document.currentScript.src)"), "the public landing page should resolve the Prism mark relative to the shared script");
 assert.ok(source.includes('class="public-wordmark-mark"'), "the public landing navigation should display the faceted Prism logo");
 

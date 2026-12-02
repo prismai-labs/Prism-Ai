@@ -136,6 +136,17 @@ errorRun.documentHandlers.click({ target: { dataset: { view: 'Chat' }, closest()
 scan(errorRun.elements.get('view').innerHTML, 'error message view');
 assert.ok(errorRun.elements.get('view').innerHTML.includes('Retry response'), 'a connection issue should offer a retry control');
 
+// Scripted sample answers travel through the same renderer, so a hostile
+// payload stored under the sample label must stay inert too.
+const sampleRun = boot({ savedWorkspace: { version: 2, theme: 'dark', active: 0, projects: [{ id: 'sample-role', name: 'Sample role', draft: '', messages: payloads.map((text) => ({ role: 'Prism · sample response', text, ts: '2026-01-01T00:00:00Z' })), tasks: [], sources: [] }] } });
+sampleRun.documentHandlers.click({ target: { dataset: { view: 'Chat' }, closest() { return this; } } });
+scan(sampleRun.elements.get('view').innerHTML, 'sample response view');
+assert.equal(
+  (sampleRun.elements.get('view').innerHTML.match(/class="sample-badge"/g) || []).length,
+  payloads.length,
+  'every sample answer should be labelled, whatever its text contains'
+);
+
 // Remaining screens that echo workspace state back to the page.
 for (const view of ['Home', 'Search', 'Documents', 'Settings']) {
   click({ view });
@@ -148,6 +159,11 @@ assert.match(
   demoSource,
   /body\.textContent\s*=\s*message\.text/,
   'conversation bodies must be assigned with textContent rather than innerHTML'
+);
+assert.match(
+  demoSource,
+  /body\.innerHTML = renderMessageText\(message\.text\.slice\(0, shown\)\)/,
+  'the streaming sample reveal must repaint through the escaping renderer'
 );
 
 // Guard against a silent fallback: the hostile workspace must be the one rendered,
