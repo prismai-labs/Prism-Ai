@@ -263,6 +263,9 @@ class BrowserAIContractTests(unittest.TestCase):
         not_found = (ROOT / "404.html").read_text(encoding="utf-8")
         landing = (ROOT / "demo.js").read_text(encoding="utf-8")
         self.assertNotIn("[REPLACE: real user testimonial]", landing)
+        security_page = (ROOT / "security.html").read_text(encoding="utf-8")
+        self.assertNotIn("[REPLACE:", security_page)
+        self.assertIn("https://github.com/prismai-labs/Prism-Ai/security/advisories/new", security_page)
         for href in re.findall(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>', not_found, re.DOTALL):
             if href.startswith("/Prism-Ai/"):
                 self.assertTrue((ROOT / href[len("/Prism-Ai/"):]).is_file(), href)
