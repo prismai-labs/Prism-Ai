@@ -56,7 +56,11 @@ const hostileProject = {
   id: 'hostile-project',
   name: payloads[1].slice(0, 100),
   draft: payloads.join('\n'),
-  messages: payloads.map((text, index) => ({ role: index % 2 ? 'assistant' : 'user', text })),
+  messages: payloads.map((text, index) => ({
+    role: index % 2 ? 'assistant' : 'user',
+    text,
+    ts: payloads[index % payloads.length].slice(0, 40)
+  })),
   tasks: payloads.map((text) => ({ id: `t-${text.length}`, text: text.slice(0, 200), done: false })),
   sources: payloads.map((text) => ({ title: text.slice(0, 100), detail: text }))
 };
@@ -87,9 +91,34 @@ scan(run.elements.get('panelBody').innerHTML, 'sources panel');
 click({ tab: 'Drafts' });
 scan(run.elements.get('panelBody').innerHTML, 'drafts panel');
 
-// Conversation rendering, including the markdown and code-fence paths.
+// Conversation rendering, including the markdown, code-fence, timestamp and
+// per-message copy control paths.
 click({ view: 'Chat' });
-scan(run.elements.get('view').innerHTML, 'conversation view');
+const conversationHtml = run.elements.get('view').innerHTML;
+scan(conversationHtml, 'conversation view');
+assert.ok(
+  conversationHtml.includes('datetime="&quot;'),
+  'hostile timestamps must be escaped inside the datetime attribute'
+);
+assert.ok(
+  (conversationHtml.match(/data-action="copyMessage"/g) || []).length === hostileProject.messages.length,
+  'every message should expose a copy control'
+);
+
+// The chat empty state renders literal example prompts, not stored text.
+const freshRun = boot({ savedWorkspace: { version: 2, theme: 'dark', active: 0, projects: [{ id: 'fresh', name: 'Fresh', draft: '', messages: [], tasks: [], sources: [] }] } });
+freshRun.documentHandlers.click({ target: { dataset: { view: 'Chat' }, closest() { return this; } } });
+scan(freshRun.elements.get('view').innerHTML, 'chat empty state');
+assert.ok(
+  freshRun.elements.get('view').innerHTML.includes('data-action="examplePrompt"'),
+  'the empty state should offer example prompts'
+);
+
+// Error text stored as a connection-issue message must stay inert too.
+const errorRun = boot({ savedWorkspace: { version: 2, theme: 'dark', active: 0, projects: [{ id: 'err', name: 'Err', draft: '', messages: [{ role: 'Prism · connection issue', text: payloads[6], ts: '2026-01-01T00:00:00Z' }], tasks: [], sources: [] }] } });
+errorRun.documentHandlers.click({ target: { dataset: { view: 'Chat' }, closest() { return this; } } });
+scan(errorRun.elements.get('view').innerHTML, 'error message view');
+assert.ok(errorRun.elements.get('view').innerHTML.includes('Retry response'), 'a connection issue should offer a retry control');
 
 // Remaining screens that echo workspace state back to the page.
 for (const view of ['Home', 'Search', 'Documents', 'Settings']) {

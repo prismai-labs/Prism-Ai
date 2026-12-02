@@ -90,6 +90,46 @@
     ? new URL('assets/images/prism-mark.svg', document.currentScript.src).href
     : 'assets/images/prism-mark.svg';
 
+  const formatStamp = (value) => {
+    const stamp = new Date(value);
+    return Number.isNaN(stamp.getTime())
+      ? ''
+      : stamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  };
+
+  let chatStickToBottom = true;
+  let lastChatMessageCount = -1;
+  const chatIsNearBottom = (view) =>
+    !view || view.scrollHeight - view.scrollTop - view.clientHeight < 80;
+  function updateJumpLatest() {
+    const jump = $('jumpLatest');
+    const project = state.projects[state.active];
+    if (jump) jump.hidden = chatStickToBottom || !project || !project.messages.length;
+  }
+  function scrollChatToLatest(force = false) {
+    const view = $('view');
+    if (view && (force || chatStickToBottom)) view.scrollTop = view.scrollHeight;
+    updateJumpLatest();
+  }
+
+  // Grow the composer with its content by changing rows, never inline styles,
+  // because the page policy sets style-src-attr to 'none'.
+  function autoGrowInput() {
+    const input = $('input');
+    if (!input) return;
+    const lines = String(input.value).split('\n')
+      .reduce((total, line) => total + Math.max(1, Math.ceil(line.length / 56)), 0);
+    input.rows = Math.min(6, Math.max(2, lines));
+  }
+
+  // Each prompt is a literal: nothing here is interpolated into markup.
+  const chatExamples = [
+    { label: 'Plan a research question', prompt: 'Help me turn a broad interest into one focused research question with a testable scope.' },
+    { label: 'Outline a literature review', prompt: 'Outline a literature review for my topic and list the kinds of evidence I should look for.' },
+    { label: 'Tighten this paragraph', prompt: 'Tighten a paragraph I paste here without changing its meaning or adding claims.' },
+    { label: 'Compare two methods', prompt: 'Compare two research methods and explain which trade-offs would matter for a small study.' }
+  ];
+
   function renderMessageText(value) {
     const text = String(value);
     const fence = /```([^\n`]*)\n([\s\S]*?)```/g;
@@ -187,10 +227,13 @@
     const messages = project.messages.map((message) => {
       if (!message || typeof message.role !== 'string' || typeof message.text !== 'string' ||
           message.role.length > 60 || message.text.length > 10000 ||
-          Object.keys(message).some((key) => !['role', 'text'].includes(key))) {
+          (message.ts !== undefined && (typeof message.ts !== 'string' || message.ts.length > 40)) ||
+          Object.keys(message).some((key) => !['role', 'text', 'ts'].includes(key))) {
         throw new Error('A conversation message is invalid.');
       }
-      return { role: message.role, text: message.text };
+      return message.ts
+        ? { role: message.role, text: message.text, ts: message.ts }
+        : { role: message.role, text: message.text };
     });
     const tasks = project.tasks.map((task) => {
       if (!task || typeof task.text !== 'string' || !task.text.trim() || task.text.length > 200 ||
@@ -406,8 +449,7 @@
         ? `Live ${remoteServer ? 'remote' : 'local'} AI · ${aiConfig.model}`
         : 'Sample mode · connect Ollama in Settings for live AI';
     }
-    if (sendButton) sendButton.disabled = aiBusy || chatSubmitting;
-    if (input) input.disabled = aiBusy || chatSubmitting;
+    if (sendButton) sendButton.disabled = aiBusy || chatSubmitting || !input || !String(input.value).trim();
     if (cancel) cancel.hidden = !aiBusy;
     const connect = document.querySelector('[data-action="connectAI"]');
     if (connect) connect.disabled = aiConnecting || aiConnection.status === 'connecting';
@@ -630,14 +672,15 @@
       return toast(`This project has reached the ${maxConversationMessages}-message limit. Export a backup or start a new chat before continuing.`);
     }
     const selectedMode = mode;
-    const userMessage = { role: 'You', text };
+    const userMessage = { role: 'You', text, ts: new Date().toISOString() };
     project.messages.push(userMessage);
     $('input').value = '';
     screen = 'Chat';
     const liveAI = aiConfig.enabled && aiConnection.status === 'connected' && Boolean(aiConfig.model);
     const assistantMessage = {
       role: liveAI ? `Prism · ${aiConfig.model}` : 'Prism · sample mode',
-      text: liveAI ? '' : reply(text)
+      text: liveAI ? '' : reply(text),
+      ts: new Date().toISOString()
     };
     project.messages.push(assistantMessage);
     const messageIndex = project.messages.length - 1;
@@ -969,7 +1012,7 @@
           <article class="card"><h3>Saved in this browser</h3><p>Projects, conversations, tasks, drafts, and demo settings use local storage. Prism does not upload them to a Prism account or server.</p></article>
           <article class="card"><h3>Sent only when you connect</h3><p>Live chat sends prompts and recent context directly to the Ollama address you configure. Remote servers require fresh consent and HTTPS.</p></article>
         </div>
-        <p><a href="security.html">Read Security and Privacy</a> · <a href="docs/README.md">Open the handbook</a></p>
+        <p><a href="security.html">Read Security and Privacy</a> · <a href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/README.md" target="_blank" rel="noopener noreferrer">Open the handbook on GitHub</a></p>
         <p class="section-cta"><a class="download-link" href="#demo">Try the demo</a></p>
       </section>
       <section class="landing-section" aria-labelledby="compare-title">
@@ -988,7 +1031,7 @@
           </table>
         </div>
         <p class="tiny">The installation guide does not yet list a specific Windows version or hardware minimum.</p>
-        <div class="landing-actions"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Get the Windows app</a><a class="button-link" href="docs/installation.md">Check installation details</a></div>
+        <div class="landing-actions"><a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Get the Windows app</a><a class="button-link" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/installation.md" target="_blank" rel="noopener noreferrer">Check installation details on GitHub</a></div>
       </section>
       <section class="landing-section" aria-labelledby="faq-title">
         <div class="section-heading"><span class="eyebrow">Questions</span><h2 id="faq-title">Common questions.</h2></div>
@@ -1009,16 +1052,27 @@
       </section>
       <footer class="public-footer">
         <a class="public-wordmark" href="#top">Prism <span>AI</span></a>
-        <nav aria-label="Footer navigation"><a href="#demo">Browser demo</a><a href="#workflows">Workflows</a><a href="security.html">Security and Privacy</a><a href="docs/README.md">Documentation</a><a href="CHANGELOG.md">Changelog</a><a href="project/ROADMAP.md">Roadmap</a><a href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Windows releases</a></nav>
+        <nav aria-label="Footer navigation"><a href="#demo">Browser demo</a><a href="#workflows">Workflows</a><a href="security.html">Security and Privacy</a><a href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/README.md" target="_blank" rel="noopener noreferrer">Documentation</a><a href="https://github.com/prismai-labs/Prism-Ai/blob/Main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a><a href="https://github.com/prismai-labs/Prism-Ai/blob/Main/project/ROADMAP.md" target="_blank" rel="noopener noreferrer">Roadmap</a><a href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Windows releases</a></nav>
       </footer>
       <aside class="mobile-landing-cta" id="mobileLandingCta" aria-label="Browser demo action" ${mobileCtaDismissed ? 'hidden' : ''}>
         <a class="download-link" href="#demo">Try the demo</a>
         <button type="button" data-action="dismissMobileCta" aria-label="Dismiss demo action">×</button>
       </aside>`;
     } else if (screen === 'Chat') {
-      html = project.messages.length ? project.messages.map((message, index) =>
-        `<article class="message ${message.role === 'You' ? 'user' : ''}" data-message-index="${index}"><div class="who">${esc(message.role)}</div><div class="body${!message.text && aiBusy && index === project.messages.length - 1 ? ' thinking' : ''}">${renderMessageText(!message.text && aiBusy && index === project.messages.length - 1 ? 'Thinking' : message.text)}</div>${index === project.messages.length - 1 && message.role === 'Prism · connection issue' ? button('Retry response', 'retryChat', typeof navigator !== 'undefined' && navigator.onLine === false ? 'disabled' : '') : ''}</article>`
-      ).join('') : `<div class="page"><h1>What are you working on?</h1><p>Ask a question, plan a research workflow, or work on your current draft. Connect Ollama in Settings for live model responses.</p><div class="grid">${button('Plan a research question', 'openChat', 'class="primary"')}${button('Connect Ollama', 'openAISettings')}</div></div>`;
+      const messageItems = project.messages.map((message, index) => {
+        const isUser = message.role === 'You';
+        const isLast = index === project.messages.length - 1;
+        const thinking = !message.text && aiBusy && isLast;
+        const stamp = typeof message.ts === 'string' && message.ts
+          ? `<time class="stamp" datetime="${esc(message.ts)}">${esc(formatStamp(message.ts))}</time>`
+          : '';
+        const retry = isLast && message.role === 'Prism · connection issue'
+          ? button('Retry response', 'retryChat', typeof navigator !== 'undefined' && navigator.onLine === false ? 'disabled' : '')
+          : '';
+        return `<article class="message ${isUser ? 'user' : 'assistant'}" data-message-index="${index}">${isUser ? '' : `<img class="msg-avatar" src="${esc(prismMarkSrc)}" alt="" width="28" height="28" aria-hidden="true">`}<div class="msg-main"><div class="msg-meta"><span class="who">${esc(message.role)}</span>${stamp}<button type="button" class="msg-copy" data-action="copyMessage" data-index="${index}" aria-label="Copy message ${index + 1}">Copy</button></div><div class="body${thinking ? ' thinking' : ''}">${renderMessageText(thinking ? 'Thinking' : message.text)}</div>${retry}</div></article>`;
+      }).join('');
+      const emptyState = `<div class="page chat-empty"><img class="empty-mark" src="${esc(prismMarkSrc)}" alt="" width="56" height="56" aria-hidden="true"><h1>What are you working on?</h1><p>Ask a question, plan a research workflow, or work on your current draft. Connect Ollama in Settings for live model responses.</p><div class="example-prompts">${chatExamples.map((example) => `<button type="button" class="example-prompt" data-action="examplePrompt" data-prompt="${esc(example.prompt)}">${esc(example.label)}</button>`).join('')}</div></div>`;
+      html = `<div class="messages" id="messageLog" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation" tabindex="0">${project.messages.length ? messageItems : emptyState}</div><button type="button" class="jump-latest" id="jumpLatest" data-action="jumpLatest" hidden>Jump to latest message</button>`;
     } else if (screen === 'Perspectives') {
       html = renderPerspectiveView();
     } else if (screen === 'Projects') {
@@ -1077,7 +1131,15 @@
     renderPanel();
     updateThemeToggle();
     updateAIChrome();
-    if (screen === 'Chat') $('view').scrollTop = $('view').scrollHeight;
+    if (screen === 'Chat') {
+      if (current().messages.length !== lastChatMessageCount) {
+        chatStickToBottom = true;
+        lastChatMessageCount = current().messages.length;
+      }
+      scrollChatToLatest(false);
+    } else {
+      lastChatMessageCount = -1;
+    }
   }
 
   function buildPerspectiveBrief(question, selected) {
@@ -1470,6 +1532,25 @@
         .catch(() => toast('Clipboard access failed. Select the code and copy it manually.'));
       return;
     }
+    if (target.dataset.action === 'copyMessage') {
+      const index = Number(target.dataset.index);
+      const project = state.projects[state.active];
+      const message = project && project.messages[index];
+      if (!message) return;
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+        return toast('Clipboard access is unavailable. Select the message text and copy it manually.');
+      }
+      navigator.clipboard.writeText(message.text)
+        .then(() => toast('Message copied to clipboard.'))
+        .catch(() => toast('Clipboard access failed. Select the message text and copy it manually.'));
+      return;
+    }
+    if (target.dataset.action === 'jumpLatest') {
+      chatStickToBottom = true;
+      scrollChatToLatest(true);
+      ($('messageLog') || $('input')).focus();
+      return;
+    }
     if (target.dataset.view) {
       screen = target.dataset.view === 'My Prism' ? 'Home' : target.dataset.view;
       render();
@@ -1493,6 +1574,12 @@
       save(); renderPanel();
     } else if (target.dataset.action === 'removeTask') {
       current().tasks.splice(Number(target.dataset.index), 1); save(); renderPanel();
+    } else if (target.dataset.action === 'examplePrompt') {
+      const prompt = target.dataset.prompt || '';
+      if (!prompt) return;
+      $('input').value = prompt;
+      autoGrowInput();
+      $('composer').requestSubmit();
     }     else if (target.dataset.action) handleAction(target.dataset.action === 'newproject' ? 'newProject' : target.dataset.action);
   });
 
@@ -1573,7 +1660,12 @@
     chatSubmitting = true;
     updateAIChrome();
     try { await submitChat(text); }
-    finally { chatSubmitting = false; updateAIChrome(); }
+    finally {
+      chatSubmitting = false;
+      autoGrowInput();
+      updateAIChrome();
+      $('input').focus();
+    }
   });
   $('jsonFile').addEventListener('change', async (event) => {
     if (importBusy) return;
@@ -1598,6 +1690,15 @@
       event.preventDefault(); $('composer').requestSubmit();
     }
   });
+  $('input').addEventListener('input', () => {
+    autoGrowInput();
+    updateAIChrome();
+  });
+  $('view').addEventListener('scroll', () => {
+    if (screen !== 'Chat') return;
+    chatStickToBottom = chatIsNearBottom($('view'));
+    updateJumpLatest();
+  }, { passive: true });
   document.addEventListener('keydown', (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault(); handleAction('search');
