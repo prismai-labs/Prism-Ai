@@ -259,5 +259,20 @@ assert.ok(tourSource.includes('Try sample conversation'), "the final tour step s
 assert.ok(tourSource.includes("document.getElementById('prismTourSample').hidden = index !== steps.length - 1"), "the sample action should appear only on the final step");
 assert.ok(tourSource.includes("sampleAction.dataset.action = 'sample'"), "the final tour action should invoke the existing scripted sample flow");
 
+assert.ok(source.includes("Explore the full research journey"), "the landing page should clearly offer the expanded guided sample");
+
+const guidedJourney = boot();
+guidedJourney.documentHandlers.click({ target: { dataset: { action: "sample" }, closest() { return this; } } });
+const guidedState = JSON.parse(guidedJourney.values.get(workspaceKey));
+const journeyProject = guidedState.projects.find((project) => project.id === "guided-research-journey");
+assert.ok(journeyProject, "the sample action should create a dedicated guided research project");
+assert.equal(guidedState.active, guidedState.projects.indexOf(journeyProject), "the guided project should become active");
+assert.equal(journeyProject.messages.length, 8, "the guided project should contain a multi-turn conversation");
+assert.equal(journeyProject.tasks.length, 5, "the guided project should include actionable research tasks");
+assert.equal(journeyProject.sources.length, 3, "the guided project should include clearly labeled example source notes");
+assert.match(journeyProject.draft, /Prioritizing street-tree investment/, "the guided project should include a substantive Markdown draft");
+assert.match(journeyProject.sources[0].detail, /Fictional placeholder only/, "sample source notes must not be mistaken for verified sources");
+assert.ok(guidedJourney.elements.get("panel").classList.contains("collapsed") === false, "the sample should open with the project panel available");
+
 console.log("Browser runtime tests passed: AI safety, workspace behavior, and guided-tour integration.");
 
