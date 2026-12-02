@@ -237,4 +237,27 @@ retryMessages = retryState.projects[retryState.active].messages;
 assert.equal(retryMessages.at(-1).text, "Recovered response", "retry should replace the failed response with a successful one");
 assert.equal(retry.fetchCalls.filter((url) => url.endsWith("/api/chat")).length, 2);
 
-console.log("Browser runtime tests passed: endpoint validation, bounded discovery, duplicate-submit protection, and response retry.");
+
+const tourSource = readFileSync(`${root}/demo-tour.js`, "utf8");
+const tourCss = readFileSync(`${root}/demo-tour.css`, "utf8");
+const rootHtml = readFileSync(`${root}/index.html`, "utf8");
+const nestedHtml = readFileSync(`${root}/demo/index.html`, "utf8");
+assert.ok(rootHtml.includes('href="demo-tour.css"'), "root workspace should load tour styles");
+assert.ok(rootHtml.includes('<script src="demo.js" defer></script><script src="demo-tour.js" defer></script>'), "root workspace should load the tour after the app");
+assert.ok(nestedHtml.includes('href="../demo-tour.css"'), "nested workspace should load tour styles");
+assert.ok(nestedHtml.includes('<script src="../demo.js" defer></script><script src="../demo-tour.js" defer></script>'), "nested workspace should load the tour after the app");
+for (const view of ["Chat", "Perspectives", "Projects", "Settings"]) {
+  assert.ok(tourSource.includes(`view: '${view}'`), `tour should explain ${view}`);
+}
+assert.ok(tourSource.includes("showModal()"), "tour should use a native modal dialog");
+assert.ok(tourSource.includes("aria-valuenow"), "tour progress should be announced accessibly");
+assert.equal(tourSource.includes(".style."), false, "tour must not use inline style mutations under the demo CSP");
+for (const step of [1, 2, 3, 4]) {
+  assert.ok(tourCss.includes(`.step-${step} { width:`), `progress should support step ${step}`);
+}
+assert.ok(tourSource.includes('Try sample conversation'), "the final tour step should offer a hands-on next action");
+assert.ok(tourSource.includes("document.getElementById('prismTourSample').hidden = index !== steps.length - 1"), "the sample action should appear only on the final step");
+assert.ok(tourSource.includes("sampleAction.dataset.action = 'sample'"), "the final tour action should invoke the existing scripted sample flow");
+
+console.log("Browser runtime tests passed: AI safety, workspace behavior, and guided-tour integration.");
+
