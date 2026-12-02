@@ -1135,14 +1135,31 @@ body.public-home {
 }
 
 .public-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--text);
   font-size: var(--font-xl);
   font-weight: 750;
   letter-spacing: -.04em;
   text-decoration: none;
+  white-space: nowrap;
 }
 
-.public-wordmark span {
+.public-wordmark-mark {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  margin-right: 3px;
+  filter: drop-shadow(0 3px 9px rgb(157 134 255 / 22%));
+}
+
+.public-wordmark strong {
+  color: var(--text);
+  font: inherit;
+}
+
+.public-wordmark > span {
   color: var(--accent);
 }
 

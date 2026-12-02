@@ -274,6 +274,8 @@ assert.ok(tourSource.includes("document.getElementById('prismTourSample').hidden
 assert.ok(tourSource.includes("sampleAction.dataset.action = 'sample'"), "the final tour action should invoke the existing scripted sample flow");
 
 assert.ok(source.includes("Explore the full research journey"), "the landing page should clearly offer the expanded guided sample");
+assert.ok(source.includes("new URL('assets/images/prism-mark.svg', document.currentScript.src)"), "the public landing page should resolve the Prism mark relative to the shared script");
+assert.ok(source.includes('class="public-wordmark-mark"'), "the public landing navigation should display the faceted Prism logo");
 
 const guidedJourney = boot();
 guidedJourney.documentHandlers.click({ target: { dataset: { action: "sample" }, closest() { return this; } } });

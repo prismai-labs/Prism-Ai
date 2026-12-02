@@ -86,6 +86,10 @@
   const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
+  const prismMarkSrc = document.currentScript && document.currentScript.src
+    ? new URL('assets/images/prism-mark.svg', document.currentScript.src).href
+    : 'assets/images/prism-mark.svg';
+
   function renderMessageText(value) {
     const text = String(value);
     const fence = /```([^\n`]*)\n([\s\S]*?)```/g;
@@ -772,7 +776,7 @@
     let html = '';
     if (screen === 'Home') {
       html = `<nav class="public-nav" aria-label="Primary navigation">
-        <a class="public-wordmark" href="#top" aria-label="Prism AI home">Prism <span>AI</span></a>
+        <a class="public-wordmark" href="#top" aria-label="Prism AI home"><img class="public-wordmark-mark" src="${esc(prismMarkSrc)}" alt="" width="34" height="34" aria-hidden="true"><strong>Prism</strong><span>AI</span></a>
         <div class="public-nav-links"><a href="#demo">Try it</a><a href="#how">How it works</a><a href="security.html">Privacy</a></div>
         <button id="publicThemeToggle" type="button" class="theme-toggle public-theme-toggle" data-theme-toggle="true" data-action="toggleTheme" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">☼</button>
         <a class="download-link" href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a>
