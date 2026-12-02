@@ -19,6 +19,9 @@ jobs:
       - name: Check browser demo JavaScript syntax
         run: node --check demo.js
 
+      - name: Test demo rendering against hostile stored payloads
+        run: node tests/test_demo_hostile_payloads.mjs
+
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
