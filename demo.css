@@ -49,7 +49,7 @@ body {
   display: block;
   height: 10px;
   max-width: 100%;
-  border-radius: 6px;
+  border-radius: 8px;
   background: linear-gradient(90deg, var(--raised), var(--soft), var(--raised));
   background-size: 200% 100%;
   animation: prism-skeleton 1.3s ease-in-out infinite;
@@ -349,7 +349,7 @@ select {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 22px;
+  border-radius: 14px;
   padding: clamp(24px, 4vw, 48px);
   background:
     radial-gradient(circle at 88% 4%, color-mix(in srgb, var(--accent) 19%, transparent), transparent 35%),
@@ -386,7 +386,7 @@ select {
   margin-top: 23px;
   padding: 10px 13px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 14px;
   background: color-mix(in srgb, var(--surface) 82%, transparent);
   font-size: 11px;
 }
@@ -427,7 +427,7 @@ select {
   height: 34px;
   margin-bottom: 18px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 8px;
   color: var(--accent);
   background: var(--soft);
   font-size: 11px;
@@ -453,7 +453,7 @@ select {
 .status-chip {
   flex: none;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 14px;
   padding: 5px 9px;
   color: var(--muted);
   font-size: 10px;
@@ -473,7 +473,7 @@ select {
 .connection-note {
   padding: 11px 13px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--surface);
   font-size: 12px;
   line-height: 1.6;
@@ -512,7 +512,7 @@ select {
 
 .setup-details code {
   padding: 2px 5px;
-  border-radius: 5px;
+  border-radius: 8px;
   background: var(--soft);
   color: var(--text);
   overflow-wrap: anywhere;
@@ -551,7 +551,7 @@ select {
 
 @media (max-width: 760px) {
   .home-hero {
-    border-radius: 16px;
+    border-radius: 14px;
     padding: 24px 19px;
   }
 
@@ -560,7 +560,7 @@ select {
   }
 
   .hero-status {
-    border-radius: 12px;
+    border-radius: 8px;
   }
 
   .ai-card-top {
@@ -591,10 +591,10 @@ select {
   --space-10: 40px;
   --space-12: 48px;
   --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
-  --radius-pill: 999px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-xl: 14px;
+  --radius-pill: 14px;
   --z-base: 1;
   --z-sticky: 10;
   --z-overlay: 30;
@@ -806,7 +806,7 @@ kbd {
   justify-content: center;
   border: 1px solid var(--border);
   border-bottom-width: 2px;
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 2px 6px;
   background: var(--raised);
   color: var(--text);
@@ -2752,8 +2752,8 @@ button.primary:hover:not(:disabled),
 }
 
 .card {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 96%, white 4%), var(--surface));
-  box-shadow: 0 4px 18px rgb(0 0 0 / 9%), inset 0 1px 0 rgb(255 255 255 / 3%);
+  background: var(--surface);
+  box-shadow: none;
 }
 
 .card:hover {
@@ -2822,8 +2822,8 @@ a:focus-visible {
 }
 
 [data-theme="light"] .card {
-  background: linear-gradient(145deg, #fff, #f8f9ff);
-  box-shadow: 0 4px 18px rgb(42 49 75 / 5%), inset 0 1px 0 #fff;
+  background: var(--surface);
+  box-shadow: none;
 }
 
 @media (max-width: 760px) {
@@ -2848,7 +2848,7 @@ a:focus-visible {
 .messages:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 6px;
-  border-radius: 12px;
+  border-radius: 8px;
 }
 
 .message {
@@ -2868,10 +2868,10 @@ a:focus-visible {
   width: 28px;
   height: 28px;
   flex: 0 0 28px;
-  margin-top: 2px;
+  margin-top: var(--s1);
   border-radius: 8px;
   background: var(--raised);
-  padding: 5px;
+  padding: var(--s1);
   box-sizing: border-box;
 }
 
@@ -2919,7 +2919,7 @@ a:focus-visible {
   padding: 2px 8px;
   font-size: 10px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 8px;
   background: none;
   color: var(--muted);
   opacity: 0;
@@ -2945,7 +2945,7 @@ a:focus-visible {
 .message .code-block {
   margin: 12px 0;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--raised);
 }
 
@@ -2992,7 +2992,7 @@ a:focus-visible {
   padding: 12px 14px;
   text-align: left;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--surface);
   color: var(--text);
   font-size: 13px;
@@ -3013,7 +3013,7 @@ a:focus-visible {
   z-index: 25;
   min-height: 36px;
   padding: 8px 16px;
-  border-radius: 999px;
+  border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--raised-2);
   color: var(--text);
@@ -3052,7 +3052,7 @@ a:focus-visible {
 
   .msg-main {
     padding: 10px 12px;
-    border-radius: 12px;
+    border-radius: 8px;
     max-width: 100%;
   }
 
@@ -3076,7 +3076,7 @@ a:focus-visible {
 main > img[alt="Prism AI logo"] {
   display: block;
   margin-bottom: 14px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--raised);
   padding: 8px;
   box-sizing: border-box;
@@ -3385,4 +3385,1641 @@ main > img[alt="Prism AI logo"] {
   .download-meta {
     gap: var(--space-2) var(--space-3);
   }
+}
+
+/* ==========================================================================
+   Phase 5: one design system
+   --------------------------------------------------------------------------
+   Everything above this line is the layered CSS of earlier phases. This block
+   is the single source of truth for layout and appearance:
+
+   Spacing   4 8 12 16 24 32 48 64
+   Radii     8 and 14 (50% is a shape, used only for round dots)
+   Surfaces  the page (--bg) and one raised surface (--surface)
+   Controls  one primary, one secondary, one quiet text link
+   Layout    one container, one gutter, one reading measure
+   ========================================================================== */
+
+:root {
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+
+  --r-sm: 8px;
+  --r-md: 14px;
+
+  --container: 1120px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --measure: 68ch;
+  --content: 720px;
+
+  --fs-xs: .8125rem;
+  --fs-sm: .875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 2rem;
+  --fs-3xl: clamp(2.125rem, 4.2vw, 3rem);
+
+  /* Two surfaces only: the page, and one raised surface. */
+  --page-surface: var(--bg);
+  --raised-surface: var(--surface);
+  --raised: var(--surface);
+  --raised-2: var(--surface);
+
+  /* One shadow, reserved for overlays that float above the page. */
+  --shadow-overlay: 0 18px 48px rgb(0 0 0 / 32%);
+}
+
+[data-theme="light"] {
+  --shadow-overlay: 0 18px 48px rgb(30 43 65 / 16%);
+}
+
+/* --------------------------------------------------------------- base --- */
+
+body {
+  background: var(--page-surface);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 var(--s3);
+  font-family: var(--font-sans);
+  letter-spacing: -.02em;
+  line-height: 1.15;
+}
+
+h1 {
+  font-size: var(--fs-3xl);
+  font-weight: 720;
+}
+
+h2 {
+  font-size: var(--fs-2xl);
+  font-weight: 680;
+}
+
+h3 {
+  font-size: var(--fs-lg);
+  font-weight: 660;
+  line-height: 1.35;
+}
+
+h4 {
+  font-size: var(--fs-md);
+  font-weight: 660;
+}
+
+p {
+  line-height: 1.65;
+}
+
+.page p,
+.landing-section > p,
+.landing-close > p {
+  max-width: var(--measure);
+}
+
+/* One focus style everywhere, kept above AA against both surfaces. */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ layout ---- */
+
+.view,
+.public-home .view {
+  padding: var(--s8) 0 var(--s8);
+}
+
+/* The one container. Every published page wraps its content in it, so every
+   section starts on the same left edge with the same gutter. */
+.page,
+.container,
+.public-home .page {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  overflow-wrap: anywhere;
+}
+
+/* Sections are flush inside the container: no second gutter, no second
+   width. */
+.landing-hero,
+.landing-section,
+.landing-close,
+.public-footer {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
+.landing-section {
+  margin-top: var(--s8);
+  padding-top: var(--s6);
+  border-top: 0;
+}
+
+.section-heading {
+  max-width: var(--measure);
+  margin-bottom: var(--s6);
+}
+
+.section-heading h2 {
+  max-width: 22ch;
+}
+
+.section-cta,
+.landing-actions {
+  gap: var(--s3);
+  margin: var(--s5) 0 0;
+}
+
+/* ------------------------------------------------------------ controls -- */
+
+button,
+.button-link,
+.download-link {
+  border-radius: var(--r-sm);
+}
+
+button {
+  border: 1px solid transparent;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  padding: var(--s2) var(--s3);
+}
+
+button:hover:not(:disabled) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--surface) 78%, var(--text) 8%);
+}
+
+/* One primary control. */
+button.primary,
+.download-link,
+button[type="submit"].primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+button.primary:hover:not(:disabled),
+.download-link:hover {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--accent) 88%, #000);
+  color: var(--ink);
+}
+
+/* One secondary control: a quiet surface, no outline. */
+.button-link {
+  border: 1px solid transparent;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.button-link:hover {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--surface) 78%, var(--text) 8%);
+  color: var(--text);
+}
+
+/* One quiet text link. */
+.page a:not(.button-link):not(.download-link),
+.landing-section a:not(.button-link):not(.download-link),
+.landing-close a:not(.button-link):not(.download-link),
+.public-footer a,
+.trust-links a,
+.download-meta a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.page a:not(.button-link):not(.download-link):hover,
+.landing-section a:not(.button-link):not(.download-link):hover,
+.public-footer a:hover,
+.trust-links a:hover {
+  border-bottom-color: var(--accent);
+}
+
+/* Primary buttons keep a comfortable target without a second frame. */
+.landing-actions .download-link,
+.landing-actions .download-link.download-primary,
+.landing-actions .button-link,
+.landing-actions button {
+  min-height: 44px;
+  box-shadow: none;
+  padding: var(--s3) var(--s5);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+}
+
+/* --------------------------------------------------------- public nav --- */
+
+.public-nav {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  width: 100%;
+  min-height: 64px;
+  margin-inline: 0;
+  border-bottom: 1px solid var(--border);
+  padding: var(--s2) 0;
+  background: var(--bg);
+  backdrop-filter: none;
+}
+
+.public-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-right: auto;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 0;
+}
+
+.public-wordmark-mark {
+  width: 26px;
+  height: 26px;
+}
+
+.public-nav-links {
+  display: flex;
+  align-items: center;
+  gap: var(--s5);
+}
+
+.public-nav-links a {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 550;
+  text-decoration: none;
+  border-bottom: 0;
+}
+
+.public-nav-links a:hover {
+  color: var(--text);
+}
+
+.public-nav-links .nav-download {
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: var(--s2) var(--s3);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.public-nav-links .nav-download:hover {
+  background: color-mix(in srgb, var(--surface) 78%, var(--text) 8%);
+}
+
+.public-theme-toggle {
+  min-width: 40px;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-lg);
+}
+
+.public-theme-toggle:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* -------------------------------------------------------------- hero ---- */
+
+.landing-hero.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s8);
+  min-height: 0;
+  margin-top: var(--s8);
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.hero-copy {
+  min-width: 0;
+  max-width: 34rem;
+}
+
+.home-hero h1,
+.landing-hero h1 {
+  max-width: 15ch;
+  margin: var(--s3) 0 var(--s4);
+  font-size: var(--fs-3xl);
+  line-height: 1.05;
+}
+
+.hero-kicker {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.hero-sub,
+.home-hero > p {
+  max-width: var(--measure);
+  margin: 0 0 var(--s4);
+  color: var(--muted);
+  font-size: var(--fs-lg);
+  line-height: 1.55;
+}
+
+.download-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  margin: var(--s4) 0 var(--s2);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.download-meta .version-pill {
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: 2px var(--s2);
+  background: var(--surface);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.download-meta .digest {
+  border-radius: var(--r-sm);
+  padding: 2px var(--s2);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.download-note {
+  max-width: var(--measure);
+  margin: 0 0 var(--s4);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+
+/* The preview is a picture of the product: one surface, no inner frames. */
+.hero-preview {
+  min-width: 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.preview-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  border: 0;
+  padding: var(--s3) var(--s4);
+  background: transparent;
+}
+
+.preview-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+
+.preview-title {
+  margin-left: var(--s2);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.preview-body {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.preview-sidebar {
+  display: grid;
+  align-content: start;
+  gap: var(--s2);
+  border: 0;
+  border-right: 0;
+  padding: var(--s4) var(--s3);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.preview-sidebar strong {
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+
+.preview-sidebar span {
+  border-radius: var(--r-sm);
+  padding: var(--s1) var(--s2);
+}
+
+.preview-sidebar .preview-active {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.preview-work {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4);
+  min-width: 0;
+}
+
+.preview-project,
+.preview-message {
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: var(--s3);
+  background: var(--bg);
+}
+
+.preview-project {
+  display: grid;
+  gap: var(--s1);
+  background: transparent;
+  padding: 0 0 var(--s1);
+}
+
+.preview-project strong {
+  font-size: var(--fs-sm);
+}
+
+.preview-message span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.preview-message p {
+  margin: var(--s1) 0 0;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.preview-message.preview-result {
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+}
+
+.preview-status {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* ------------------------------------------------------------ sections -- */
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: var(--s2);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+/* One card surface. No border, no shadow: the surface change is the edge. */
+.card,
+.card.benefit-card,
+.workflow-panel.card {
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  padding: var(--s5);
+  box-shadow: none;
+}
+
+.card:hover {
+  border-color: transparent;
+}
+
+.card h2 {
+  font-size: var(--fs-xl);
+}
+
+.card h3 {
+  margin-bottom: var(--s2);
+}
+
+.card p {
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.card > :last-child {
+  margin-bottom: 0;
+}
+
+/* The sample-project block is spacing and alignment, not another box. */
+.demo-start-card {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--s5) var(--s7);
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.demo-start-card > div:first-child {
+  min-width: 0;
+}
+
+.demo-start-card h3 {
+  margin: var(--s2) 0;
+  font-size: var(--fs-xl);
+  max-width: 24ch;
+}
+
+.demo-start-card p {
+  max-width: var(--measure);
+  margin-bottom: 0;
+}
+
+.demo-start-card .landing-actions {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s2);
+  margin: 0;
+}
+
+.demo-start-card .landing-actions > * {
+  width: 100%;
+  justify-content: center;
+}
+
+.demo-start-card > .tiny {
+  grid-column: 1 / -1;
+  max-width: var(--measure);
+  margin: var(--s3) 0 0;
+}
+
+/* Four benefits, one row, equal height. */
+.benefit-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+  gap: var(--s4);
+  margin: 0;
+}
+
+.benefit-grid .card.benefit-card {
+  display: flex;
+  min-height: 0;
+  height: 100%;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.benefit-card img {
+  border-bottom: 0;
+  border-radius: 0;
+  aspect-ratio: 1000 / 625;
+  object-fit: cover;
+  background: var(--bg);
+}
+
+.benefit-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--s5);
+}
+
+.benefit-copy p {
+  margin: 0;
+  max-width: none;
+}
+
+.benefit-copy .proof-line {
+  margin: auto 0 0;
+  border-top: 0;
+  padding-top: var(--s3);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+/* Steps: three equal columns, numbers as quiet markers. */
+.steps-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.steps-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s3);
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.steps-list li > span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.steps-list h3 {
+  margin: 0 0 var(--s1);
+  font-size: var(--fs-md);
+}
+
+.steps-list p {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+/* Workflow tabs read as one segmented control, not floating pills. */
+.workflow-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  margin-bottom: var(--s4);
+  border: 0;
+}
+
+.workflow-tabs button {
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: var(--s2) var(--s3);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.workflow-tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.workflow-panel {
+  border: 0;
+  border-radius: var(--r-md);
+  padding: var(--s6);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.workflow-panel:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Trust and comparison blocks. */
+.trust-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+  gap: var(--s4);
+  margin: 0;
+}
+
+.trust-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+  margin: var(--s5) 0 0;
+  font-size: var(--fs-sm);
+}
+
+.comparison-wrap {
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  overflow: auto;
+}
+
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.comparison-table th,
+.comparison-table td {
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  padding: var(--s3) var(--s4);
+  text-align: left;
+  vertical-align: top;
+}
+
+.comparison-table th {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.comparison-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* FAQ: dividers, not cards. */
+.faq-list {
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.faq-list details {
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 0;
+  padding: var(--s4) 0;
+  background: transparent;
+}
+
+.faq-list summary {
+  cursor: pointer;
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.faq-list p {
+  margin: var(--s3) 0 0;
+  max-width: var(--measure);
+  font-size: var(--fs-sm);
+}
+
+/* Closing block: one surface, generous space. */
+.landing-close {
+  margin-top: var(--s8);
+  border: 0;
+  border-radius: var(--r-md);
+  padding: var(--s8);
+  background: var(--surface);
+  box-shadow: none;
+  text-align: left;
+}
+
+.landing-close h2 {
+  max-width: 24ch;
+  font-size: var(--fs-2xl);
+}
+
+.landing-close > p {
+  margin: 0 0 var(--s4);
+  color: var(--muted);
+}
+
+.public-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s4) var(--s6);
+  margin-top: var(--s8);
+  border-top: 1px solid var(--border);
+  padding-top: var(--s5);
+}
+
+.public-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+}
+
+.public-footer nav a {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  border-bottom: 0;
+}
+
+.public-footer nav a:hover {
+  color: var(--text);
+}
+
+/* --------------------------------------------------------- app shell ---- */
+
+.shell {
+  background: var(--bg);
+}
+
+.sidebar {
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+  padding: var(--s5) var(--s3);
+  box-shadow: none;
+}
+
+.brand {
+  padding: 0 var(--s2) var(--s5);
+  font-size: var(--fs-lg);
+}
+
+.brand small {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+
+.sidebar .actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s2);
+  margin-bottom: var(--s4);
+}
+
+.sidebar .actions button {
+  min-height: 36px;
+  padding: var(--s2);
+  font-size: var(--fs-sm);
+}
+
+/* The search affordance is a nav row, not an input-shaped button. */
+.sidebar .search {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0 0 var(--s3);
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: var(--s2) var(--s3);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+
+.sidebar .search:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.sidebar .search span {
+  margin-left: auto;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.sidebar nav {
+  display: grid;
+  gap: var(--s1);
+}
+
+.sidebar nav button {
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: var(--s2) var(--s3);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 550;
+}
+
+.sidebar nav button:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.sidebar nav .active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: none;
+  font-weight: 650;
+}
+
+.sidebar .label {
+  margin: var(--s5) var(--s3) var(--s2);
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .1em;
+}
+
+.sidebar .project-links {
+  display: grid;
+  gap: var(--s1);
+}
+
+.sidebar .project-links button {
+  min-height: 32px;
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: var(--s1) var(--s3);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-align: left;
+}
+
+.sidebar .project-links button:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.sidebar .foot {
+  border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  padding: var(--s4) var(--s3) 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.sidebar .foot strong {
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+
+.sidebar .foot button {
+  margin-top: var(--s2);
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: var(--s1) var(--s2);
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: left;
+}
+
+.sidebar .foot button:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Top bar: one hairline, no stacked badges. */
+.top {
+  min-height: 64px;
+  gap: var(--s3);
+  border-bottom: 1px solid var(--border);
+  padding: var(--s2) var(--gutter);
+  background: var(--bg);
+  box-shadow: none;
+}
+
+.top .badge {
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: var(--s1) var(--s2);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.top .guide-link,
+.top .download-link {
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: var(--s2) var(--s3);
+  font-size: var(--fs-sm);
+}
+
+.top .guide-link {
+  background: transparent;
+  color: var(--muted);
+}
+
+.top .guide-link:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Project panel: same page surface, one hairline. */
+.panel {
+  border-left: 1px solid var(--border);
+  background: var(--bg);
+  padding: var(--s4) var(--s4) var(--s5);
+  box-shadow: none;
+}
+
+.panel .tabs {
+  display: flex;
+  gap: var(--s1);
+  margin-bottom: var(--s4);
+  border-bottom: 1px solid var(--border);
+  border-top: 0;
+}
+
+.panel .tabs button {
+  min-height: 36px;
+  border: 0;
+  border-radius: 0;
+  padding: var(--s2) var(--s2);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.panel .tabs .active {
+  color: var(--text);
+  border-bottom: 2px solid var(--accent);
+}
+
+.panel h3 {
+  margin-top: var(--s5);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.panel p {
+  font-size: var(--fs-sm);
+}
+
+.panel .task {
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+  padding: var(--s2) 0;
+  font-size: var(--fs-sm);
+}
+
+.panel .task:last-child {
+  border-bottom: 0;
+}
+
+/* --------------------------------------------------------------- chat --- */
+
+.messages {
+  gap: var(--s5);
+  max-width: var(--content);
+  margin-inline: auto;
+  padding: 0 0 var(--s5);
+}
+
+.message {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s3);
+  max-width: 100%;
+}
+
+.message.user {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.msg-avatar {
+  width: 28px;
+  height: 28px;
+  margin-top: var(--s1);
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: var(--s1);
+  background: var(--surface);
+  box-sizing: border-box;
+}
+
+/* One column of text. The assistant needs no box; the user gets a tint. */
+.message .msg-main {
+  min-width: 0;
+  max-width: 100%;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.message.user .msg-main {
+  justify-self: end;
+  width: min(100%, 62ch);
+  border: 0;
+  border-radius: var(--r-md);
+  padding: var(--s3) var(--s4);
+  background: var(--surface);
+}
+
+.msg-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  min-height: 28px;
+  margin-bottom: var(--s1);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.msg-meta .who {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+}
+
+.message.user .msg-meta .who {
+  color: var(--muted);
+}
+
+.sample-badge {
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: 1px var(--s2);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.msg-copy {
+  margin-left: auto;
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: 2px var(--s2);
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.msg-copy:hover {
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.message .body {
+  line-height: 1.65;
+}
+
+.message .code-block {
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--bg);
+}
+
+/* Composer: one bar pinned to the bottom, no frame around a frame. */
+.composer-area {
+  max-width: var(--container);
+  margin-inline: auto;
+  border-top: 1px solid var(--border);
+  padding: var(--s3) var(--gutter) var(--s4);
+  background: var(--bg);
+}
+
+.composer {
+  max-width: var(--content);
+  margin-inline: auto;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.composer:focus-within {
+  border-color: transparent;
+}
+
+.composer textarea {
+  min-height: 44px;
+  border: 0;
+  border-radius: 0;
+  padding: var(--s2) 0;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-md);
+}
+
+.composer textarea::placeholder {
+  color: var(--muted);
+}
+
+.composer button[type="submit"] {
+  align-self: end;
+  min-width: 36px;
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--ink);
+  font-size: var(--fs-md);
+}
+
+.composer-foot {
+  max-width: var(--content);
+  margin-inline: auto;
+  margin-top: var(--s2);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.composer-foot button {
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.modes {
+  max-width: var(--content);
+  margin-inline: auto;
+  margin-bottom: var(--s2);
+  gap: var(--s1);
+}
+
+.modes button {
+  min-height: 28px;
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: var(--s1) var(--s2);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.modes .active {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Example prompts are chips, not cards. */
+.example-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s2);
+  max-width: var(--content);
+  margin: var(--s5) auto 0;
+}
+
+.example-prompt {
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: var(--s2) var(--s3);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-align: left;
+}
+
+.example-prompt:hover,
+.example-prompt:focus-visible {
+  border: 0;
+  background: color-mix(in srgb, var(--surface) 78%, var(--text) 8%);
+  color: var(--text);
+}
+
+.chat-empty .empty-mark {
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.jump-latest {
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+
+/* ----------------------------------------------------- panel, dialogs --- */
+
+.notice {
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: var(--s3) var(--s4);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+}
+
+dialog {
+  border: 0;
+  border-radius: var(--r-md);
+  padding: var(--s6);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+dialog .close {
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: var(--s1) var(--s2);
+  background: transparent;
+  color: var(--muted);
+}
+
+.theme-toggle,
+.panel-close,
+.jump-latest,
+.mobile {
+  border-radius: var(--r-sm);
+}
+
+.toast {
+  border-radius: var(--r-sm);
+  padding: var(--s3) var(--s4);
+  background: var(--text);
+  color: var(--bg);
+  font-size: var(--fs-sm);
+  box-shadow: none;
+}
+
+/* Fields: one surface, no double outline. */
+input,
+select {
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  padding: var(--s2) var(--s3);
+  background: var(--surface);
+  color: var(--text);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--accent);
+  outline-offset: 2px;
+}
+
+label.field {
+  margin: var(--s4) 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+/* --------------------------------------------------- docs and errors ---- */
+
+/* 404 and the security page reuse the same container and card surface. */
+.landing-page .landing-section:first-of-type {
+  margin-top: var(--s6);
+}
+
+.not-found-mark {
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--s3);
+}
+
+/* --------------------------------------------------------- responsive --- */
+
+@media (max-width: 1000px) {
+  .landing-hero.home-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s6);
+  }
+
+  .hero-copy {
+    max-width: none;
+  }
+
+  .benefit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .steps-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s5);
+  }
+}
+
+@media (max-width: 760px) {
+  .view {
+    padding: var(--s6) 0;
+  }
+
+  .landing-close {
+    padding: var(--s6);
+  }
+
+  .demo-start-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s5);
+  }
+
+  .benefit-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trust-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .public-nav {
+    gap: var(--s2);
+  }
+
+  .public-nav-links {
+    gap: var(--s3);
+  }
+
+  .composer-area {
+    padding: var(--s2) var(--gutter) var(--s3);
+  }
+
+  .messages {
+    padding-bottom: var(--s4);
+  }
+}
+
+@media (max-width: 480px) {
+  .message {
+    gap: var(--s2);
+  }
+
+  .message.user .msg-main {
+    width: 100%;
+  }
+
+  .preview-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview-sidebar {
+    display: none;
+  }
+}
+
+/* Phase 5: standalone pages (404, security) do not load the app shell's
+   inline reset, so state it here once for every page that uses this sheet. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Phase 5: flatten the primary button and message surfaces that legacy
+   rules decorate with gradients and glows. Later in the file than the
+   originals, so equal specificity resolves in favour of these. */
+
+button.primary,
+.primary {
+  border: 0;
+  background: var(--accent);
+  background-image: none;
+  box-shadow: none;
+}
+
+.download-link,
+.download-link.download-primary {
+  box-shadow: none;
+}
+
+.msg-main,
+.example-prompt,
+.messages:focus-visible {
+  border-radius: var(--r-md);
+}
+
+/* Phase 5: message rows are plain rows. The tint lives on the user's
+   bubble only, so no bubble sits inside another box. */
+
+.message,
+.message.user,
+.message.assistant {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.message .msg-main {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.message.user .msg-main {
+  justify-self: end;
+  width: min(100%, 62ch);
+  border-radius: var(--r-md);
+  padding: var(--s3) var(--s4);
+  background: var(--surface);
+}
+
+.jump-latest {
+  box-shadow: none;
+}
+
+/* Phase 5: one page surface. These wrappers sit on the page background
+   instead of repeating it, and the remaining inner boxes become plain rows. */
+
+.center,
+.landing-close,
+.faq-list,
+.public-footer {
+  background: transparent;
+  box-shadow: none;
+}
+
+.landing-close,
+.faq-list {
+  border: 0;
+}
+
+.faq-list details,
+.faq-list details p {
+  background: transparent;
+}
+
+.workflow-points li {
+  border: 0;
+  border-radius: 0;
+  padding: var(--s2) 0;
+  background: transparent;
+}
+
+.preview-body .preview-message,
+.preview-body .preview-message.preview-result {
+  border: 0;
+  border-radius: 0;
+  padding: var(--s3) 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.preview-body .preview-message + .preview-message {
+  border-top: 1px solid var(--border);
+}
+
+.comparison-table thead th {
+  background: transparent;
+}
+
+[data-theme="light"] .card,
+[data-theme="dark"] .card {
+  box-shadow: none;
+}
+
+/* Phase 5: one rule per FAQ row, not two. */
+
+.faq-list details {
+  border-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding: var(--s4) 0;
+}
+
+.faq-list details p {
+  border: 0;
+  padding: var(--s3) 0 0;
 }

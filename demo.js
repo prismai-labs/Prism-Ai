@@ -1311,7 +1311,7 @@ ${sampleNote}`
         <section class="card settings-data-card"><h2>Data and privacy</h2><p id="settingsPrivacyStatus"></p><div class="toolbar">${button('Export projects (JSON)', 'exportJSON')}${button(importBusy ? 'Importing project…' : 'Import projects (JSON)', 'importJSON', importBusy ? 'disabled' : '')}</div><p class="tiny">The export contains project messages, tasks, sources, and drafts. It does not include AI server settings. Never place passwords, API keys, or private credentials in project files.</p></section>
         <section class="card settings-data-card"><h2>Appearance and reset</h2><div class="toolbar">${button('Dark theme', 'dark')}${button('Light theme', 'light')}${button('Restore sample project', 'restoreSample')}${button('Clear all data', 'clearData', 'class="danger"')}</div><p class="tiny">Clearing all data removes saved projects and AI connection settings from this browser. This cannot be undone.</p></section>`;
     }
-    $('view').innerHTML = screen === 'Chat' ? html : `<div class="page">${html}</div>`;
+    $('view').innerHTML = screen === 'Chat' ? html : `<div class="page container">${html}</div>`;
     $('view').setAttribute('role', 'region');
     $('view').setAttribute('aria-label', screen === 'Chat' ? 'Conversation' : `${screen} workspace`);
     $('view').setAttribute('aria-live', 'off');
@@ -2036,7 +2036,7 @@ ${sampleNote}`
   if (isFramedByAnotherPage()) {
     const view = $('view');
     if (view) {
-      view.innerHTML = '<div class="page"><h1>Open Prism AI in its own tab</h1>' +
+      view.innerHTML = '<div class="page container"><h1>Open Prism AI in its own tab</h1>' +
         '<p>This workspace will not run inside another site frame. Open it directly to keep your saved projects private.</p>' +
         '<p><a href="https://prismai-labs.github.io/Prism-Ai/" target="_blank" rel="noopener noreferrer">Open the Prism AI workspace</a></p></div>';
     }
