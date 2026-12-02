@@ -2570,7 +2570,6 @@ nav button:hover:not(:disabled),
 button,
 .button-link {
   position: relative;
-  overflow: hidden;
 }
 
 button:not(:disabled):hover,
