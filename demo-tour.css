@@ -71,7 +71,7 @@
   background: var(--raised);
 }
 
-.prism-tour-progress span {
+.prism-tour-progress-fill {
   display: block;
   width: 25%;
   height: 100%;
@@ -79,6 +79,11 @@
   background: var(--accent);
   transition: width 180ms ease;
 }
+
+.prism-tour-progress-fill.step-1 { width: 25%; }
+.prism-tour-progress-fill.step-2 { width: 50%; }
+.prism-tour-progress-fill.step-3 { width: 75%; }
+.prism-tour-progress-fill.step-4 { width: 100%; }
 
 .prism-tour-count {
   margin: 22px 0 8px;

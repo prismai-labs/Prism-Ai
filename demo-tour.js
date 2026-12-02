@@ -38,7 +38,6 @@
     trigger.className = 'prism-tour-trigger';
     trigger.textContent = 'Quick tour';
     trigger.setAttribute('aria-haspopup', 'dialog');
-    trigger.addEventListener('click', openTour);
     const badge = document.getElementById('connectionBadge');
     header.insertBefore(trigger, badge || null);
 
@@ -81,7 +80,8 @@
       document.getElementById('prismTourTitle').textContent = step.title;
       document.getElementById('prismTourCopy').textContent = step.copy;
       document.getElementById('prismTourNote').textContent = step.note;
-      document.getElementById('prismTourProgress').style.width = `${((index + 1) / steps.length) * 100}%`;
+      const progressFill = document.getElementById('prismTourProgress');
+      progressFill.className = `prism-tour-progress-fill step-${index + 1}`;
       dialog.querySelector('[role="progressbar"]').setAttribute('aria-valuenow', String(index + 1));
       document.getElementById('prismTourBack').disabled = index === 0;
       document.getElementById('prismTourNext').textContent = index === steps.length - 1 ? 'Finish' : 'Next';
