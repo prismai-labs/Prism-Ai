@@ -17,7 +17,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The nested `/demo/` path is a small redirect to the workspace instead of a second copy of the app.
 
 ### Added
-
 - A guided "Watch it work" path that loads the sample project, sends one scripted prompt, streams the labelled answer, and adds three follow-up tasks to the project panel in about twenty seconds.
 - A dismissible "Get the app" card inside the demo, shown once after the first sample answer and remembered when dismissed.
 - A 1200 by 630 social preview image built from the committed Prism mark by `scripts/make_social_preview.py`, now used by the Open Graph and Twitter tags with explicit dimensions and alt text.
@@ -25,10 +24,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Chat behaviour tests for sending, keyboard handling, disabled states, clearing, copying, composer growth, and scroll handling, plus hostile-payload coverage for message text, timestamps, error text, and example prompts.
 - Tests for the scripted sample answers, their progressive reveal, the reduced-motion path, the download facts in the hero, and the dismissible app offer, each checked against a mutation of the code it covers.
 - Before-and-after screenshots at 320, 768 and 1280 pixels under `docs/screenshots/phase-3.5/`.
+- Light-mode captures for the four landing screenshots, swapped with the in-app theme through `data-shot-dark` / `data-shot-light`; the `prefers-color-scheme` source still covers a no-JS first paint.
+- Escape dismisses the demo's "Get the app" card and returns focus to the composer; the dismiss control is a 44 px target.
+- Tests for the sample label across the whole streaming reveal, the theme swap, and the keyboard path to the app offer, each with a mutation check.
 
 ### Repository
 
-- Release tags were re-pointed to commits on `Main` whose trees are byte-identical to the commits they referenced before (`v0.1.0`, `v1.0.0` and `v2.0.0` to the same tree, `v3.1.0` to its own). The previous tag targets are preserved as `archive/v0.1.0-orphan`, `archive/v1.0.0-orphan`, `archive/v2.0.0-orphan` and `archive/v3.1.0-orphan` so the original history stays recoverable. No file contents changed.
+- `release-manifest.json` records the published version, asset name, byte count and SHA-256 for v3.1.0. A new cross-file test fails when the README, `SHA256SUMS`, `scripts/install.ps1`, `docs/installation.md`, the landing page or the CHANGELOG disagree with it.
+- The landing page file size is now computed from the release byte count instead of being typed, so it cannot drift from the asset.
+- The Git history scan now recognises `sk-proj-` and `sk-ant-` keys, which the previous generic `sk-` pattern missed because it stopped at the first hyphen. New tests build fake keys from fragments so no key-shaped literal is stored in the repository.
+
+- Release tags are planned to move to commits already on `Main` whose trees are byte-identical to the commits they reference now (`v0.1.0`, `v1.0.0` and `v2.0.0` to the same tree, `v3.1.0` to its own). The move has not been run at the time of this entry; the maintainer runs it after the pull requests are merged. Before the move, the current targets are preserved as four annotated `archive/*-orphan` tags (`archive/v0.1.0-orphan`, `archive/v1.0.0-orphan`, `archive/v2.0.0-orphan`, `archive/v3.1.0-orphan`), so the original history stays recoverable. The release tags themselves become annotated tags when they move. No file contents change.
 
 ## [3.1.0] - 2026-10-13
 

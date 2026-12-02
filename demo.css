@@ -3327,8 +3327,8 @@ main > img[alt="Prism AI logo"] {
 .app-offer-dismiss {
   flex: 0 0 auto;
   margin-inline-start: auto;
-  min-width: 36px;
-  min-height: 36px;
+  min-width: 44px;
+  min-height: 44px;
   border-color: transparent;
   border-radius: var(--radius-pill);
   background: transparent;

@@ -13,6 +13,11 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("aws_access_key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("slack_token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{20,}\b")),
     ("google_api_key", re.compile(r"\bAIza[0-9A-Za-z_-]{30,}\b")),
+    # OpenAI-style keys. The generic rule stops at the first hyphen, which is
+    # why sk-proj- and sk-ant- keys used to slip through: both carry hyphens in
+    # the prefix and the body may contain hyphens and underscores.
+    ("openai_project_key", re.compile(r"\bsk-proj-[A-Za-z0-9_-]{20,}")),
+    ("anthropic_key", re.compile(r"\bsk-ant-[A-Za-z0-9_-]{20,}")),
     ("openai_style_key", re.compile(r"\bsk-[A-Za-z0-9]{24,}\b")),
     ("bearer_credential", re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]{24,}")),
     (
@@ -22,6 +27,12 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         ),
     ),
 )
+
+
+def find_categories(line: str) -> list[str]:
+    """Return the categories that match one added line, in declaration order."""
+
+    return [category for category, pattern in PATTERNS if pattern.search(line)]
 
 
 def main() -> int:
@@ -51,10 +62,9 @@ def main() -> int:
             continue
 
         added_line = line[1:].strip()
-        for category, pattern in PATTERNS:
-            if pattern.search(added_line):
-                findings.add((commit, path, category))
-                break
+        matches = find_categories(added_line)
+        if matches:
+            findings.add((commit, path, matches[0]))
 
     stderr = process.stderr.read() if process.stderr else ""
     return_code = process.wait()
