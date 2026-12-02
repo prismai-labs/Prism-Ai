@@ -255,6 +255,9 @@ assert.equal(tourSource.includes(".style."), false, "tour must not use inline st
 for (const step of [1, 2, 3, 4]) {
   assert.ok(tourCss.includes(`.step-${step} { width:`), `progress should support step ${step}`);
 }
+assert.ok(tourSource.includes('Try sample conversation'), "the final tour step should offer a hands-on next action");
+assert.ok(tourSource.includes("document.getElementById('prismTourSample').hidden = index !== steps.length - 1"), "the sample action should appear only on the final step");
+assert.ok(tourSource.includes("sampleAction.dataset.action = 'sample'"), "the final tour action should invoke the existing scripted sample flow");
 
 console.log("Browser runtime tests passed: AI safety, workspace behavior, and guided-tour integration.");
 
