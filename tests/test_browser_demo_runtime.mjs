@@ -242,10 +242,24 @@ const tourSource = readFileSync(`${root}/demo-tour.js`, "utf8");
 const tourCss = readFileSync(`${root}/demo-tour.css`, "utf8");
 const rootHtml = readFileSync(`${root}/index.html`, "utf8");
 const nestedHtml = readFileSync(`${root}/demo/index.html`, "utf8");
+const pagesHtml = readFileSync(`${root}/docs/index.html`, "utf8");
+const demoCss = readFileSync(`${root}/demo.css`, "utf8");
 assert.ok(rootHtml.includes('href="demo-tour.css"'), "root workspace should load tour styles");
 assert.ok(rootHtml.includes('<script src="demo.js" defer></script><script src="demo-tour.js" defer></script>'), "root workspace should load the tour after the app");
+assert.ok(rootHtml.includes('src="assets/images/prism-mark.svg"'), "root workspace should show the official Prism mark asset");
+assert.ok(rootHtml.includes('rel="icon" type="image/svg+xml" href="assets/images/prism-mark.svg"'), "root workspace should use the Prism mark as its browser tab icon");
+assert.ok(nestedHtml.includes('rel="icon" type="image/svg+xml" href="../assets/images/prism-mark.svg"'), "nested workspace should use the Prism mark as its browser tab icon");
+assert.ok(pagesHtml.includes('rel="icon" type="image/svg+xml" href="../assets/images/prism-mark.svg"'), "GitHub Pages should use the Prism mark as its browser tab icon");
+
+assert.ok(nestedHtml.includes('src="../assets/images/prism-mark.svg"'), "nested workspace should resolve the Prism mark asset");
+assert.ok(pagesHtml.includes('src="../assets/images/prism-mark.svg"'), "GitHub Pages workspace should show the Prism mark asset");
+assert.ok(demoCss.includes("@keyframes prism-ambient-drift"), "the workspace should include subtle ambient motion");
+assert.ok(demoCss.includes("@keyframes prism-view-arrive"), "view transitions should animate into place");
+assert.ok(demoCss.includes("@media (prefers-reduced-motion: reduce)"), "all motion should respect reduced-motion preferences");
 assert.ok(nestedHtml.includes('href="../demo-tour.css"'), "nested workspace should load tour styles");
 assert.ok(nestedHtml.includes('<script src="../demo.js" defer></script><script src="../demo-tour.js" defer></script>'), "nested workspace should load the tour after the app");
+assert.ok(pagesHtml.includes('href="../demo.css"'), "GitHub Pages workspace should load the refreshed design system");
+assert.ok(pagesHtml.includes('href="../demo-tour.css"'), "GitHub Pages workspace should load tour styles");
 for (const view of ["Chat", "Perspectives", "Projects", "Settings"]) {
   assert.ok(tourSource.includes(`view: '${view}'`), `tour should explain ${view}`);
 }

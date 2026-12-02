@@ -4,6 +4,10 @@
 
 Open the [Prism AI browser workspace](https://prismai-labs.github.io/Prism-Ai/). It runs as a static GitHub Pages site and does not require a Prism account or a download.
 
+## Visual design and motion
+
+The browser workspace uses the Prism faceted mark in the sidebar, header, and browser tab. The interface uses layered surfaces, a restrained lavender and cyan ambient glow, responsive hover and focus feedback, and short view and message entrance transitions. Motion is CSS-only and automatically reduces when the operating system requests reduced motion. No animation library or remote asset dependency is added.
+
 ## Guided research journey
 
 Choose **Explore the full research journey** to open a dedicated sample project without replacing your existing projects. It includes:
