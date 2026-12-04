@@ -1612,8 +1612,9 @@ nav .active {
 }
 
 .top {
-  position: relative;
-  z-index: 10;
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
   min-height: 64px;
   gap: var(--space-2);
   border-color: var(--border);
@@ -2676,7 +2677,12 @@ a {
   animation: prism-ambient-pulse 16s ease-in-out infinite alternate;
 }
 
-.top,
+.top {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+}
+
 .work {
   position: relative;
   z-index: 1;
