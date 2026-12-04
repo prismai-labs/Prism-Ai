@@ -1673,7 +1673,9 @@ nav .active {
 }
 
 .view {
+  min-height: 0;
   padding: clamp(var(--space-6), 4vw, var(--space-12)) clamp(var(--space-4), 5vw, 72px);
+  overflow-y: auto;
   overscroll-behavior: contain;
 }
 
