@@ -35,6 +35,9 @@ jobs:
       - name: Test responsive site navigation
         run: node tests/test_landing_navigation.mjs
 
+      - name: Test homepage motion and reduced-motion behavior
+        run: node tests/test_landing_motion.mjs
+
       - name: Test demo rendering against hostile stored payloads
         run: node tests/test_demo_hostile_payloads.mjs
 

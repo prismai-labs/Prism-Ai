@@ -27,30 +27,28 @@
   <a class="site-skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <div class="site-header-inner">
-      <a href="index.html" class="brand-lockup brand-link">
-        <svg class="prism-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
-          <rect x="1" y="1" width="30" height="30" rx="8" fill="#16151e" stroke="#393248" stroke-width="1.5" />
-          <polygon points="16,6 25,23 7,23" fill="none" stroke="#9d86ff" stroke-width="1.75" stroke-linejoin="round" />
-          <line x1="16" y1="6" x2="16" y2="23" stroke="#ece9f5" stroke-width="1.2" opacity="0.85" />
-          <circle cx="16" cy="17" r="2" fill="#9d86ff" />
-        </svg>
+      <a href="index.html" class="brand-lockup brand-link" aria-label="Prism AI home">
+        <img class="site-brand-mark" src="assets/images/prism-mark.svg" alt="" width="36" height="30" fetchpriority="high" />
         <span class="brand-wordmark">Prism</span>
         <span class="brand-eyebrow">AI WORKSPACE</span>
       </a>
 
-      <button type="button" class="btn-outline btn-sm mobile-menu-toggle" data-menu-toggle aria-controls="site-primary-nav" aria-expanded="false">Menu</button>
       <nav class="site-nav" id="site-primary-nav" aria-label="Primary navigation">
         <a href="#workflow" class="nav-link">Applications</a>
-        <a href="browser-demo.html" class="nav-link">Live Demo</a>
-        <a href="#ai-setup" class="nav-link">AI Setup</a>
-        <a href="#windows-download" class="nav-link">Windows v3.1.0</a>
-        <a href="#docs" class="nav-link">Docs</a>
+        <a href="#ai-setup" class="nav-link">AI setup</a>
+        <a href="#windows-download" class="nav-link">Windows app</a>
+        <a href="#browser-workspace" class="nav-link">Explore</a>
+        <a href="#docs" class="nav-link">Documentation</a>
+        <a href="browser-demo.html" class="nav-link">Try the demo</a>
+        <a href="login.html" class="nav-link">Sign in preview</a>
       </nav>
+
+      <button type="button" class="btn-outline btn-sm mobile-menu-toggle" data-menu-toggle aria-controls="site-primary-nav" aria-expanded="false">Menu</button>
 
       <div class="header-actions">
         <span id="landing-user-pill" class="status-pill" hidden></span>
-        <a href="login.html" id="landing-signin-link" class="btn-outline btn-sm">Sign In / Register</a>
-        <a href="browser-demo.html" id="landing-workspace-link" class="btn-lavender btn-sm">Interactive Demo</a>
+        <a href="login.html" id="landing-signin-link" class="header-signin-link">Sign in</a>
+        <a href="browser-demo.html" id="landing-workspace-link" class="btn-lavender btn-sm">Explore demo <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </header>
@@ -61,42 +59,52 @@
          =================================================================== -->
     <section class="banner-frame banner-frame-overview" aria-label="Prism AI Overview">
       <div class="banner-hero-col">
-        <div class="banner-brand-row">
-          <span class="banner-title-prism">Prism</span>
-          <span class="banner-title-sub">AI WORKSPACE</span>
-        </div>
+        <div class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span> THE RESEARCH + WRITING WORKSPACE</div>
 
         <h1 class="banner-headline">
-          Your research.<br />
-          Your writing. Your AI.
+          <span>Your research.</span>
+          <span>Your writing.</span>
+          <span class="headline-accent">Your AI.</span>
         </h1>
 
         <p class="banner-subtitle">
-          From the first question to the final draft. A Windows-first research and academic writing workflow for Markdown, LaTeX, and AI.
+          Move from a first question to a finished paper in one focused workspace. Organize research in Prism Chat, then shape it into polished LaTeX writing with Prism Studio.
         </p>
 
         <div class="banner-cta-row">
-          <a href="browser-demo.html" class="btn-lavender">Try Interactive Demo</a>
-          <a href="workspace.html" class="btn-outline">Chat + Studio Preview</a>
-          <a href="#windows-download" class="btn-outline">Get Windows v3.1.0</a>
+          <a href="browser-demo.html" class="btn-lavender hero-primary-cta">Explore the interactive demo <span aria-hidden="true">↗</span></a>
+          <a href="#windows-download" class="btn-outline hero-secondary-cta">Get Prism for Windows</a>
         </div>
+        <a href="workspace.html" class="hero-preview-link">See the Chat + Studio preview <span aria-hidden="true">→</span></a>
+
+        <ul class="hero-highlights" aria-label="Prism AI highlights">
+          <li><span class="hero-highlight-check" aria-hidden="true">✓</span> Local AI with Ollama</li>
+          <li><span class="hero-highlight-check" aria-hidden="true">✓</span> Markdown + LaTeX</li>
+          <li><span class="hero-highlight-check" aria-hidden="true">✓</span> Your own cloud keys</li>
+        </ul>
 
         <div class="badge-strip" aria-label="Project badges">
-          <a class="status-pill badge-link" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/LICENSE" target="_blank" rel="noopener noreferrer">License: MIT</a>
-          <a class="status-pill badge-link" href="https://github.com/prismai-labs/Prism-Ai/actions/workflows/ci.yml" target="_blank" rel="noopener noreferrer">CI: Main</a>
+          <a class="status-pill badge-link" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/LICENSE" target="_blank" rel="noopener noreferrer">MIT license</a>
+          <a class="status-pill badge-link" href="https://github.com/prismai-labs/Prism-Ai/actions/workflows/ci.yml" target="_blank" rel="noopener noreferrer">Build checks</a>
           <span class="status-pill">Windows v3.1.0</span>
-          <span class="status-pill">Local AI + Cloud BYOK</span>
         </div>
 
         <div class="banner-divider"></div>
         <p class="banner-footer-tag">RESEARCH / ORGANIZE / WRITE</p>
       </div>
 
-      <!-- Right Workspace Panel directly mirroring banner.svg's two stacked cards -->
-      <div class="workspace-preview-panel">
+      <div class="workspace-preview-panel" aria-label="Preview of the Prism Chat and Studio workflow">
         <div class="workspace-panel-header">
-          <span class="workspace-breadcrumb">Prism / Your workspace</span>
-          <span class="eyebrow-tag">ONE WORKFLOW</span>
+          <div class="workspace-panel-heading">
+            <span class="eyebrow-tag">INSIDE PRISM</span>
+            <span class="workspace-breadcrumb">One workspace. Two focused apps.</span>
+          </div>
+          <span class="preview-status-pill"><span class="preview-status-dot" aria-hidden="true"></span> Product preview</span>
+        </div>
+        <div class="hero-flow-pill" aria-label="Workflow from research to writing">
+          <span>01 <strong>RESEARCH</strong></span>
+          <span class="hero-flow-connector" aria-hidden="true"></span>
+          <span>02 <strong>WRITE</strong></span>
         </div>
 
         <div class="banner-cards-stack">
