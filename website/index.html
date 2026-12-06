@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f0e15" />
+  <title>Prism AI — Research, Writing &amp; Workspace</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="landing-page">
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a href="index.html" class="brand-lockup brand-link">
+        <svg class="prism-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="#16151e" stroke="#393248" stroke-width="1.5" />
+          <polygon points="16,6 25,23 7,23" fill="none" stroke="#9d86ff" stroke-width="1.75" stroke-linejoin="round" />
+          <line x1="16" y1="6" x2="16" y2="23" stroke="#ece9f5" stroke-width="1.2" opacity="0.85" />
+          <circle cx="16" cy="17" r="2" fill="#9d86ff" />
+        </svg>
+        <span class="brand-wordmark">Prism</span>
+        <span class="brand-eyebrow">AI WORKSPACE</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#workflow" class="nav-link">Applications</a>
+        <a href="#ai-setup" class="nav-link">AI Setup</a>
+        <a href="#windows-download" class="nav-link">Windows v3.1.0</a>
+        <a href="#docs" class="nav-link">Docs</a>
+      </nav>
+
+      <div class="header-actions">
+        <span id="landing-user-pill" class="status-pill" hidden></span>
+        <a href="login.html" id="landing-signin-link" class="btn-outline btn-sm">Sign In / Register</a>
+        <a href="workspace.html" id="landing-workspace-link" class="btn-lavender btn-sm">Browser Workspace</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="landing-main">
+    <!-- ===================================================================
+         HERO BANNER FRAME (DIRECTLY MIRRORS banner.svg LAYOUT & GRAPHICS)
+         =================================================================== -->
+    <section class="banner-frame banner-frame-overview" aria-label="Prism AI Overview">
+      <div class="banner-hero-col">
+        <div class="banner-brand-row">
+          <span class="banner-title-prism">Prism</span>
+          <span class="banner-title-sub">AI WORKSPACE</span>
+        </div>
+
+        <h1 class="banner-headline">
+          Your research.<br />
+          Your writing. Your AI.
+        </h1>
+
+        <p class="banner-subtitle">
+          From the first question to the final draft. A Windows-first research and academic writing workflow for Markdown, LaTeX, and AI.
+        </p>
+
+        <div class="banner-cta-row">
+          <a href="workspace.html" class="btn-lavender">Chat + Studio</a>
+          <a href="login.html" class="btn-outline">Sign In / Register</a>
+          <a href="#windows-download" class="btn-outline">Get Windows v3.1.0</a>
+        </div>
+
+        <div class="badge-strip" aria-label="Project badges">
+          <a class="status-pill badge-link" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/LICENSE" target="_blank" rel="noopener noreferrer">License: MIT</a>
+          <a class="status-pill badge-link" href="https://github.com/prismai-labs/Prism-Ai/actions/workflows/ci.yml" target="_blank" rel="noopener noreferrer">CI: Main</a>
+          <span class="status-pill">Windows v3.1.0</span>
+          <span class="status-pill">Ollama + Cloud BYOK</span>
+        </div>
+
+        <div class="banner-divider"></div>
+        <p class="banner-footer-tag">RESEARCH / ORGANIZE / WRITE</p>
+      </div>
+
+      <!-- Right Workspace Panel directly mirroring banner.svg's two stacked cards -->
+      <div class="workspace-preview-panel">
+        <div class="workspace-panel-header">
+          <span class="workspace-breadcrumb">Prism / Your workspace</span>
+          <span class="eyebrow-tag">ONE WORKFLOW</span>
+        </div>
+
+        <div class="banner-cards-stack">
+          <a href="workspace.html?mode=chat" class="banner-inner-card">
+            <div class="banner-card-head">
+              <span class="eyebrow-tag">RESEARCH</span>
+              <span class="card-arrow">Open Chat →</span>
+            </div>
+            <h2 class="banner-card-title">Prism Chat</h2>
+            <p class="banner-card-desc">Projects, conversations, source material, and Markdown notes.</p>
+            <!-- Banner-style graphic -->
+            <svg viewBox="0 0 420 74" class="mini-graphic" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="0.5" y="0.5" width="419" height="73" rx="8" fill="#16151e" stroke="#2a2837" />
+              <rect x="12" y="14" width="90" height="46" rx="6" fill="#1d1b27" stroke="#393248" />
+              <rect x="20" y="24" width="60" height="8" rx="3" fill="#9d86ff" />
+              <rect x="20" y="38" width="70" height="6" rx="3" fill="#2a2837" />
+              <rect x="114" y="14" width="184" height="20" rx="5" fill="#1d1b27" stroke="#2a2837" />
+              <rect x="124" y="21" width="120" height="6" rx="3" fill="#ece9f5" opacity="0.7" />
+              <rect x="114" y="40" width="184" height="20" rx="5" fill="#1d1b27" stroke="#393248" />
+              <circle cx="126" cy="50" r="4" fill="#9d86ff" />
+              <rect x="136" y="47" width="142" height="6" rx="3" fill="#b4afc6" opacity="0.65" />
+              <rect x="308" y="14" width="100" height="46" rx="6" fill="#1d1b27" stroke="#2a2837" />
+              <text x="318" y="30" fill="#9d86ff" font-size="8.5" font-family="Segoe UI, Arial, sans-serif" letter-spacing="1.2"># MARKDOWN</text>
+              <rect x="318" y="38" width="76" height="5" rx="2.5" fill="#b4afc6" opacity="0.55" />
+              <rect x="318" y="48" width="58" height="5" rx="2.5" fill="#b4afc6" opacity="0.35" />
+            </svg>
+          </a>
+
+          <a href="workspace.html?mode=studio" class="banner-inner-card">
+            <div class="banner-card-head">
+              <span class="eyebrow-tag">WRITING</span>
+              <span class="card-arrow">Open Studio →</span>
+            </div>
+            <h2 class="banner-card-title">Prism Studio</h2>
+            <p class="banner-card-desc">LaTeX documents, BibTeX references, AI-proposed edits, and Tectonic PDF workflows.</p>
+            <!-- Banner-style graphic -->
+            <svg viewBox="0 0 420 74" class="mini-graphic" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="0.5" y="0.5" width="419" height="73" rx="8" fill="#16151e" stroke="#2a2837" />
+              <rect x="12" y="12" width="192" height="50" rx="6" fill="#1d1b27" stroke="#2a2837" />
+              <text x="22" y="28" fill="#9d86ff" font-size="9.5" font-family="Consolas, monospace">\section{Introduction}</text>
+              <rect x="22" y="36" width="154" height="5" rx="2.5" fill="#b4afc6" opacity="0.55" />
+              <rect x="22" y="47" width="126" height="5" rx="2.5" fill="#b4afc6" opacity="0.35" />
+              <rect x="216" y="12" width="192" height="50" rx="6" fill="#1d1b27" stroke="#393248" />
+              <text x="228" y="29" fill="#ece9f5" font-size="11" font-family="Georgia, serif">1. Introduction</text>
+              <rect x="228" y="37" width="160" height="5" rx="2.5" fill="#b4afc6" opacity="0.55" />
+              <text x="228" y="53" fill="#9d86ff" font-size="8.5" font-family="Segoe UI, Arial, sans-serif" letter-spacing="1">[1] BIBTEX · TECTONIC PDF</text>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 1: ONE WORKFLOW, TWO APPLICATIONS
+         =================================================================== -->
+    <section id="workflow" class="content-shell">
+      <div class="shell-header">
+        <div>
+          <span class="eyebrow-tag">ARCHITECTURE</span>
+          <h2 class="section-heading">One workflow, two applications</h2>
+        </div>
+        <span class="status-pill">Separate AI settings per app</span>
+      </div>
+
+      <div class="two-col-grid">
+        <article class="info-card">
+          <span class="eyebrow-tag">APPLICATION 01 · RESEARCH</span>
+          <h3 class="card-serif-title">Prism Chat</h3>
+          <p class="card-copy">
+            Organize research projects, conversations, source material, and Markdown notes in one structured environment before drafting begins.
+          </p>
+          <a href="workspace.html?mode=chat" class="link-btn">Try Prism Chat in Browser →</a>
+        </article>
+
+        <article class="info-card">
+          <span class="eyebrow-tag">APPLICATION 02 · WRITING</span>
+          <h3 class="card-serif-title">Prism Studio</h3>
+          <p class="card-copy">
+            Write LaTeX papers and presentations, manage BibTeX references, review AI-proposed edits, and compile PDFs with Tectonic.
+          </p>
+          <a href="workspace.html?mode=studio" class="link-btn">Try Prism Studio in Browser →</a>
+        </article>
+      </div>
+
+      <div class="callout-strip">
+        <strong>Independent provider settings:</strong> Prism Chat and Prism Studio maintain separate AI configurations. Configuring a provider in Prism Chat does not automatically configure Prism Studio.
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 2: CHOOSE YOUR AI SETUP (OLLAMA + CLOUD BYOK)
+         =================================================================== -->
+    <section id="ai-setup" class="content-shell">
+      <div class="shell-header">
+        <div>
+          <span class="eyebrow-tag">MODEL PROVIDERS</span>
+          <h2 class="section-heading">Choose your AI setup</h2>
+        </div>
+        <span class="showcase-meta">Local-first or Bring Your Own Key</span>
+      </div>
+
+      <div class="two-col-grid">
+        <article class="info-card">
+          <div class="setup-graphic" aria-hidden="true">
+            <svg viewBox="0 0 360 66" class="mini-graphic" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0.5" y="0.5" width="359" height="65" rx="8" fill="#16151e" stroke="#2a2837" />
+              <rect x="14" y="15" width="96" height="36" rx="6" fill="#1d1b27" stroke="#9d86ff" />
+              <text x="26" y="37" fill="#ece9f5" font-size="11" font-family="Segoe UI, Arial, sans-serif">Prism App</text>
+              <path d="M116 33H172" stroke="#9d86ff" stroke-width="1.5" stroke-dasharray="3 3" />
+              <rect x="178" y="15" width="168" height="36" rx="6" fill="#1d1b27" stroke="#393248" />
+              <text x="190" y="31" fill="#9d86ff" font-size="9" font-family="Segoe UI, Arial, sans-serif" letter-spacing="1.2">LOCALHOST:11434</text>
+              <text x="190" y="44" fill="#ece9f5" font-size="10.5" font-family="Consolas, monospace">Ollama Inference</text>
+            </svg>
+          </div>
+          <span class="eyebrow-tag">LOCAL INFERENCE</span>
+          <h3 class="card-serif-title">Local AI with Ollama</h3>
+          <ul class="bullet-list">
+            <li>Run model inference directly on your own computer.</li>
+            <li>Choose an Ollama model that fits your hardware.</li>
+            <li>Downloads and some features may still require internet access.</li>
+          </ul>
+        </article>
+
+        <article class="info-card">
+          <div class="setup-graphic" aria-hidden="true">
+            <svg viewBox="0 0 360 66" class="mini-graphic" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0.5" y="0.5" width="359" height="65" rx="8" fill="#16151e" stroke="#2a2837" />
+              <rect x="14" y="15" width="92" height="36" rx="6" fill="#1d1b27" stroke="#2a2837" />
+              <text x="25" y="37" fill="#ece9f5" font-size="11" font-family="Segoe UI, Arial, sans-serif">Your Key</text>
+              <path d="M112 33H148" stroke="#9d86ff" stroke-width="1.5" stroke-dasharray="3 3" />
+              <rect x="154" y="15" width="192" height="36" rx="6" fill="#1d1b27" stroke="#393248" />
+              <text x="166" y="37" fill="#ece9f5" font-size="10.5" font-family="Segoe UI, Arial, sans-serif">Gemini · Anthropic · OpenAI</text>
+            </svg>
+          </div>
+          <span class="eyebrow-tag">CLOUD PROVIDERS (BYOK)</span>
+          <h3 class="card-serif-title">Cloud AI</h3>
+          <ul class="bullet-list">
+            <li>Configure your own API key for <strong>Google Gemini</strong>, <strong>Anthropic</strong>, or <strong>OpenAI</strong>.</li>
+            <li>Requests are sent directly to the provider you configure; provider pricing, privacy, and usage limits apply.</li>
+            <li>Prism does not provide cloud API keys.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 3: GET PRISM AI FOR WINDOWS (v3.1.0 + SHA-256 VERIFICATION)
+         =================================================================== -->
+    <section id="windows-download" class="content-shell">
+      <div class="shell-header">
+        <div>
+          <span class="eyebrow-tag">DESKTOP RELEASE · v3.1.0</span>
+          <h2 class="section-heading">Get Prism AI for Windows</h2>
+        </div>
+        <a href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer" class="btn-lavender btn-sm">
+          Download Latest Release (.exe)
+        </a>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="info-card">
+          <span class="eyebrow-tag">VERIFY YOUR DOWNLOAD</span>
+          <h3 class="card-serif-title">SHA-256 Integrity Check</h3>
+          <p class="card-copy">
+            Download <code>Prism-3.1.0.exe</code> from the official release assets (source ZIP/tar archives are not installers), then verify the SHA-256 digest against <code>SHA256SUMS</code> before running:
+          </p>
+
+          <div class="code-block-wrap">
+            <div class="code-block-bar">
+              <span>PowerShell Verification</span>
+              <button type="button" class="link-btn copy-text-btn" data-copy="Get-FileHash .\Prism-3.1.0.exe -Algorithm SHA256&#10;Get-Content .\SHA256SUMS">Copy</button>
+            </div>
+            <pre>Get-FileHash .\Prism-3.1.0.exe -Algorithm SHA256
+Get-Content .\SHA256SUMS</pre>
+          </div>
+
+          <div class="hash-box">
+            <div class="hash-label-row">
+              <span class="eyebrow-tag">EXPECTED SHA-256 (Prism-3.1.0.exe)</span>
+              <button type="button" class="link-btn copy-text-btn" data-copy="36b261bff2efb42195aa137d50f38cd81c7901f8c9aa78bbb761b5fb4f5947c9">Copy Hash</button>
+            </div>
+            <code class="hash-code">36b261bff2efb42195aa137d50f38cd81c7901f8c9aa78bbb761b5fb4f5947c9</code>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <span class="eyebrow-tag">OPTIONAL POWERSHELL HELPER &amp; SIGNING STATUS</span>
+          <h3 class="card-serif-title">Inspect Before Running</h3>
+
+          <div class="code-block-wrap">
+            <div class="code-block-bar">
+              <span>Pinned v3.1.0 Helper</span>
+              <button type="button" class="link-btn copy-text-btn" data-copy='$script = Join-Path $env:TEMP "install-prism-ai.ps1"&#10;Invoke-WebRequest -Uri "https://raw.githubusercontent.com/prismai-labs/Prism-Ai/Main/scripts/install.ps1" -OutFile $script&#10;Get-Content $script&#10;&amp; $script'>Copy</button>
+            </div>
+            <pre>$script = Join-Path $env:TEMP "install-prism-ai.ps1"
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/prismai-labs/Prism-Ai/Main/scripts/install.ps1" -OutFile $script
+Get-Content $script
+&amp; $script</pre>
+          </div>
+
+          <p class="card-copy">
+            <strong>Source &amp; signing status:</strong> The Windows applications and <code>Prism-3.1.0.exe</code> installer are closed-source and not yet code-signed, so Windows SmartScreen may prompt when launching. Always verify the SHA-256 digest and download only from official releases.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 4: TRY THE BROWSER WORKSPACE & START HERE
+         =================================================================== -->
+    <section id="browser-workspace" class="content-shell">
+      <div class="shell-header">
+        <div>
+          <span class="eyebrow-tag">COMPANION WEB PREVIEW</span>
+          <h2 class="section-heading">Try the browser workspace</h2>
+        </div>
+        <div class="header-actions">
+          <a href="login.html" class="btn-outline btn-sm">Sign In / Register</a>
+          <a href="workspace.html" class="btn-lavender btn-sm">Open Workspace →</a>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="info-card">
+          <span class="eyebrow-tag">WHAT TO EXPECT ONLINE</span>
+          <h3 class="card-serif-title">Explore Without Installing</h3>
+          <p class="card-copy">
+            Explore projects, conversations, Markdown drafts, and LaTeX Studio right in your browser—with or without signing in—and optionally connect to a local Ollama server on your computer.
+          </p>
+          <ul class="bullet-list">
+            <li>Without an active Ollama connection, uses clearly labeled <strong>sample responses</strong> and fictional source cards.</li>
+            <li>Does not include live web search, source retrieval, citation verification, or built-in cloud AI keys.</li>
+            <li>Projects and drafts save in browser <code>localStorage</code>; live Ollama calls go directly to your configured server.</li>
+            <li>Companion preview—does not replace the packaged Windows Prism Chat or Prism Studio apps.</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <span class="eyebrow-tag">START HERE</span>
+          <h3 class="card-serif-title">5-Step Quickstart</h3>
+          <ol class="steps-list">
+            <li>Review the <a href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/first-session.md" target="_blank" rel="noopener noreferrer">First Session Guide</a>.</li>
+            <li>Install the Windows apps from the <a href="#windows-download">latest v3.1.0 release</a> (or launch the browser workspace).</li>
+            <li>Create a focused project in <strong>Prism Chat</strong> and organize your Markdown notes.</li>
+            <li>Open <strong>Prism Studio</strong> to draft a short LaTeX document or presentation.</li>
+            <li>Review AI-proposed edits and verify important claims and citations against original sources.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 5: DOCUMENTATION & COMMUNITY FOOTER
+         =================================================================== -->
+    <section id="docs" class="content-shell">
+      <div class="shell-header">
+        <div>
+          <span class="eyebrow-tag">HANDBOOK &amp; TRANSPARENCY</span>
+          <h2 class="section-heading">Documentation &amp; Community</h2>
+        </div>
+        <span class="showcase-meta">Early-stage software · Verify AI output</span>
+      </div>
+
+      <div class="docs-grid">
+        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/README.md" target="_blank" rel="noopener noreferrer"><strong>Handbook</strong><span>Complete index</span></a>
+        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/first-session.md" target="_blank" rel="noopener noreferrer"><strong>First Session</strong><span>Step-by-step start</span></a>
+        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/installation.md" target="_blank" rel="noopener noreferrer"><strong>Installation</strong><span>Windows troubleshooting</span></a>
+        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/browser-demo.md" target="_blank" rel="noopener noreferrer"><strong>Browser Guide</strong><span>Ollama &amp; privacy</span></a>
+        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/local-models.md" target="_blank" rel="noopener noreferrer"><strong>Local Models</strong><span>Ollama setup</span></a>
+        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/research-workflow.md" target="_blank" rel="noopener noreferrer"><strong>Research Flow</strong><span>Markdown &amp; notes</span></a>
+        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/latex-workflow.md" target="_blank" rel="noopener noreferrer"><strong>LaTeX Flow</strong><span>BibTeX &amp; Tectonic</span></a>
+        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/faq.md" target="_blank" rel="noopener noreferrer"><strong>FAQ</strong><span>Common answers</span></a>
+        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/project/ROADMAP.md" target="_blank" rel="noopener noreferrer"><strong>Roadmap</strong><span>Planned work</span></a>
+        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/CHANGELOG.md" target="_blank" rel="noopener noreferrer"><strong>Changelog</strong><span>Release history</span></a>
+        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/SECURITY.md" target="_blank" rel="noopener noreferrer"><strong>Security</strong><span>Policy &amp; reporting</span></a>
+        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer"><strong>Contributing</strong><span>Open source guide</span></a>
+      </div>
+
+      <footer class="site-footer">
+        <div class="footer-col">
+          <strong>Project Status &amp; History</strong>
+          <p>
+            Platform: Windows (v3.1.0). Early-stage software—verify all AI-generated answers and citations. Prism AI began as an educational PyTorch Transformer prototype (v1.0.0) and evolved into this dual research/writing workspace.
+          </p>
+        </div>
+        <div class="footer-links">
+          <a href="login.html">Account Sign In</a>
+          <a href="workspace.html">Browser Workspace</a>
+          <a href="https://github.com/prismai-labs/Prism-Ai/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+          <a href="https://github.com/prismai-labs/Prism-Ai/discussions" target="_blank" rel="noopener noreferrer">Discussions</a>
+          <a href="https://www.reddit.com/r/PrismAIApp/" target="_blank" rel="noopener noreferrer">Reddit</a>
+          <a href="https://www.instagram.com/prismhq.ai/" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://dev.to/prismaidev" target="_blank" rel="noopener noreferrer">DEV</a>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script defer src="js/api-connections.js"></script>
+  <script defer src="js/mock-database.js"></script>
+  <script defer src="js/auth-service.js"></script>
+  <script defer src="js/landing.js"></script>
+</body>
+</html>

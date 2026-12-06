@@ -307,7 +307,7 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertNotIn("Prism-Ai/prism-banner.jpg", index)
         docs_index = (ROOT / "docs/index.html").read_text(encoding="utf-8")
         self.assertNotIn("DudeSquad999/Prism-Ai", docs_index)
-        self.assertIn('rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/"', docs_index)
+        self.assertIn('rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/docs/index.html"', docs_index)
         demo_index = (ROOT / "demo/index.html").read_text(encoding="utf-8")
         self.assertIn('rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/"', demo_index)
 
