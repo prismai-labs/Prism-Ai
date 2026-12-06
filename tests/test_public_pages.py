@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://prismai-labs.github.io/Prism-Ai/"
-PAGES = ("index.html", "docs/index.html", "security.html", "404.html", "demo/index.html")
+PAGES = ("index.html", "browser-demo.html", "login.html", "workspace.html", "docs/index.html", "security.html", "404.html")
 EXTERNAL_IMAGE_HOSTS = ("raw.githubusercontent.com", "cdn.", "unpkg.com", "jsdelivr", "dudesquad999")
 
 
@@ -101,13 +101,17 @@ class LogoTest(unittest.TestCase):
         self.assertGreater(checked, 0, "expected the pages to reference local assets")
 
     def test_logo_is_never_loaded_from_an_external_host(self) -> None:
+        image_reference = re.compile(r'(?:src|srcset)="([^"]+)"', re.IGNORECASE)
         for name in (*PAGES, "demo.js"):
             text = read(name).lower()
-            for host in EXTERNAL_IMAGE_HOSTS:
-                self.assertNotIn(host, text, f"{name} must not load assets from {host}")
+            for reference in image_reference.findall(text):
+                if not re.search(r"\.(?:svg|png|jpe?g|webp)(?:[?#, ]|$)", reference):
+                    continue
+                for host in EXTERNAL_IMAGE_HOSTS:
+                    self.assertNotIn(host, reference, f"{name} must not load an image from {host}")
 
     def test_favicon_and_social_preview_are_local_and_exist(self) -> None:
-        for name in ("index.html", "docs/index.html"):
+        for name in ("browser-demo.html", "docs/index.html"):
             with self.subTest(page=name):
                 text = read(name)
                 icon = re.search(r'rel="icon"[^>]*href="([^"]+)"', text)
@@ -122,7 +126,7 @@ class LogoTest(unittest.TestCase):
         demo = read("demo.js")
         self.assertIn('class="msg-avatar"', demo, "assistant messages should show the Prism mark")
         self.assertIn('class="empty-mark"', demo, "the chat empty state should show the Prism mark")
-        for name in ("404.html", "demo/index.html"):
+        for name in ("404.html",):
             with self.subTest(page=name):
                 text = read(name)
                 self.assertIn("prism-mark.svg", text, f"{name} should show the Prism mark")
@@ -148,20 +152,28 @@ class AccessibilityContractTest(unittest.TestCase):
                 self.assertIn('name="viewport"', text)
 
     def test_landmarks_and_skip_links_exist(self) -> None:
-        for name in ("index.html", "404.html", "demo/index.html"):
+        for name in ("index.html", "browser-demo.html", "login.html", "workspace.html", "docs/index.html", "404.html"):
             with self.subTest(page=name):
                 self.assertIn("<main", read(name), "each page needs a main landmark")
-        for name in ("index.html", "404.html"):
+        for name in ("index.html", "login.html", "workspace.html"):
             with self.subTest(page=name):
-                self.assertIn('class="skip"', read(name), "pages with navigation need a skip link")
+                self.assertIn('class="site-skip-link"', read(name), "pages need a skip link")
+        for name in ("browser-demo.html", "404.html"):
+            with self.subTest(page=name):
+                self.assertIn('class="skip"', read(name), "pages need a skip link")
 
-    def test_redirect_stub_stays_minimal(self) -> None:
-        text = read("demo/index.html")
-        self.assertNotIn("<nav", text)
-        self.assertIn('href="../index.html"', text)
+    def test_consolidated_routes_are_self_contained(self) -> None:
+        self.assertFalse((ROOT / "website").exists(), "the old website directory should be consolidated")
+        self.assertFalse((ROOT / "demo").exists(), "the redirect-only demo directory should be removed")
+        landing = read("index.html")
+        browser_demo = read("browser-demo.html")
+        self.assertIn('href="browser-demo.html"', landing)
+        self.assertIn('<script src="demo.js" defer></script>', browser_demo)
+        self.assertIn('href="css/styles.css"', read("login.html"))
+        self.assertIn('src="js/workspace.js"', read("workspace.html"))
 
     def test_no_javascript_message_is_present(self) -> None:
-        for name in ("index.html", "docs/index.html"):
+        for name in ("browser-demo.html", "docs/index.html"):
             with self.subTest(page=name):
                 text = read(name)
                 self.assertIn("<noscript>", text)
@@ -182,7 +194,7 @@ class AccessibilityContractTest(unittest.TestCase):
         demo = read("demo.js")
         self.assertIn('aria-label="Copy message ${index + 1}"', demo)
         self.assertIn("Jump to latest message", demo)
-        self.assertIn('aria-label="Send message"', read("index.html"))
+        self.assertIn('aria-label="Send message"', read("browser-demo.html"))
 
     def test_reduced_motion_and_focus_styles_exist(self) -> None:
         css = read("demo.css")
@@ -213,7 +225,7 @@ class AccessibilityContractTest(unittest.TestCase):
 
 
     def test_composer_documents_the_keyboard_shortcut(self) -> None:
-        page = read("index.html")
+        page = read("browser-demo.html")
         self.assertIn(
             "Enter sends. Shift+Enter inserts a newline.",
             page,

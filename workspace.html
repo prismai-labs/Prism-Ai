@@ -4,10 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f0e15" />
-  <title>Workspace — Prism AI (Chat + Studio)</title>
+  <meta name="description" content="Explore the Prism Chat and Prism Studio browser preview. Demo data and sign-in are local simulations." />
+  <link rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/workspace.html" />
+  <link rel="icon" type="image/svg+xml" href="assets/images/prism-mark.svg" />
+  <title>Chat + Studio Preview | Prism AI</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body class="workspace-page">
+  <a class="site-skip-link" href="#workspace-main">Skip to workspace</a>
   <div id="workspace-view" class="workspace-view">
     <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
@@ -71,9 +75,8 @@
             <span class="status-dot" id="sidebar-api-dot"></span>
             <span>API Connections</span>
           </button>
-          <a href="index.html" class="utility-btn" style="text-decoration:none;">
-            <span>Home</span>
-          </a>
+          <a href="index.html" class="utility-btn" style="text-decoration:none;"><span>Website</span></a>
+          <a href="browser-demo.html" class="utility-btn" style="text-decoration:none;"><span>Interactive Demo</span></a>
         </div>
 
         <div class="user-card">
@@ -93,7 +96,7 @@
     </aside>
 
     <!-- Main Workspace Stage -->
-    <div class="main-stage">
+    <main class="main-stage" id="workspace-main" role="main" tabindex="-1">
       <header class="topbar">
         <div class="topbar-left">
           <button type="button" class="icon-btn mobile-only" id="open-sidebar-btn" aria-label="Open menu">
@@ -289,7 +292,7 @@
           </div>
         </div>
       </section>
-    </div>
+    </main>
   </div>
 
   <!-- =====================================================================

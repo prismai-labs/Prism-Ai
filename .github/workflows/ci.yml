@@ -38,6 +38,22 @@ jobs:
       - name: Check browser preview JavaScript syntax
         run: node --check demo.js
 
+      - name: Check Chat + Studio preview JavaScript syntax
+        run: |
+          node --check js/api-connections.js
+          node --check js/mock-database.js
+          node --check js/auth-service.js
+          node --check js/ai-service.js
+          node --check js/landing.js
+          node --check js/login.js
+          node --check js/workspace.js
+
+      - name: Test Chat + Studio API endpoint safety
+        run: node tests/test_website_api_safety.mjs
+
+      - name: Test responsive site navigation
+        run: node tests/test_landing_navigation.mjs
+
       - name: Test browser AI privacy and endpoint runtime behavior
         run: node tests/test_browser_demo_runtime.mjs
 

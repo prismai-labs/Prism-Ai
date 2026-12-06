@@ -12,7 +12,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ("index.html", "demo/index.html", "docs/index.html", "security.html", "404.html")
+PAGES = ("index.html", "browser-demo.html", "login.html", "workspace.html", "docs/index.html", "security.html", "404.html")
 
 VOID_ELEMENTS = {
     "area", "base", "br", "col", "embed", "hr", "img", "input", "link",

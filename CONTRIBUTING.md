@@ -15,7 +15,7 @@ Prism AI includes two Windows applications:
 - Prism Chat for research and Markdown workflows.
 - Prism Studio for AI-assisted LaTeX writing.
 
-The public browser preview is served from the repository root: `index.html`, `demo.js`, and `demo.css`. The `demo/` folder contains an alternate entry page that reuses the root assets. The `docs/` folder contains user documentation and currently retains a matching copy of that alternate entry page. Changes to the browser preview do not change the Windows applications.
+The main product website is served from root `index.html`. The interactive browser preview is `browser-demo.html` and reuses root `demo.js`, `demo.css`, `demo-tour.js`, `demo-tour.css`, and shared `assets/`. The Chat + Studio browser preview is served by root `login.html` and `workspace.html`, with shared styles in `css/` and scripts in `js/`. The `docs/` folder contains user documentation and currently retains a matching copy of that alternate entry page. Changes to the browser preview do not change the Windows applications.
 
 ## Choose a contribution
 
@@ -68,23 +68,17 @@ Describe the problem before proposing a large implementation.
 
 ### Browser-preview changes
 
-The public GitHub Pages preview is served from the repository root:
+The public GitHub Pages site is a single root-level project:
 
-- `index.html` contains the published page structure.
-- `demo.js` contains preview behavior and browser-local state.
-- `demo.css` contains the preview styles.
+- `index.html` is the marketing and product homepage.
+- `browser-demo.html` is the interactive Chat/Perspectives/Projects browser demo.
+- `demo.js`, `demo.css`, `demo-tour.js`, and `demo-tour.css` are the shared interactive-demo assets.
+- `login.html` and `workspace.html` are the separate Chat + Studio browser preview, with shared modules in `js/` and styles in `css/`.
+- `docs/index.html` is a retained documentation-path entry that reuses the same root interactive-demo assets; it is not a separate app bundle.
 
-The `demo/index.html` file is an alternate entry page that reuses
-the root assets. `docs/index.html` is a retained copy of that
-alternate page. For behavior or styling changes, edit the root
-`demo.js` or `demo.css`. If you deliberately change the alternate
-page markup, keep its two HTML copies synchronized. Read
-[`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md) before
-moving or duplicating preview files.
+For interactive-demo behavior, change the root `demo.js` or `demo.css`. If the demo's HTML shell changes, check both `browser-demo.html` and `docs/index.html`, and keep their shared script/style references valid. For the Chat + Studio preview, update the root HTML routes and their corresponding shared `js/` and `css/` modules. Read [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md) before moving or duplicating files.
 
-Keep the preview clearly distinguished from the live Windows
-applications. Do not imply that fixed example responses are live
-AI output.
+Keep the previews clearly distinguished from the live Windows applications. Do not imply that mock sign-in, fixed example responses, or browser-local storage are production accounts, cloud synchronization, or live AI output.
 
 ### Windows-application changes
 
@@ -129,7 +123,7 @@ State whether you tested them in the application.
 
 ### Browser preview
 
-Open `demo/index.html` in a browser and check the behavior you changed.
+Open `browser-demo.html` in a browser and check the behavior you changed.
 
 Include the browser you used and the checks you performed.
 

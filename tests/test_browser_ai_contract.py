@@ -41,7 +41,7 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn("Response stopped.", source)
 
     def test_all_browser_entry_points_expose_ai_status_and_controls(self) -> None:
-        for relative in ("index.html", "docs/index.html"):
+        for relative in ("browser-demo.html", "docs/index.html"):
             with self.subTest(page=relative):
                 page = (ROOT / relative).read_text(encoding="utf-8")
                 self.assertIn('id="connectionBadge"', page)
@@ -116,7 +116,7 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn("reader.releaseLock()", source)
 
     def test_page_has_restrictive_csp_without_meta_frame_ancestors(self) -> None:
-        for relative in ("index.html", "docs/index.html"):
+        for relative in ("browser-demo.html", "docs/index.html"):
             with self.subTest(page=relative):
                 page = (ROOT / relative).read_text(encoding="utf-8")
                 self.assertIn("Content-Security-Policy", page)
@@ -136,7 +136,7 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn("parsed.hostname === '[::1]') parsed.hostname = 'localhost'", source)
 
     def test_external_new_tab_links_prevent_tabnabbing(self) -> None:
-        for relative in ("index.html", "docs/index.html"):
+        for relative in ("browser-demo.html", "docs/index.html"):
             with self.subTest(page=relative):
                 page = (ROOT / relative).read_text(encoding="utf-8")
                 links = re.findall(r"<a\b[^>]*target=\"_blank\"[^>]*>", page)
@@ -144,7 +144,7 @@ class BrowserAIContractTests(unittest.TestCase):
                 self.assertTrue(all('rel="noopener noreferrer"' in link for link in links))
 
     def test_inline_style_hashes_match_the_csp(self) -> None:
-        for relative in ("index.html", "docs/index.html"):
+        for relative in ("browser-demo.html", "docs/index.html"):
             with self.subTest(page=relative):
                 page = (ROOT / relative).read_text(encoding="utf-8")
                 policy = re.search(r"style-src ([^;]+)", page)
@@ -296,7 +296,15 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn('rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/"', index)
         self.assertIn('property="og:url" content="https://prismai-labs.github.io/Prism-Ai/"', index)
         self.assertIn('name="description"', index)
-        self.assertIn("noscript", index)
+        self.assertIn('href="browser-demo.html"', index)
+        browser_demo = (ROOT / "browser-demo.html").read_text(encoding="utf-8")
+        self.assertIn('rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/browser-demo.html"', browser_demo)
+        self.assertIn("noscript", browser_demo)
+        self.assertIn('rel="icon" type="image/svg+xml" href="assets/images/prism-mark.svg"', index)
+        self.assertIn('name="description"', (ROOT / "login.html").read_text(encoding="utf-8"))
+        workspace = (ROOT / "workspace.html").read_text(encoding="utf-8")
+        self.assertIn('id="workspace-main"', workspace)
+        self.assertIn('role="main"', workspace)
         social = ROOT / "assets" / "images" / "prism-social.png"
         self.assertTrue(social.is_file(), "the social preview image should exist")
         self.assertEqual(social.read_bytes()[:8], b"\x89PNG\r\n\x1a\n", "the social preview should be a PNG")
@@ -308,8 +316,6 @@ class BrowserAIContractTests(unittest.TestCase):
         docs_index = (ROOT / "docs/index.html").read_text(encoding="utf-8")
         self.assertNotIn("DudeSquad999/Prism-Ai", docs_index)
         self.assertIn('rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/docs/index.html"', docs_index)
-        demo_index = (ROOT / "demo/index.html").read_text(encoding="utf-8")
-        self.assertIn('rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/"', demo_index)
 
         security = (ROOT / "security.html").read_text(encoding="utf-8")
         for href in re.findall(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>', security, re.DOTALL):
