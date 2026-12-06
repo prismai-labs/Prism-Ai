@@ -14,6 +14,8 @@ const menu = {
   querySelectorAll(selector) { assert.equal(selector, "a"); return [menuLink]; },
   contains(target) { return target === menuLink; }
 };
+const headerStates = new Map();
+const siteHeader = { classList: { toggle(name, value) { headerStates.set(name, Boolean(value)); } } };
 const toggle = {
   textContent: "Menu",
   addEventListener(name, callback) { toggleHandlers.set(name, callback); },
@@ -24,7 +26,11 @@ const toggle = {
 };
 const document = {
   addEventListener(name, callback) { documentHandlers.set(name, callback); },
-  querySelector(selector) { assert.equal(selector, "[data-menu-toggle]"); return toggle; },
+  querySelector(selector) {
+    if (selector === "[data-menu-toggle]") return toggle;
+    if (selector === ".site-header") return siteHeader;
+    throw new Error(`Unexpected selector: ${selector}`);
+  },
   getElementById(id) { return id === "site-primary-nav" ? menu : null; },
   querySelectorAll() { return []; }
 };
@@ -37,10 +43,12 @@ toggleHandlers.get("click")();
 assert.equal(open, true);
 assert.equal(attrs.get("aria-expanded"), "true");
 assert.equal(toggle.textContent, "Close");
+assert.equal(headerStates.get("menu-open"), true);
 
 // Selecting a destination closes it again.
 linkHandlers.get("click")?.();
 assert.equal(open, false);
+assert.equal(headerStates.get("menu-open"), false);
 
 // Escape closes an open menu.
 toggleHandlers.get("click")();

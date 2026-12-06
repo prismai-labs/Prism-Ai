@@ -54,6 +54,9 @@ jobs:
       - name: Test responsive site navigation
         run: node tests/test_landing_navigation.mjs
 
+      - name: Test homepage motion and reduced-motion behavior
+        run: node tests/test_landing_motion.mjs
+
       - name: Test browser AI privacy and endpoint runtime behavior
         run: node tests/test_browser_demo_runtime.mjs
 
