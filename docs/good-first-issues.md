@@ -16,7 +16,7 @@ Add focused tests for relative links with query strings and fragments, percent-e
 
 ### 2. Add browser-preview smoke tests
 
-**Files:** `demo.js`, `demo/index.html`, new browser test configuration
+**Files:** `demo.js`, `browser-demo.html`, new browser test configuration
 
 Introduce a small Playwright smoke-test suite for the public browser preview. Cover initial load, creating a project, editing a note, and importing or exporting demo data.
 

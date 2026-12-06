@@ -51,9 +51,9 @@
       mode: "mock", // "mock" | "ollama" | "cloud"
       ollamaUrl: "http://localhost:11434/api/chat",
       ollamaModel: "llama3.2",
-      cloudProvider: "anthropic", // "openai" | "gemini" | "anthropic" | "custom"
+      cloudProvider: "openai", // Match the OpenAI-compatible endpoint configured below.
       cloudUrl: "https://api.openai.com/v1/chat/completions",
-      cloudModel: "claude-3-5-sonnet-latest",
+      cloudModel: "gpt-4o-mini",
       cloudApiKey: "", // Separate BYOK slot for Prism Studio
       systemPrompt:
         "You are Prism Studio AI, an academic writing and LaTeX/BibTeX assistant for papers and presentations."
@@ -184,9 +184,36 @@
    * 2. AI COMPLETION ADAPTER (LOCAL OLLAMA + CLOUD BYOK + MOCK FALLBACK)
    * --------------------------------------------------------------------------
    */
+  function parseOllamaEndpoint(rawUrl) {
+    let parsed;
+    try {
+      parsed = new URL(String(rawUrl || "").trim());
+    } catch (_err) {
+      throw new Error("Enter a valid Ollama endpoint URL.");
+    }
+    const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    const loopback = host === "localhost" || host.endsWith(".localhost") || host === "127.0.0.1" || host === "::1";
+    if (parsed.username || parsed.password) {
+      throw new Error("Ollama endpoint URLs cannot contain embedded credentials.");
+    }
+    if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && loopback)) {
+      throw new Error("Ollama must use HTTPS remotely. HTTP is allowed only for loopback addresses.");
+    }
+    return { url: parsed.toString(), host: parsed.host, remote: !loopback };
+  }
+
   async function sendToOllama(aiSettings, messages) {
-    const response = await fetch(aiSettings.ollamaUrl, {
+    const endpoint = parseOllamaEndpoint(aiSettings.ollamaUrl);
+    if (endpoint.remote) {
+      const approved = typeof global.confirm === "function" && global.confirm(
+        "Remote AI privacy confirmation\n\nDestination: " + endpoint.host +
+        "\n\nYour prompt and recent conversation context will be sent directly to this remote server. Prism does not operate or authenticate it. Continue only if you control or trust this HTTPS server."
+      );
+      if (!approved) throw new Error("Remote Ollama request was not approved.");
+    }
+    const response = await fetch(endpoint.url, {
       method: "POST",
+      redirect: "error",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: aiSettings.ollamaModel || "llama3.2",
@@ -225,6 +252,9 @@
 
     const provider = aiSettings.cloudProvider || "openai";
     const parsedCloudUrl = parseHttpsUrl(aiSettings.cloudUrl);
+    if (!parsedCloudUrl || parsedCloudUrl.username || parsedCloudUrl.password) {
+      throw new Error("Cloud AI endpoints must use HTTPS and cannot embed credentials in the URL.");
+    }
 
     // Google Gemini REST format (only when URL host is strictly generativelanguage.googleapis.com over HTTPS)
     if (
@@ -243,6 +273,7 @@
 
       const res = await fetch(parsedCloudUrl.toString(), {
         method: "POST",
+        redirect: "error",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts: [{ text: promptText }] }]
@@ -274,8 +305,9 @@
       }
     }
 
-    const response = await fetch(aiSettings.cloudUrl, {
+    const response = await fetch(parsedCloudUrl.toString(), {
       method: "POST",
+      redirect: "error",
       headers: headers,
       body: JSON.stringify({
         model: aiSettings.cloudModel,

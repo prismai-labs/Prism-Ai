@@ -4,10 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f0e15" />
-  <title>Sign In or Register — Prism AI</title>
+  <meta name="description" content="Explore the Prism Chat and Studio browser preview. Sign-in and provider account selection are simulated locally." />
+  <link rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/login.html" />
+  <link rel="icon" type="image/svg+xml" href="assets/images/prism-mark.svg" />
+  <title>Chat + Studio Preview Sign In | Prism AI</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body class="login-page">
+  <a class="site-skip-link" href="#login-main-content">Skip to main content</a>
   <header class="site-header">
     <div class="site-header-inner">
       <a href="index.html" class="brand-lockup brand-link">
@@ -23,12 +27,12 @@
 
       <div class="header-actions">
         <a href="index.html" class="btn-ghost btn-sm">← Back to Overview</a>
-        <a href="workspace.html" class="btn-outline btn-sm">Guest Preview</a>
+        <a href="browser-demo.html" class="btn-outline btn-sm">Interactive Demo</a>
       </div>
     </div>
   </header>
 
-  <main class="login-main">
+  <main class="login-main" id="login-main-content">
     <section class="banner-frame" aria-label="Sign in or register for Prism AI">
       <div class="banner-hero-col">
         <div class="banner-brand-row">
@@ -42,7 +46,7 @@
         </h1>
 
         <p class="banner-subtitle">
-          Access saved Markdown projects, LaTeX manuscripts, and custom Ollama or Cloud API connections across sessions.
+          This is a local browser preview. Demo profiles and workspace data stay in this browser; no remote account is verified or synchronized.
         </p>
 
         <div class="login-perks-stack">
@@ -144,7 +148,7 @@
           <!-- Fake Credentials Box while DB does not exist -->
           <div class="demo-credentials-card">
             <div class="demo-cred-header">
-              <span class="eyebrow-tag">FAKE DEMO USERS (NO DB YET)</span>
+              <span class="eyebrow-tag">SAMPLE ACCOUNTS · LOCAL ONLY</span>
               <div style="display:flex;gap:10px;">
                 <button type="button" class="link-btn" id="fill-demo-btn">Auto-fill</button>
                 <button type="button" class="link-btn" id="instant-demo-btn">Instant Enter →</button>
@@ -159,7 +163,7 @@
           </div>
 
           <div class="guest-link-row">
-            <a href="workspace.html" class="link-btn">Explore Browser Workspace without an account →</a>
+            <a href="browser-demo.html" class="link-btn">Open the interactive browser demo →</a>
           </div>
         </div>
       </div>
@@ -167,32 +171,32 @@
   </main>
 
   <!-- OAuth Account Picker Modal -->
-  <div id="sso-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="sso-modal-title" hidden>
+  <div id="oauth-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="oauth-modal-title" hidden>
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <span class="eyebrow-tag" id="sso-modal-eyebrow">OAUTH PLATFORM CONNECT</span>
-          <h2 class="modal-title" id="sso-modal-title">Continue with Google</h2>
+          <span class="eyebrow-tag" id="oauth-modal-eyebrow">OAUTH PLATFORM CONNECT</span>
+          <h2 class="modal-title" id="oauth-modal-title">Continue with Google</h2>
         </div>
-        <button type="button" class="icon-btn" id="close-sso-modal" aria-label="Close modal">✕</button>
+        <button type="button" class="icon-btn" id="close-oauth-modal" aria-label="Close modal">✕</button>
       </div>
 
       <p class="modal-desc">
-        Pick a fake platform account below or enter any email to simulate signing in / registering before live OAuth Client IDs are added in <code>js/api-connections.js</code>.
+        Choose a sample profile to simulate signing in. This preview does not contact Google, Microsoft, or GitHub and does not verify an account.
       </p>
 
-      <div id="sso-accounts-list" class="sso-accounts-list"></div>
+      <div id="oauth-accounts-list" class="oauth-accounts-list"></div>
 
       <div class="auth-separator"><span>or enter another account</span></div>
 
-      <form id="sso-custom-form" class="auth-form">
+      <form id="oauth-custom-form" class="auth-form">
         <div class="field-group">
-          <label for="sso-custom-name">Display Name</label>
-          <input id="sso-custom-name" type="text" placeholder="Taylor Reed" required />
+          <label for="oauth-custom-name">Display Name</label>
+          <input id="oauth-custom-name" type="text" placeholder="Taylor Reed" required />
         </div>
         <div class="field-group">
-          <label for="sso-custom-email">Platform Email</label>
-          <input id="sso-custom-email" type="email" placeholder="taylor@gmail.com" required />
+          <label for="oauth-custom-email">Platform Email</label>
+          <input id="oauth-custom-email" type="email" placeholder="taylor@gmail.com" required />
         </div>
         <button type="submit" class="btn-lavender btn-full">Authorize &amp; Open Workspace</button>
       </form>

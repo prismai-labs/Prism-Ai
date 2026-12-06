@@ -157,25 +157,29 @@ assert.equal(retry.elements.get("announce").textContent, "Response complete.", "
 
 const tourSource = readFileSync(`${root}/demo-tour.js`, "utf8");
 const tourCss = readFileSync(`${root}/demo-tour.css`, "utf8");
-const rootHtml = readFileSync(`${root}/index.html`, "utf8");
-const nestedHtml = readFileSync(`${root}/demo/index.html`, "utf8");
+const browserDemoHtml = readFileSync(`${root}/browser-demo.html`, "utf8");
+const siteHomeHtml = readFileSync(`${root}/index.html`, "utf8");
 const pagesHtml = readFileSync(`${root}/docs/index.html`, "utf8");
 const demoCss = readFileSync(`${root}/demo.css`, "utf8");
-assert.ok(rootHtml.includes('href="demo-tour.css"'), "root workspace should load tour styles");
-assert.ok(rootHtml.includes('<script src="demo.js" defer></script><script src="demo-tour.js" defer></script>'), "root workspace should load the tour after the app");
-assert.ok(rootHtml.includes('src="assets/images/prism-mark.svg"'), "root workspace should show the official Prism mark asset");
-assert.ok(rootHtml.includes('rel="icon" type="image/svg+xml" href="assets/images/prism-mark.svg"'), "root workspace should use the Prism mark as its browser tab icon");
-assert.ok(nestedHtml.includes('content="0; url=../index.html"'), "the nested demo path should forward visitors to the root workspace");
-assert.ok(nestedHtml.includes('href="../assets/images/prism-mark.svg"'), "the redirect page should still use the Prism mark as its browser tab icon");
+assert.ok(browserDemoHtml.includes('href="demo-tour.css"'), "interactive demo should load tour styles");
+assert.ok(browserDemoHtml.includes('<script src="demo.js" defer></script><script src="demo-tour.js" defer></script>'), "interactive demo should load the tour after the app");
+assert.ok(browserDemoHtml.includes('src="assets/images/prism-mark.svg"'), "interactive demo should show the official Prism mark asset");
+assert.ok(browserDemoHtml.includes('rel="icon" type="image/svg+xml" href="assets/images/prism-mark.svg"'), "interactive demo should use the Prism mark as its browser tab icon");
+assert.ok(siteHomeHtml.includes('href="browser-demo.html"'), "the marketing homepage should link to the canonical interactive demo route");
+assert.ok(siteHomeHtml.includes('href="assets/images/prism-mark.svg"'), "the site homepage should use the official Prism mark as its browser tab icon");
 assert.ok(pagesHtml.includes('rel="icon" type="image/svg+xml" href="../assets/images/prism-mark.svg"'), "GitHub Pages should use the Prism mark as its browser tab icon");
+assert.ok(browserDemoHtml.includes('href="index.html" aria-label="Return to the Prism AI website"'), "the interactive demo should link back to the main website");
+assert.ok(!readFileSync(`${root}/index.html`, "utf8").includes('id="connectionBadge"'), "the website homepage must be distinct from the interactive demo shell");
 
-assert.ok(!nestedHtml.includes('demo.js'), "the nested path must not load a second copy of the application");
+assert.ok(!siteHomeHtml.includes('src="demo.js"'), "the marketing homepage must not load the interactive app bundle");
+assert.ok(siteHomeHtml.includes('id="site-primary-nav"'), "the site should expose primary navigation");
+assert.ok(siteHomeHtml.includes('data-menu-toggle'), "the site should expose a mobile navigation toggle");
 assert.ok(pagesHtml.includes('src="../assets/images/prism-mark.svg"'), "GitHub Pages workspace should show the Prism mark asset");
 assert.ok(demoCss.includes("@keyframes prism-ambient-drift"), "the workspace should include subtle ambient motion");
 assert.ok(demoCss.includes("@keyframes prism-view-arrive"), "view transitions should animate into place");
 assert.ok(demoCss.includes("@media (prefers-reduced-motion: reduce)"), "all motion should respect reduced-motion preferences");
-assert.ok(nestedHtml.includes('<meta charset="utf-8">'), "the redirect page should declare its encoding");
-assert.ok(!nestedHtml.includes('<script'), "the redirect page should not ship any script");
+assert.ok(siteHomeHtml.includes('<meta charset="UTF-8"'), "the marketing website should declare its encoding");
+assert.ok(!siteHomeHtml.includes('<script src="demo.js"'), "the marketing website should not bundle another copy of the demo app");
 assert.ok(pagesHtml.includes('href="../demo.css"'), "GitHub Pages workspace should load the refreshed design system");
 assert.ok(pagesHtml.includes('href="../demo-tour.css"'), "GitHub Pages workspace should load tour styles");
 for (const view of ["Chat", "Perspectives", "Projects", "Settings"]) {

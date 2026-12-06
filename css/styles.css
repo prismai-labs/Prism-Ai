@@ -14,7 +14,7 @@
 
   --text-primary: #ece9f5;
   --text-secondary: #b4afc6;
-  --text-muted: #7f7897;
+  --text-muted: #aaa5ba;
 
   --accent: #9d86ff;
   --accent-hover: #b29fff;
@@ -2346,5 +2346,81 @@ a.btn-ghost {
     background: #f6f6fa !important;
     color: #111111 !important;
     border-color: #dddddd !important;
+  }
+}
+
+
+/* Unified Prism site polish: accessible focus, navigation and restrained motion. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 3px;
+}
+
+.mobile-menu-toggle { display: none; }
+.site-skip-link {
+  position: fixed;
+  z-index: 200;
+  top: 10px;
+  left: 12px;
+  transform: translateY(-160%);
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.site-skip-link:focus { transform: translateY(0); }
+#landing-status { min-height: 1px; }
+
+@media (max-width: 960px) {
+  .site-header-inner { position: relative; }
+  .mobile-menu-toggle { display: inline-flex; align-items: center; }
+  .site-nav,
+  .site-nav[hidden] { display: none; }
+  .site-nav.is-open {
+    display: flex;
+    flex: 1 0 100%;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background: var(--bg-panel);
+  }
+  .site-nav.is-open .nav-link {
+    display: block;
+    min-height: 42px;
+    padding: 10px 12px;
+    border-radius: 8px;
+  }
+  .site-nav.is-open .nav-link:hover,
+  .site-nav.is-open .nav-link:focus-visible {
+    background: var(--accent-soft);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-page .banner-frame,
+  .landing-page .content-shell {
+    animation: prism-site-arrive 420ms ease both;
+  }
+  .landing-page .content-shell:nth-of-type(2) { animation-delay: 45ms; }
+  .landing-page .content-shell:nth-of-type(3) { animation-delay: 90ms; }
+  .landing-page .content-shell:nth-of-type(4) { animation-delay: 135ms; }
+  @keyframes prism-site-arrive {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -18,7 +18,7 @@ A Windows research and writing workspace for Markdown, LaTeX, and AI.
 
 Prism AI brings research organization and academic writing into one Windows-first workflow. Use **Prism Chat** to organize projects and research notes, then use **Prism Studio** to develop LaTeX papers and presentations. Choose local AI with Ollama or configure a supported cloud provider with your own API key.
 
-[Latest Windows release](https://github.com/prismai-labs/Prism-Ai/releases/latest) · [Browser workspace](https://prismai-labs.github.io/Prism-Ai/) · [Installation guide](docs/installation.md) · [Handbook](docs/README.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/prismai-labs/Prism-Ai/issues)
+[Latest Windows release](https://github.com/prismai-labs/Prism-Ai/releases/latest) · [Interactive browser demo](https://prismai-labs.github.io/Prism-Ai/browser-demo.html) · [Chat + Studio preview](https://prismai-labs.github.io/Prism-Ai/workspace.html) · [Installation guide](docs/installation.md) · [Handbook](docs/README.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/prismai-labs/Prism-Ai/issues)
 
 ## Get Prism AI for Windows
 
@@ -85,16 +85,18 @@ Prism does not provide cloud API keys. Review provider terms before sending priv
 
 ## Try the browser workspace
 
-[Open the Prism AI browser workspace](https://prismai-labs.github.io/Prism-Ai/)
+[Open the Prism AI interactive browser demo](https://prismai-labs.github.io/Prism-Ai/browser-demo.html)
 
-Explore projects, conversations, tasks, Markdown drafts, and the interface without installing the Windows applications or creating an account. The browser workspace can also connect directly to an Ollama server running on your computer for live model responses.
+Explore projects, conversations, tasks, Perspectives, Markdown drafts, and the interactive interface without installing the Windows applications or creating an account. The separate [Chat + Studio preview](https://prismai-labs.github.io/Prism-Ai/workspace.html) demonstrates a different mock browser UI. The browser workspace can also connect directly to an Ollama server running on your computer for live model responses.
 
 A few important distinctions:
 
-- Without an active Ollama connection, the workspace uses clearly labeled sample responses and fictional sample source cards.
-- The browser workspace does not include live web search, source retrieval, citation verification, or cloud AI providers.
+- Without an active Ollama connection, the interactive demo uses clearly labeled sample responses and fictional source cards.
+- The interactive demo does not include live web search, source retrieval, citation verification, or cloud AI providers.
+- The separate Chat + Studio preview uses simulated sign-in and browser-local data, not production accounts or cloud synchronization. Its default AI, database, and PDF/compiler behaviors are mock implementations.
+- Optional provider calls from the Chat + Studio preview send the prompt and supplied API key directly from the browser to the endpoint you configure. Do not use a key you cannot expose to same-origin browser JavaScript.
 - Projects and drafts are saved in your browser's local storage. When live AI is connected, prompts and recent conversation context are sent directly to the Ollama server address you configure.
-- The browser workspace is a companion preview. It does not replace Prism Chat or Prism Studio.
+- Both browser experiences are previews. The Chat + Studio preview uses mock authentication and browser-local demo storage; neither browser preview replaces the packaged Prism Chat or Prism Studio applications.
 
 Read the [browser workspace guide](docs/browser-demo.md) for connection instructions, privacy details, and limitations.
 
