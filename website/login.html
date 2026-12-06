@@ -167,32 +167,32 @@
   </main>
 
   <!-- OAuth Account Picker Modal -->
-  <div id="oauth-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="oauth-modal-title" hidden>
+  <div id="sso-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="sso-modal-title" hidden>
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <span class="eyebrow-tag" id="oauth-modal-eyebrow">OAUTH PLATFORM CONNECT</span>
-          <h2 class="modal-title" id="oauth-modal-title">Continue with Google</h2>
+          <span class="eyebrow-tag" id="sso-modal-eyebrow">OAUTH PLATFORM CONNECT</span>
+          <h2 class="modal-title" id="sso-modal-title">Continue with Google</h2>
         </div>
-        <button type="button" class="icon-btn" id="close-oauth-modal" aria-label="Close modal">✕</button>
+        <button type="button" class="icon-btn" id="close-sso-modal" aria-label="Close modal">✕</button>
       </div>
 
       <p class="modal-desc">
         Pick a fake platform account below or enter any email to simulate signing in / registering before live OAuth Client IDs are added in <code>js/api-connections.js</code>.
       </p>
 
-      <div id="oauth-accounts-list" class="oauth-accounts-list"></div>
+      <div id="sso-accounts-list" class="sso-accounts-list"></div>
 
       <div class="auth-separator"><span>or enter another account</span></div>
 
-      <form id="oauth-custom-form" class="auth-form">
+      <form id="sso-custom-form" class="auth-form">
         <div class="field-group">
-          <label for="oauth-custom-name">Display Name</label>
-          <input id="oauth-custom-name" type="text" placeholder="Taylor Reed" required />
+          <label for="sso-custom-name">Display Name</label>
+          <input id="sso-custom-name" type="text" placeholder="Taylor Reed" required />
         </div>
         <div class="field-group">
-          <label for="oauth-custom-email">Platform Email</label>
-          <input id="oauth-custom-email" type="email" placeholder="taylor@gmail.com" required />
+          <label for="sso-custom-email">Platform Email</label>
+          <input id="sso-custom-email" type="email" placeholder="taylor@gmail.com" required />
         </div>
         <button type="submit" class="btn-lavender btn-full">Authorize &amp; Open Workspace</button>
       </form>
