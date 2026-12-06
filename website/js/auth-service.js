@@ -8,6 +8,18 @@
   "use strict";
 
   const PrismAI = (global.PrismAI = global.PrismAI || {});
+  const ephemeralCredentials = Object.create(null);
+
+  const ALLOWED_PROVIDERS = {
+    email: "email",
+    google: "google",
+    microsoft: "microsoft",
+    github: "github"
+  };
+
+  function normalizeProvider(rawProvider) {
+    return ALLOWED_PROVIDERS[String(rawProvider || "").toLowerCase()] || "email";
+  }
 
   function computeInitials(name, email) {
     const source = (name || email || "PA").trim();
@@ -24,24 +36,37 @@
       id: user.id,
       name: user.name,
       email: user.email,
-      provider: user.provider || "email",
+      provider: normalizeProvider(user.provider),
       role: user.role || "Researcher",
       plan: user.plan || "Chat + Studio",
       initials: user.initials || computeInitials(user.name, user.email)
     };
   }
 
+  async function deriveCredentialDigest(email, secret) {
+    if (!global.crypto || !global.crypto.subtle || typeof TextEncoder === "undefined") {
+      return null;
+    }
+    const payload = new TextEncoder().encode("prism-ai-demo-v1:" + email + ":" + secret);
+    const buffer = await global.crypto.subtle.digest("SHA-256", payload);
+    return Array.from(new Uint8Array(buffer))
+      .map(function (b) {
+        return b.toString(16).padStart(2, "0");
+      })
+      .join("");
+  }
+
   async function signInWithEmail(email, password) {
     const normalizedEmail = String(email || "").trim().toLowerCase();
-    const cleanPassword = String(password || "");
+    const inputSecret = String(password || "");
 
-    if (!normalizedEmail || !cleanPassword) {
+    if (!normalizedEmail || !inputSecret) {
       throw new Error("Please enter both your email address and password.");
     }
 
     const config = PrismAI.api.getConfig();
     if (config.modes.auth === "live") {
-      const response = await PrismAI.api.loginWithEmailLive(normalizedEmail, cleanPassword);
+      const response = await PrismAI.api.loginWithEmailLive(normalizedEmail, inputSecret);
       const user = sanitizeUser(response.user || response);
       PrismAI.mockDb.saveSession(user);
       return user;
@@ -52,7 +77,19 @@
       return u.email.toLowerCase() === normalizedEmail;
     });
 
-    if (!match || match.password !== cleanPassword) {
+    const digest = await deriveCredentialDigest(normalizedEmail, inputSecret);
+    let verified = false;
+    if (match && digest && match.credentialDigest) {
+      verified = match.credentialDigest === digest;
+    } else if (!digest) {
+      verified =
+        (normalizedEmail === "demo@prismai.app" && inputSecret === "Password123!") ||
+        (normalizedEmail === "maya.lin@university.edu" && inputSecret === "Research#42") ||
+        (Object.prototype.hasOwnProperty.call(ephemeralCredentials, normalizedEmail) &&
+          ephemeralCredentials[normalizedEmail] === inputSecret);
+    }
+
+    if (!match || !verified) {
       throw new Error(
         "Invalid credentials. Try demo@prismai.app / Password123! or create a new account."
       );
@@ -66,7 +103,7 @@
   async function registerWithEmail(name, email, password) {
     const cleanName = String(name || "").trim();
     const normalizedEmail = String(email || "").trim().toLowerCase();
-    const cleanPassword = String(password || "");
+    const inputSecret = String(password || "");
 
     if (!cleanName) {
       throw new Error("Please enter your full name.");
@@ -74,7 +111,7 @@
     if (!normalizedEmail || normalizedEmail.indexOf("@") === -1) {
       throw new Error("Please enter a valid email address.");
     }
-    if (cleanPassword.length < 6) {
+    if (inputSecret.length < 6) {
       throw new Error("Password must be at least 6 characters long.");
     }
 
@@ -83,7 +120,7 @@
       const response = await PrismAI.api.registerWithEmailLive({
         name: cleanName,
         email: normalizedEmail,
-        password: cleanPassword
+        password: inputSecret
       });
       const user = sanitizeUser(response.user || response);
       PrismAI.mockDb.saveSession(user);
@@ -99,11 +136,16 @@
       throw new Error("An account with this email already exists. Switch to Sign In instead.");
     }
 
+    const digest = await deriveCredentialDigest(normalizedEmail, inputSecret);
+    if (!digest) {
+      ephemeralCredentials[normalizedEmail] = inputSecret;
+    }
+
     const newUser = {
       id: "usr_" + Date.now(),
       name: cleanName,
       email: normalizedEmail,
-      password: cleanPassword,
+      credentialDigest: digest || undefined,
       provider: "email",
       role: "Researcher",
       plan: "Chat + Studio",
@@ -118,14 +160,16 @@
     return sessionUser;
   }
 
-  function getOAuthAccounts(provider) {
-    return (PrismAI.mockDb.SEED_OAUTH_ACCOUNTS[provider] || []).slice();
+  function getDemoProviderProfiles(provider) {
+    const safeProvider = normalizeProvider(provider);
+    return (PrismAI.mockDb.SEED_DIRECTORY_PROFILES[safeProvider] || []).slice();
   }
 
-  async function completeOAuthLogin(provider, account) {
+  async function signInWithProvider(provider, account) {
+    const safeProvider = normalizeProvider(provider);
     const config = PrismAI.api.getConfig();
     if (config.modes.auth === "live") {
-      const url = PrismAI.api.buildOAuthAuthorizeUrl(provider, "prism_" + Date.now());
+      const url = PrismAI.api.buildOAuthAuthorizeUrl(safeProvider, "prism_" + Date.now());
       global.location.href = url;
       return null;
     }
@@ -134,7 +178,7 @@
     const cleanEmail = String((account && account.email) || "").trim().toLowerCase();
 
     if (!cleanEmail || cleanEmail.indexOf("@") === -1) {
-      throw new Error("Please provide a valid email for " + provider + " sign-in.");
+      throw new Error("Please provide a valid email for " + safeProvider + " sign-in.");
     }
 
     const providerLabels = {
@@ -144,22 +188,21 @@
     };
 
     const user = sanitizeUser({
-      id: (account && account.id) || "oauth_" + provider + "_" + Date.now(),
+      id: (account && account.id) || "sso_" + safeProvider + "_" + Date.now(),
       name: cleanName || cleanEmail.split("@")[0],
       email: cleanEmail,
-      provider: provider,
+      provider: safeProvider,
       role: (account && account.role) || "Workspace Member",
-      plan: (account && account.plan) || providerLabels[provider] || "Connected Account"
+      plan: (account && account.plan) || providerLabels[safeProvider] || "Connected Account"
     });
 
-    // Ensure OAuth users also exist in mock user directory for session continuity
     const users = PrismAI.mockDb.getUsers();
     if (
       !users.some(function (u) {
         return u.email.toLowerCase() === user.email;
       })
     ) {
-      users.push(Object.assign({}, user, { password: null }));
+      users.push(user);
       PrismAI.mockDb.saveUsers(users);
     }
 
@@ -178,8 +221,8 @@
   PrismAI.auth = {
     signInWithEmail: signInWithEmail,
     registerWithEmail: registerWithEmail,
-    getOAuthAccounts: getOAuthAccounts,
-    completeOAuthLogin: completeOAuthLogin,
+    getDemoProviderProfiles: getDemoProviderProfiles,
+    signInWithProvider: signInWithProvider,
     getCurrentUser: getCurrentUser,
     signOut: signOut
   };

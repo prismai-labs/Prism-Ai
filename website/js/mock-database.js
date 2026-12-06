@@ -27,7 +27,7 @@
       id: "usr_demo_01",
       name: "Alex Mercer",
       email: "demo@prismai.app",
-      password: "Password123!",
+      credentialDigest: "02f2c92761c48641b11401dcd760c1d4aa874c86079bc617ee2699bfb0fd4a91",
       provider: "email",
       role: "Researcher",
       plan: "Chat + Studio",
@@ -37,7 +37,7 @@
       id: "usr_maya_02",
       name: "Maya Lin",
       email: "maya.lin@university.edu",
-      password: "Research#42",
+      credentialDigest: "520ee4d7d720f4a11badf9e0e5e8845454e9bd9c74aac4da6e925aba096f0d26",
       provider: "email",
       role: "Graduate Fellow",
       plan: "Chat + Studio",
@@ -48,7 +48,7 @@
   /**
    * Simulated OAuth accounts for Google, Microsoft, and GitHub login/register.
    */
-  const SEED_OAUTH_ACCOUNTS = {
+  const SEED_DIRECTORY_PROFILES = {
     google: [
       {
         id: "oauth_google_01",
@@ -248,9 +248,36 @@
     }
   }
 
+  const PROVIDER_ALLOWLIST = {
+    email: "email",
+    google: "google",
+    microsoft: "microsoft",
+    github: "github"
+  };
+
+  function toStoredProfile(user) {
+    if (!user) return null;
+    const providerKey = String(user.provider || "").toLowerCase();
+    return {
+      id: String(user.id || ""),
+      name: String(user.name || ""),
+      email: String(user.email || ""),
+      provider: PROVIDER_ALLOWLIST[providerKey] || "email",
+      role: String(user.role || "Researcher"),
+      plan: String(user.plan || "Chat + Studio"),
+      initials: String(user.initials || "PA")
+    };
+  }
+
   function getUsers() {
     const stored = safeParse(global.localStorage && global.localStorage.getItem(STORAGE_KEYS.USERS), null);
-    if (Array.isArray(stored) && stored.length > 0) {
+    if (
+      Array.isArray(stored) &&
+      stored.length > 0 &&
+      stored.some(function (u) {
+        return Boolean(u && typeof u.credentialDigest === "string");
+      })
+    ) {
       return stored;
     }
     saveUsers(SEED_USERS);
@@ -260,7 +287,14 @@
   function saveUsers(users) {
     try {
       if (global.localStorage) {
-        global.localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+        const sanitized = (Array.isArray(users) ? users : []).map(function (u) {
+          const entry = toStoredProfile(u);
+          if (u && typeof u.credentialDigest === "string" && u.credentialDigest) {
+            entry.credentialDigest = u.credentialDigest;
+          }
+          return entry;
+        });
+        global.localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(sanitized));
       }
     } catch (_err) {
       // Ignore storage quota / private mode failures
@@ -275,7 +309,7 @@
     try {
       if (global.localStorage) {
         if (user) {
-          global.localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(user));
+          global.localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(toStoredProfile(user)));
         } else {
           global.localStorage.removeItem(STORAGE_KEYS.SESSION);
         }
@@ -309,7 +343,7 @@
 
   PrismAI.mockDb = {
     SEED_USERS: SEED_USERS,
-    SEED_OAUTH_ACCOUNTS: SEED_OAUTH_ACCOUNTS,
+    SEED_DIRECTORY_PROFILES: SEED_DIRECTORY_PROFILES,
     getUsers: getUsers,
     saveUsers: saveUsers,
     getSession: getSession,

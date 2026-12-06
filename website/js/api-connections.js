@@ -204,26 +204,44 @@
     return (data.message && data.message.content) || data.response || "";
   }
 
+  function parseHttpsUrl(rawUrl) {
+    try {
+      const parsed = new URL(String(rawUrl || "").trim());
+      return parsed.protocol === "https:" ? parsed : null;
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  function isAllowedHost(hostname, rootDomain) {
+    const host = String(hostname || "").toLowerCase();
+    return host === rootDomain || host.endsWith("." + rootDomain);
+  }
+
   async function sendToCloud(aiSettings, messages) {
     if (!aiSettings.cloudUrl) {
       throw new Error("Cloud AI mode selected, but no endpoint URL is configured.");
     }
 
     const provider = aiSettings.cloudProvider || "openai";
+    const parsedCloudUrl = parseHttpsUrl(aiSettings.cloudUrl);
 
-    // Google Gemini REST format (if user puts generativelanguage.googleapis.com URL)
-    if (provider === "gemini" && aiSettings.cloudUrl.indexOf("generativelanguage.googleapis.com") !== -1) {
-      const urlWithKey =
-        aiSettings.cloudApiKey && aiSettings.cloudUrl.indexOf("key=") === -1
-          ? aiSettings.cloudUrl + (aiSettings.cloudUrl.indexOf("?") === -1 ? "?" : "&") + "key=" + encodeURIComponent(aiSettings.cloudApiKey)
-          : aiSettings.cloudUrl;
+    // Google Gemini REST format (only when URL host is strictly generativelanguage.googleapis.com over HTTPS)
+    if (
+      provider === "gemini" &&
+      parsedCloudUrl &&
+      parsedCloudUrl.hostname.toLowerCase() === "generativelanguage.googleapis.com"
+    ) {
+      if (aiSettings.cloudApiKey && !parsedCloudUrl.searchParams.has("key")) {
+        parsedCloudUrl.searchParams.set("key", aiSettings.cloudApiKey);
+      }
       const promptText = messages
         .map(function (m) {
           return m.role.toUpperCase() + ": " + m.content;
         })
         .join("\n\n");
 
-      const res = await fetch(urlWithKey, {
+      const res = await fetch(parsedCloudUrl.toString(), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -248,7 +266,7 @@
     // OpenAI-compatible / Anthropic-proxy / custom JSON endpoint
     const headers = { "Content-Type": "application/json" };
     if (aiSettings.cloudApiKey) {
-      if (provider === "anthropic" && aiSettings.cloudUrl.indexOf("anthropic.com") !== -1) {
+      if (provider === "anthropic" && parsedCloudUrl && isAllowedHost(parsedCloudUrl.hostname, "anthropic.com")) {
         headers["x-api-key"] = aiSettings.cloudApiKey;
         headers["anthropic-version"] = "2023-06-01";
       } else {

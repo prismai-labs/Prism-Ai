@@ -11,7 +11,7 @@
 
   const state = {
     authTab: "signin",
-    activeOAuthProvider: "google"
+    selectedProvider: "google"
   };
 
   function $(id) {
@@ -59,8 +59,8 @@
     global.location.href = "workspace.html";
   }
 
-  function openOAuthModal(provider) {
-    state.activeOAuthProvider = provider;
+  function openProviderModal(provider) {
+    state.selectedProvider = provider;
     const labels = {
       google: "Google",
       microsoft: "Microsoft",
@@ -71,7 +71,7 @@
     $("oauth-modal-eyebrow").textContent = label.toUpperCase() + " OAUTH CONNECT";
     $("oauth-modal-title").textContent = "Continue with " + label;
 
-    const accounts = PrismAI.auth.getOAuthAccounts(provider);
+    const accounts = PrismAI.auth.getDemoProviderProfiles(provider);
     const listEl = $("oauth-accounts-list");
     listEl.innerHTML = "";
 
@@ -98,7 +98,7 @@
         "</span>";
 
       btn.addEventListener("click", async function () {
-        const user = await PrismAI.auth.completeOAuthLogin(provider, acc);
+        const user = await PrismAI.auth.signInWithProvider(provider, acc);
         if (user) {
           redirectToWorkspace();
         }
@@ -178,9 +178,9 @@
       }
     });
 
-    document.querySelectorAll("[data-oauth-provider]").forEach(function (btn) {
+    document.querySelectorAll("[data-sso-provider]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        openOAuthModal(btn.dataset.oauthProvider);
+        openProviderModal(btn.dataset.ssoProvider);
       });
     });
 
@@ -197,7 +197,7 @@
     $("oauth-custom-form").addEventListener("submit", async function (e) {
       e.preventDefault();
       try {
-        const user = await PrismAI.auth.completeOAuthLogin(state.activeOAuthProvider, {
+        const user = await PrismAI.auth.signInWithProvider(state.selectedProvider, {
           name: $("oauth-custom-name").value,
           email: $("oauth-custom-email").value
         });
