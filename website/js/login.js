@@ -68,11 +68,11 @@
     };
     const label = labels[provider] || provider;
 
-    $("oauth-modal-eyebrow").textContent = label.toUpperCase() + " OAUTH CONNECT";
-    $("oauth-modal-title").textContent = "Continue with " + label;
+    $("sso-modal-eyebrow").textContent = label.toUpperCase() + " OAUTH CONNECT";
+    $("sso-modal-title").textContent = "Continue with " + label;
 
     const accounts = PrismAI.auth.getDemoProviderProfiles(provider);
-    const listEl = $("oauth-accounts-list");
+    const listEl = $("sso-accounts-list");
     listEl.innerHTML = "";
 
     accounts.forEach(function (acc) {
@@ -107,16 +107,16 @@
       listEl.appendChild(btn);
     });
 
-    $("oauth-custom-name").value = "";
-    $("oauth-custom-email").value = "";
-    $("oauth-custom-email").placeholder =
+    $("sso-custom-name").value = "";
+    $("sso-custom-email").value = "";
+    $("sso-custom-email").placeholder =
       provider === "microsoft"
         ? "name@outlook.com"
         : provider === "github"
         ? "handle@users.noreply.github.com"
         : "name@gmail.com";
 
-    $("oauth-modal").hidden = false;
+    $("sso-modal").hidden = false;
   }
 
   function initLogin() {
@@ -184,22 +184,22 @@
       });
     });
 
-    $("close-oauth-modal").addEventListener("click", function () {
-      $("oauth-modal").hidden = true;
+    $("close-sso-modal").addEventListener("click", function () {
+      $("sso-modal").hidden = true;
     });
 
-    $("oauth-modal").addEventListener("click", function (e) {
-      if (e.target === $("oauth-modal")) {
-        $("oauth-modal").hidden = true;
+    $("sso-modal").addEventListener("click", function (e) {
+      if (e.target === $("sso-modal")) {
+        $("sso-modal").hidden = true;
       }
     });
 
-    $("oauth-custom-form").addEventListener("submit", async function (e) {
+    $("sso-custom-form").addEventListener("submit", async function (e) {
       e.preventDefault();
       try {
         const user = await PrismAI.auth.signInWithProvider(state.selectedProvider, {
-          name: $("oauth-custom-name").value,
-          email: $("oauth-custom-email").value
+          name: $("sso-custom-name").value,
+          email: $("sso-custom-email").value
         });
         if (user) {
           redirectToWorkspace();
