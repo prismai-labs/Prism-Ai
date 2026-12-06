@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f0e15" />
+  <title>Workspace — Prism AI (Chat + Studio)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="workspace-page">
+  <div id="workspace-view" class="workspace-view">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="workspace-sidebar" class="sidebar" aria-label="Workspace Navigation">
+      <div class="sidebar-top">
+        <a href="index.html" class="brand-lockup brand-link">
+          <svg class="prism-mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+            <rect x="1" y="1" width="30" height="30" rx="8" fill="#16151e" stroke="#393248" stroke-width="1.5" />
+            <polygon points="16,6 25,23 7,23" fill="none" stroke="#9d86ff" stroke-width="1.75" stroke-linejoin="round" />
+            <line x1="16" y1="6" x2="16" y2="23" stroke="#ece9f5" stroke-width="1.2" opacity="0.85" />
+            <circle cx="16" cy="17" r="2" fill="#9d86ff" />
+          </svg>
+          <span class="brand-wordmark">Prism</span>
+          <span class="brand-eyebrow">AI</span>
+        </a>
+
+        <button type="button" class="icon-btn mobile-only" id="close-sidebar-btn" aria-label="Close sidebar">
+          ✕
+        </button>
+      </div>
+
+      <button type="button" class="btn-lavender btn-full new-chat-btn" id="new-chat-btn">
+        + New Research Chat
+      </button>
+
+      <!-- Workspace Mode Switcher: Prism Chat vs Prism Studio -->
+      <div class="sidebar-section">
+        <div class="sidebar-label">WORKSPACE MODE</div>
+        <div class="mode-switcher">
+          <button type="button" class="mode-btn active" id="mode-chat-btn" data-mode="chat">
+            <span class="mode-eyebrow">RESEARCH</span>
+            <span class="mode-title">Prism Chat</span>
+          </button>
+          <button type="button" class="mode-btn" id="mode-studio-btn" data-mode="studio">
+            <span class="mode-eyebrow">WRITING</span>
+            <span class="mode-title">Prism Studio</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Projects List -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-header">
+          <span class="sidebar-label">PROJECTS</span>
+          <button type="button" class="link-btn" id="add-project-btn">+ New</button>
+        </div>
+        <div id="projects-list" class="nav-list"></div>
+      </div>
+
+      <!-- Conversations History -->
+      <div class="sidebar-section sidebar-scroll">
+        <div class="sidebar-label">RECENT CONVERSATIONS</div>
+        <div id="conversations-list" class="nav-list"></div>
+      </div>
+
+      <!-- Bottom Utilities & User Account -->
+      <div class="sidebar-footer">
+        <div class="sidebar-utility-row">
+          <button type="button" class="utility-btn" id="open-api-modal-btn">
+            <span class="status-dot" id="sidebar-api-dot"></span>
+            <span>API Connections</span>
+          </button>
+          <a href="index.html" class="utility-btn" style="text-decoration:none;">
+            <span>Home</span>
+          </a>
+        </div>
+
+        <div class="user-card">
+          <div class="user-avatar" id="user-avatar-initials">GP</div>
+          <div class="user-meta">
+            <div class="user-name" id="user-display-name">Guest Preview</div>
+            <div class="user-sub">
+              <span class="provider-badge" id="user-provider-badge">Guest</span>
+              <span class="user-email-text" id="user-display-email">Local browser session</span>
+            </div>
+          </div>
+          <button type="button" class="icon-btn" id="account-action-btn" title="Sign in or sign out" aria-label="Sign in or sign out">
+            ↪
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Stage -->
+    <div class="main-stage">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-only" id="open-sidebar-btn" aria-label="Open menu">
+            ☰
+          </button>
+          <span class="topbar-breadcrumb" id="topbar-breadcrumb">Prism / Literature Synthesis</span>
+        </div>
+
+        <div class="topbar-right">
+          <label class="sr-only" for="model-select">Active Mode Display</label>
+          <select id="model-select" class="model-select">
+            <option value="prism-sample-mode">Sample Mode (Preview)</option>
+            <option value="ollama-local">Ollama Local Server</option>
+            <option value="cloud-byok">Cloud BYOK Endpoint</option>
+          </select>
+
+          <button type="button" class="btn-outline btn-sm" id="toggle-notes-btn">
+            Markdown Notes
+          </button>
+
+          <button type="button" class="status-pill status-pill-btn" id="topbar-api-pill">
+            Sample Mode
+          </button>
+        </div>
+      </header>
+
+      <!-- ================================================================
+           MODE A: PRISM CHAT (RESEARCH, CONVERSATIONS, SOURCE CARDS & NOTES)
+           ================================================================ -->
+      <section id="chat-mode-panel" class="chat-mode-panel">
+        <div class="chat-primary-col">
+          <div id="chat-scroll-area" class="chat-scroll-area">
+            <div id="chat-welcome" class="chat-welcome">
+              <svg class="welcome-prism-graphic" viewBox="0 0 88 88" width="76" height="76" aria-hidden="true">
+                <rect x="2" y="2" width="84" height="84" rx="18" fill="#16151e" stroke="#2a2837" stroke-width="1.5" />
+                <polygon points="44,18 68,62 20,62" fill="#1d1b27" stroke="#9d86ff" stroke-width="2" stroke-linejoin="round" />
+                <line x1="44" y1="18" x2="44" y2="62" stroke="#ece9f5" stroke-width="1.4" opacity="0.85" />
+                <line x1="30" y1="46" x2="58" y2="46" stroke="#393248" stroke-width="1.4" />
+                <circle cx="44" cy="46" r="3.5" fill="#9d86ff" />
+              </svg>
+              <span class="eyebrow-tag">PRISM CHAT · COMPANION BROWSER WORKSPACE</span>
+              <h1 class="welcome-heading">From the first question to the final draft.</h1>
+              <p class="welcome-copy">
+                Without an active Ollama or Cloud endpoint, responses use clearly labeled sample output and fictional sample source cards. Always verify claims against original sources.
+              </p>
+
+              <div class="starter-grid">
+                <button type="button" class="starter-card" data-prompt="Synthesize the core research questions, methodology tradeoffs, and open gaps for my current project in structured Markdown.">
+                  <span class="eyebrow-tag">RESEARCH</span>
+                  <span class="starter-title">Synthesize Literature</span>
+                  <span class="starter-sub">Organize claims, evidence, and Markdown notes.</span>
+                </button>
+                <button type="button" class="starter-card" data-prompt="Create a clean Markdown note outline with headings, key definitions, and action items.">
+                  <span class="eyebrow-tag">MARKDOWN</span>
+                  <span class="starter-title">Draft Project Notes</span>
+                  <span class="starter-sub">Structure research material into reusable notes.</span>
+                </button>
+                <button type="button" class="starter-card" data-prompt="Write a LaTeX introduction and governing equation block suitable for an academic manuscript.">
+                  <span class="eyebrow-tag">LATEX DRAFT</span>
+                  <span class="starter-title">Prepare LaTeX Section</span>
+                  <span class="starter-sub">Move drafts smoothly into Prism Studio.</span>
+                </button>
+                <button type="button" class="starter-card" data-prompt="Explain how to configure Ollama local inference or separate Cloud API keys for Prism Chat and Prism Studio.">
+                  <span class="eyebrow-tag">OLLAMA / API</span>
+                  <span class="starter-title">Configure Ollama &amp; Keys</span>
+                  <span class="starter-sub">Separate AI settings per application.</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="messages-feed" class="messages-feed"></div>
+          </div>
+
+          <div class="composer-dock">
+            <form id="chat-form" class="composer-box">
+              <textarea
+                id="chat-input"
+                rows="1"
+                placeholder="Ask Prism Chat a research question, structure Markdown notes, or prepare LaTeX..."
+                aria-label="Message Prism Chat"
+              ></textarea>
+              <div class="composer-toolbar">
+                <div class="composer-meta">
+                  <span class="composer-project-chip" id="composer-project-chip">Project: Literature Synthesis</span>
+                  <span class="composer-hint">Saved in browser localStorage · Verify AI output</span>
+                </div>
+                <button type="submit" class="btn-lavender send-btn" id="send-chat-btn" aria-label="Send message">
+                  Send ↑
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Collapsible Markdown Notes & Sample Source Cards Drawer -->
+        <aside id="notes-drawer" class="notes-drawer" aria-label="Project Markdown Notes">
+          <div class="notes-header">
+            <div>
+              <span class="eyebrow-tag">MARKDOWN NOTES</span>
+              <h3 class="notes-project-title" id="notes-project-title">Literature Synthesis</h3>
+            </div>
+            <div class="notes-actions">
+              <button type="button" class="btn-outline btn-xs" id="download-md-btn">Download .md</button>
+              <button type="button" class="icon-btn" id="close-notes-btn" aria-label="Close notes">✕</button>
+            </div>
+          </div>
+          <textarea
+            id="notes-textarea"
+            class="notes-textarea"
+            placeholder="# Research Notes&#10;Write Markdown notes for this project..."
+            aria-label="Project Markdown notes editor"
+          ></textarea>
+          <div class="sample-sources-box" id="sample-sources-box">
+            <span class="eyebrow-tag">SAMPLE SOURCE CARDS (FICTIONAL DEMO)</span>
+            <div class="sample-source-item">
+              <strong>Mercer &amp; Lin (2026) · Sample Card</strong>
+              <span>Structured Markdown-to-LaTeX Research Synthesis</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           MODE B: PRISM STUDIO (LATEX DOCUMENTS, BIBTEX & TECTONIC PDF FLOW)
+           ================================================================ -->
+      <section id="studio-mode-panel" class="studio-mode-panel" hidden>
+        <div class="studio-mobile-tabs" role="tablist">
+          <button type="button" class="studio-mob-tab active" data-studio-tab="editor">LaTeX Editor</button>
+          <button type="button" class="studio-mob-tab" data-studio-tab="preview">PDF Preview</button>
+          <button type="button" class="studio-mob-tab" data-studio-tab="references">References</button>
+        </div>
+
+        <div class="studio-toolbar">
+          <div class="studio-title-group">
+            <span class="eyebrow-tag">PRISM STUDIO · LATEX + TECTONIC WORKFLOW</span>
+            <input id="studio-doc-title" class="studio-title-input" type="text" aria-label="Document Title" />
+          </div>
+
+          <div class="studio-actions">
+            <button type="button" class="btn-outline btn-xs" data-snippet="section">+ Section</button>
+            <button type="button" class="btn-outline btn-xs" data-snippet="equation">+ Equation</button>
+            <button type="button" class="btn-outline btn-xs" data-snippet="cite">+ Cite</button>
+            <button type="button" class="btn-outline btn-xs" id="export-tex-btn">Export .tex</button>
+            <button type="button" class="btn-lavender btn-xs" id="print-pdf-btn">Compile / Print PDF</button>
+          </div>
+        </div>
+
+        <form id="studio-ai-form" class="studio-ai-bar">
+          <input
+            id="studio-ai-input"
+            type="text"
+            placeholder="Ask Prism Studio AI to propose a LaTeX section, equation, or presentation block..."
+            aria-label="Studio AI writing instruction"
+          />
+          <button type="submit" class="btn-lavender btn-sm" id="studio-ai-btn">Propose Edit</button>
+        </form>
+
+        <div class="studio-split">
+          <div class="studio-pane studio-editor-pane active" data-pane="editor">
+            <div class="studio-meta-fields">
+              <div class="field-group">
+                <label for="studio-doc-author">Author</label>
+                <input id="studio-doc-author" type="text" />
+              </div>
+              <div class="field-group">
+                <label for="studio-doc-abstract">Abstract</label>
+                <textarea id="studio-doc-abstract" rows="3"></textarea>
+              </div>
+            </div>
+
+            <label class="studio-code-label" for="studio-latex-editor">LaTeX Body</label>
+            <textarea id="studio-latex-editor" class="studio-latex-editor" spellcheck="false"></textarea>
+          </div>
+
+          <div class="studio-pane studio-preview-pane" data-pane="preview">
+            <div class="studio-right-tabs">
+              <button type="button" class="right-tab active" data-right-view="pdf">Formatted PDF Preview</button>
+              <button type="button" class="right-tab" data-right-view="refs">BibTeX References (<span id="ref-count-badge">2</span>)</button>
+            </div>
+
+            <div id="studio-pdf-preview" class="studio-pdf-sheet"></div>
+
+            <div id="studio-references-panel" class="studio-references-panel" hidden>
+              <form id="add-ref-form" class="add-ref-form">
+                <input id="ref-key" type="text" placeholder="Cite key (e.g. smith2026)" required />
+                <input id="ref-authors" type="text" placeholder="Authors (e.g. Smith, J.)" required />
+                <input id="ref-year" type="text" placeholder="Year" required />
+                <input id="ref-title" type="text" placeholder="Paper or book title" required />
+                <button type="submit" class="btn-lavender btn-sm">Add Reference</button>
+              </form>
+              <div id="references-list" class="references-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       API CONNECTIONS MODAL (SEPARATE CHAT & STUDIO AI SETTINGS + OLLAMA + BYOK)
+       ===================================================================== -->
+  <div id="api-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="api-modal-title" hidden>
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow-tag">INDEPENDENT APP SETTINGS · js/api-connections.js</span>
+          <h2 class="modal-title" id="api-modal-title">AI, Ollama &amp; API Connections</h2>
+        </div>
+        <button type="button" class="icon-btn" id="close-api-modal" aria-label="Close API modal">✕</button>
+      </div>
+
+      <p class="modal-desc">
+        Prism Chat and Prism Studio maintain <strong>separate AI settings</strong>. Configure local <strong>Ollama</strong>, your own <strong>Cloud API key</strong> (Gemini, Anthropic, OpenAI), or leave on <strong>Sample Mode</strong>. Permanent placeholders live in <code>js/api-connections.js</code>.
+      </p>
+
+      <div class="auth-tabs" role="tablist" aria-label="API Settings Tabs">
+        <button type="button" class="auth-tab active" data-api-tab="chat">Prism Chat AI</button>
+        <button type="button" class="auth-tab" data-api-tab="studio">Prism Studio AI</button>
+      </div>
+
+      <form id="api-runtime-form" class="auth-form">
+        <div class="api-form-row">
+          <div class="field-group">
+            <label for="api-app-mode">Provider Mode (<span id="api-target-label">Prism Chat</span>)</label>
+            <select id="api-app-mode">
+              <option value="mock">Sample Mode (Fictional demo responses)</option>
+              <option value="ollama">Local AI with Ollama</option>
+              <option value="cloud">Cloud AI (BYOK — Gemini / Anthropic / OpenAI)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="api-cloud-provider">Cloud Provider</label>
+            <select id="api-cloud-provider">
+              <option value="openai">OpenAI</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="anthropic">Anthropic</option>
+              <option value="custom">Custom Backend Proxy</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="api-form-row">
+          <div class="field-group">
+            <label for="api-ollama-url">Local Ollama URL</label>
+            <input id="api-ollama-url" type="url" placeholder="http://localhost:11434/api/chat" />
+          </div>
+          <div class="field-group">
+            <label for="api-ollama-model">Ollama Model</label>
+            <input id="api-ollama-model" type="text" placeholder="llama3.2" />
+          </div>
+        </div>
+
+        <div class="api-form-row">
+          <div class="field-group">
+            <label for="api-cloud-url">Cloud Endpoint URL</label>
+            <input id="api-cloud-url" type="url" placeholder="https://api.openai.com/v1/chat/completions" />
+          </div>
+          <div class="field-group">
+            <label for="api-cloud-model">Cloud Model Name</label>
+            <input id="api-cloud-model" type="text" placeholder="gpt-4o-mini" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="api-cloud-key">Your Cloud API Key (Session only — Prism does not provide keys)</label>
+          <input id="api-cloud-key" type="password" placeholder="Optional BYOK key for testing..." />
+        </div>
+
+        <div class="api-modal-actions">
+          <button type="button" class="btn-outline" id="reset-api-btn">Reset Both to Sample</button>
+          <button type="submit" class="btn-lavender">Save Settings for This App</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script defer src="js/api-connections.js"></script>
+  <script defer src="js/mock-database.js"></script>
+  <script defer src="js/auth-service.js"></script>
+  <script defer src="js/ai-service.js"></script>
+  <script defer src="js/workspace.js"></script>
+</body>
+</html>
