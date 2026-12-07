@@ -7,6 +7,7 @@ A Windows research and writing workspace for Markdown, LaTeX, and AI.
   <a href="https://github.com/prismai-labs/Prism-Ai/actions/workflows/ci.yml"><img alt="CI status" src="https://img.shields.io/github/actions/workflow/status/prismai-labs/Prism-Ai/ci.yml?branch=Main&label=CI"></a>
   <a href="https://www.instagram.com/prismhq.ai/"><img alt="Instagram" src="https://img.shields.io/badge/Instagram-%23E4405F.svg?style=flat-square&logo=Instagram&logoColor=white"></a>
   <a href="https://www.reddit.com/r/PrismAIApp/"><img alt="Reddit community" src="https://img.shields.io/badge/Reddit-%23FF4500.svg?style=flat-square&logo=reddit&logoColor=white"></a>
+  <a href="https://discord.com/invite/JhuUjdX73k"><img alt="Join the PRISM AI Discord" src="https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?style=flat-square&logo=discord&logoColor=white"></a>
   <a href="https://dev.to/prismaidev"><img alt="DEV Community" src="https://img.shields.io/badge/DEV.to-%230a0a0a.svg?style=flat-square&logo=devdotto&logoColor=white"></a>
 </p>
 
