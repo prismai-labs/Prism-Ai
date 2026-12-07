@@ -41,13 +41,17 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn("Response stopped.", source)
 
     def test_all_browser_entry_points_expose_ai_status_and_controls(self) -> None:
-        for relative in ("browser-demo.html", "docs/index.html"):
+        for relative in ("index.html", "docs/index.html"):
             with self.subTest(page=relative):
                 page = (ROOT / relative).read_text(encoding="utf-8")
                 self.assertIn('id="connectionBadge"', page)
-                self.assertIn('id="composerStatus"', page)
-                self.assertIn('id="cancelAI"', page)
                 self.assertIn('src=', page)
+        docs_page = (ROOT / "docs/index.html").read_text(encoding="utf-8")
+        self.assertIn('id="composerStatus"', docs_page)
+        self.assertIn('id="cancelAI"', docs_page)
+        home_page = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="demo-composer-status"', home_page)
+        self.assertIn('id="demo-stop-btn"', home_page)
 
     def test_browser_guide_explains_local_ai_privacy_and_cors(self) -> None:
         guide = (ROOT / "docs/browser-demo.md").read_text(encoding="utf-8")
@@ -116,7 +120,7 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn("reader.releaseLock()", source)
 
     def test_page_has_restrictive_csp_without_meta_frame_ancestors(self) -> None:
-        for relative in ("browser-demo.html", "docs/index.html"):
+        for relative in ("index.html", "browser-demo.html", "docs/index.html"):
             with self.subTest(page=relative):
                 page = (ROOT / relative).read_text(encoding="utf-8")
                 self.assertIn("Content-Security-Policy", page)
@@ -128,15 +132,17 @@ class BrowserAIContractTests(unittest.TestCase):
                 self.assertNotIn("frame-ancestors", page)
                 self.assertIn("strict-origin-when-cross-origin", page)
                 self.assertNotIn(' style="', page)
+        for relative in ("index.html", "docs/index.html"):
+            with self.subTest(composer=relative):
+                page = (ROOT / relative).read_text(encoding="utf-8")
                 self.assertIn('maxlength="10000"', page)
-                self.assertIn('aria-describedby="composerLimitHint"', page)
 
     def test_ipv6_loopback_is_normalized_to_a_csp_allowed_origin(self) -> None:
         source = (ROOT / "demo.js").read_text(encoding="utf-8")
         self.assertIn("parsed.hostname === '[::1]') parsed.hostname = 'localhost'", source)
 
     def test_external_new_tab_links_prevent_tabnabbing(self) -> None:
-        for relative in ("browser-demo.html", "docs/index.html"):
+        for relative in ("index.html", "docs/index.html"):
             with self.subTest(page=relative):
                 page = (ROOT / relative).read_text(encoding="utf-8")
                 links = re.findall(r"<a\b[^>]*target=\"_blank\"[^>]*>", page)
@@ -144,7 +150,7 @@ class BrowserAIContractTests(unittest.TestCase):
                 self.assertTrue(all('rel="noopener noreferrer"' in link for link in links))
 
     def test_inline_style_hashes_match_the_csp(self) -> None:
-        for relative in ("browser-demo.html", "docs/index.html"):
+        for relative in ("docs/index.html",):
             with self.subTest(page=relative):
                 page = (ROOT / relative).read_text(encoding="utf-8")
                 policy = re.search(r"style-src ([^;]+)", page)
@@ -285,7 +291,8 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn("https://github.com/prismai-labs/Prism-Ai/security/advisories/new", security_page)
         for href in re.findall(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>', not_found, re.DOTALL):
             if href.startswith("/Prism-Ai/"):
-                self.assertTrue((ROOT / href[len("/Prism-Ai/"):]).is_file(), href)
+                target_rel = href[len("/Prism-Ai/"):].split("#", 1)[0]
+                self.assertTrue((ROOT / target_rel).is_file(), href)
         self.assertIn('href="/Prism-Ai/demo.css"', not_found)
         self.assertTrue((ROOT / "demo.css").is_file())
 
@@ -296,10 +303,11 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn('rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/"', index)
         self.assertIn('property="og:url" content="https://prismai-labs.github.io/Prism-Ai/"', index)
         self.assertIn('name="description"', index)
-        self.assertIn('href="browser-demo.html"', index)
+        self.assertNotIn('href="browser-demo.html"', index)
+        self.assertIn("noscript", index)
         browser_demo = (ROOT / "browser-demo.html").read_text(encoding="utf-8")
-        self.assertIn('rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/browser-demo.html"', browser_demo)
-        self.assertIn("noscript", browser_demo)
+        self.assertIn('rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/#demo"', browser_demo)
+        self.assertIn('url=index.html#demo', browser_demo)
         self.assertIn('rel="icon" type="image/svg+xml" href="assets/images/prism-mark.svg"', index)
         self.assertIn('name="description"', (ROOT / "login.html").read_text(encoding="utf-8"))
         workspace = (ROOT / "workspace.html").read_text(encoding="utf-8")
@@ -320,7 +328,8 @@ class BrowserAIContractTests(unittest.TestCase):
         security = (ROOT / "security.html").read_text(encoding="utf-8")
         for href in re.findall(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>', security, re.DOTALL):
             if not href.startswith(("https://", "http://", "mailto:", "#")):
-                self.assertTrue((ROOT / href).is_file(), f"Missing security-page link target: {href}")
+                target_rel = href.split("#", 1)[0]
+                self.assertTrue((ROOT / target_rel).is_file(), f"Missing security-page link target: {href}")
         for link in re.findall(r'<a\b[^>]*target="_blank"[^>]*>', security, re.DOTALL):
             self.assertIn('rel="noopener noreferrer"', link)
 
