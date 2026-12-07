@@ -109,9 +109,18 @@ class DigestTests(unittest.TestCase):
 class InstallerUrlTests(unittest.TestCase):
     def test_landing_page_links_the_manifest_asset(self) -> None:
         self.assertIn(
-            f"releases/download/v{MANIFEST['version']}/{MANIFEST['asset']}",
+            f"releases/download/{MANIFEST['tag']}/{MANIFEST['asset']}",
             demo_release_block(),
         )
+
+    def test_homepage_and_browser_demo_link_the_manifest_asset(self) -> None:
+        url = (
+            "https://github.com/prismai-labs/Prism-Ai/releases/download/"
+            f"{MANIFEST['tag']}/{MANIFEST['asset']}"
+        )
+        for page in ("index.html", "browser-demo.html"):
+            with self.subTest(page=page):
+                self.assertIn(url, read(ROOT / page), f"{page} must download the current manifest asset")
 
     def test_landing_size_label_reaches_the_page(self) -> None:
         source = read(DEMO)

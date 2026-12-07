@@ -19,12 +19,7 @@
     <aside id="workspace-sidebar" class="sidebar" aria-label="Workspace Navigation">
       <div class="sidebar-top">
         <a href="index.html" class="brand-lockup brand-link">
-          <svg class="prism-mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
-            <rect x="1" y="1" width="30" height="30" rx="8" fill="#16151e" stroke="#393248" stroke-width="1.5" />
-            <polygon points="16,6 25,23 7,23" fill="none" stroke="#9d86ff" stroke-width="1.75" stroke-linejoin="round" />
-            <line x1="16" y1="6" x2="16" y2="23" stroke="#ece9f5" stroke-width="1.2" opacity="0.85" />
-            <circle cx="16" cy="17" r="2" fill="#9d86ff" />
-          </svg>
+          <img class="site-brand-mark" src="assets/images/prism-mark.svg" alt="" width="36" height="30" />
           <span class="brand-wordmark">Prism</span>
           <span class="brand-eyebrow">AI</span>
         </a>
@@ -42,11 +37,11 @@
       <div class="sidebar-section">
         <div class="sidebar-label">WORKSPACE MODE</div>
         <div class="mode-switcher">
-          <button type="button" class="mode-btn active" id="mode-chat-btn" data-mode="chat">
+          <button type="button" class="mode-btn active" id="mode-chat-btn" data-mode="chat" aria-pressed="true">
             <span class="mode-eyebrow">RESEARCH</span>
             <span class="mode-title">Prism Chat</span>
           </button>
-          <button type="button" class="mode-btn" id="mode-studio-btn" data-mode="studio">
+          <button type="button" class="mode-btn" id="mode-studio-btn" data-mode="studio" aria-pressed="false">
             <span class="mode-eyebrow">WRITING</span>
             <span class="mode-title">Prism Studio</span>
           </button>
@@ -99,7 +94,7 @@
     <main class="main-stage" id="workspace-main" role="main" tabindex="-1">
       <header class="topbar">
         <div class="topbar-left">
-          <button type="button" class="icon-btn mobile-only" id="open-sidebar-btn" aria-label="Open menu">
+          <button type="button" class="icon-btn mobile-only" id="open-sidebar-btn" aria-label="Open menu" aria-controls="workspace-sidebar" aria-expanded="false">
             ☰
           </button>
           <span class="topbar-breadcrumb" id="topbar-breadcrumb">Prism / Literature Synthesis</span>
@@ -113,7 +108,7 @@
             <option value="cloud-byok">Cloud BYOK Endpoint</option>
           </select>
 
-          <button type="button" class="btn-outline btn-sm" id="toggle-notes-btn">
+          <button type="button" class="btn-outline btn-sm" id="toggle-notes-btn" aria-controls="notes-drawer" aria-expanded="true">
             Markdown Notes
           </button>
 
@@ -223,10 +218,10 @@
            MODE B: PRISM STUDIO (LATEX DOCUMENTS, BIBTEX & TECTONIC PDF FLOW)
            ================================================================ -->
       <section id="studio-mode-panel" class="studio-mode-panel" hidden>
-        <div class="studio-mobile-tabs" role="tablist">
-          <button type="button" class="studio-mob-tab active" data-studio-tab="editor">LaTeX Editor</button>
-          <button type="button" class="studio-mob-tab" data-studio-tab="preview">PDF Preview</button>
-          <button type="button" class="studio-mob-tab" data-studio-tab="references">References</button>
+        <div class="studio-mobile-tabs" role="tablist" aria-label="Studio workspace panels">
+          <button type="button" class="studio-mob-tab active" role="tab" aria-selected="true" data-studio-tab="editor">LaTeX Editor</button>
+          <button type="button" class="studio-mob-tab" role="tab" aria-selected="false" data-studio-tab="preview">PDF Preview</button>
+          <button type="button" class="studio-mob-tab" role="tab" aria-selected="false" data-studio-tab="references">References</button>
         </div>
 
         <div class="studio-toolbar">
@@ -240,9 +235,10 @@
             <button type="button" class="btn-outline btn-xs" data-snippet="equation">+ Equation</button>
             <button type="button" class="btn-outline btn-xs" data-snippet="cite">+ Cite</button>
             <button type="button" class="btn-outline btn-xs" id="export-tex-btn">Export .tex</button>
-            <button type="button" class="btn-lavender btn-xs" id="print-pdf-btn">Compile / Print PDF</button>
+            <button type="button" class="btn-lavender btn-xs" id="print-pdf-btn" aria-describedby="studio-print-note" title="Print the browser-rendered preview or save it as PDF. This does not run Tectonic.">Print / Save PDF</button>
           </div>
         </div>
+        <p id="studio-print-note" class="studio-preview-note">Browser preview only: this opens your browser print dialog. It does not compile with Tectonic. Use the Windows Studio app for the native Tectonic PDF workflow.</p>
 
         <form id="studio-ai-form" class="studio-ai-bar">
           <input
@@ -272,9 +268,9 @@
           </div>
 
           <div class="studio-pane studio-preview-pane" data-pane="preview">
-            <div class="studio-right-tabs">
-              <button type="button" class="right-tab active" data-right-view="pdf">Formatted PDF Preview</button>
-              <button type="button" class="right-tab" data-right-view="refs">BibTeX References (<span id="ref-count-badge">2</span>)</button>
+            <div class="studio-right-tabs" role="tablist" aria-label="Studio preview panels">
+              <button type="button" class="right-tab active" role="tab" aria-selected="true" data-right-view="pdf">Formatted PDF Preview</button>
+              <button type="button" class="right-tab" role="tab" aria-selected="false" data-right-view="refs">BibTeX References (<span id="ref-count-badge">2</span>)</button>
             </div>
 
             <div id="studio-pdf-preview" class="studio-pdf-sheet"></div>
@@ -313,8 +309,8 @@
       </p>
 
       <div class="auth-tabs" role="tablist" aria-label="API Settings Tabs">
-        <button type="button" class="auth-tab active" data-api-tab="chat">Prism Chat AI</button>
-        <button type="button" class="auth-tab" data-api-tab="studio">Prism Studio AI</button>
+        <button type="button" class="auth-tab active" role="tab" aria-selected="true" data-api-tab="chat">Prism Chat AI</button>
+        <button type="button" class="auth-tab" role="tab" aria-selected="false" data-api-tab="studio">Prism Studio AI</button>
       </div>
 
       <form id="api-runtime-form" class="auth-form">
@@ -372,6 +368,26 @@
       </form>
     </div>
   </div>
+
+  <div id="studio-proposal-modal" class="modal-overlay studio-proposal-modal" role="dialog" aria-modal="true" aria-labelledby="studio-proposal-title" hidden>
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow-tag">PRISM STUDIO · REVIEW BEFORE APPLYING</span>
+          <h2 class="modal-title" id="studio-proposal-title">Review proposed edit</h2>
+        </div>
+        <button type="button" class="icon-btn" id="close-studio-proposal" aria-label="Close proposed edit">✕</button>
+      </div>
+      <p class="modal-desc">Nothing has changed in your document yet. Review the proposed LaTeX below, then apply it or discard it.</p>
+      <pre id="studio-proposal-preview" class="studio-proposal-preview" aria-label="Proposed LaTeX changes"></pre>
+      <div class="api-modal-actions">
+        <button type="button" class="btn-outline" id="discard-studio-proposal">Discard proposal</button>
+        <button type="button" class="btn-lavender" id="apply-studio-proposal">Apply to document</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="workspace-feedback" class="workspace-feedback" role="status" aria-live="polite" hidden></div>
 
   <script defer src="js/api-connections.js"></script>
   <script defer src="js/mock-database.js"></script>
