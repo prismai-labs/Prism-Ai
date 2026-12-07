@@ -25,7 +25,10 @@
     notesOpen: global.innerWidth > 1080,
     apiModalTab: "chat", // "chat" | "studio"
     studioRightView: "pdf", // "pdf" | "refs"
-    studioMobileTab: "editor" // "editor" | "preview" | "references"
+    studioMobileTab: "editor", // "editor" | "preview" | "references"
+    pendingStudioProposal: null,
+    pendingStudioInstruction: "",
+    feedbackTimer: null
   };
 
   function $(id) {
@@ -45,6 +48,40 @@
     if (state.user && state.workspace) {
       PrismAI.mockDb.saveWorkspace(state.user, state.workspace);
     }
+  }
+
+  function showWorkspaceFeedback(message) {
+    const feedback = $("workspace-feedback");
+    if (!feedback) return;
+    feedback.textContent = String(message || "");
+    feedback.hidden = false;
+    if (state.feedbackTimer) global.clearTimeout(state.feedbackTimer);
+    state.feedbackTimer = global.setTimeout(function () {
+      feedback.hidden = true;
+      state.feedbackTimer = null;
+    }, 3600);
+  }
+
+  function closeStudioProposal(message, restoreInstruction) {
+    const modal = $("studio-proposal-modal");
+    if (modal) modal.hidden = true;
+    if (restoreInstruction && state.pendingStudioInstruction) {
+      $("studio-ai-input").value = state.pendingStudioInstruction;
+    }
+    state.pendingStudioProposal = null;
+    state.pendingStudioInstruction = "";
+    if (message) showWorkspaceFeedback(message);
+    $("studio-ai-input").focus();
+  }
+
+  function openStudioProposal(snippet, instruction) {
+    const cleanSnippet = String(snippet || "").trim();
+    if (!cleanSnippet) throw new Error("The provider returned an empty edit.");
+    state.pendingStudioProposal = cleanSnippet;
+    state.pendingStudioInstruction = instruction;
+    $("studio-proposal-preview").textContent = cleanSnippet;
+    $("studio-proposal-modal").hidden = false;
+    $("apply-studio-proposal").focus();
   }
 
   function getActiveProject() {
@@ -89,11 +126,14 @@
 
     if (topbarPill) {
       if (aiSettings.mode === "ollama") {
-        topbarPill.textContent = "Ollama · " + (aiSettings.ollamaModel || "local");
+        topbarPill.textContent = "Ollama selected · " + (aiSettings.ollamaModel || "model not set");
+        topbarPill.setAttribute("aria-label", "Ollama selected. A test request is needed to verify the connection.");
       } else if (aiSettings.mode === "cloud") {
-        topbarPill.textContent = "Cloud · " + (aiSettings.cloudProvider || "BYOK");
+        topbarPill.textContent = "Cloud selected · " + (aiSettings.cloudProvider || "BYOK");
+        topbarPill.setAttribute("aria-label", "Cloud provider selected. A test request is needed to verify the connection.");
       } else {
         topbarPill.textContent = "Sample Mode";
+        topbarPill.setAttribute("aria-label", "Sample Mode. No live AI model is connected.");
       }
     }
 
@@ -113,7 +153,10 @@
     const settings = state.apiModalTab === "studio" ? config.studioAI : config.chatAI;
 
     document.querySelectorAll("[data-api-tab]").forEach(function (btn) {
-      btn.classList.toggle("active", btn.dataset.apiTab === state.apiModalTab);
+      const selected = btn.dataset.apiTab === state.apiModalTab;
+      btn.classList.toggle("active", selected);
+      btn.setAttribute("aria-selected", String(selected));
+      btn.tabIndex = selected ? 0 : -1;
     });
 
     $("api-target-label").textContent =
@@ -236,6 +279,7 @@
   function setMobileSidebarOpen(isOpen) {
     $("workspace-sidebar").classList.toggle("open", isOpen);
     $("sidebar-backdrop").hidden = !isOpen;
+    $("open-sidebar-btn").setAttribute("aria-expanded", String(isOpen));
   }
 
   function renderUserCard() {
@@ -298,6 +342,7 @@
       delBtn.textContent = "✕";
       delBtn.addEventListener("click", function (e) {
         e.stopPropagation();
+        if (!global.confirm("Delete this conversation from this browser? This cannot be undone.")) return;
         ws.conversations = ws.conversations.filter(function (c) {
           return c.id !== conv.id;
         });
@@ -306,6 +351,7 @@
         }
         persistWorkspace();
         renderWorkspace();
+        showWorkspaceFeedback("Conversation deleted from this browser.");
       });
 
       row.appendChild(selectBtn);
@@ -318,6 +364,7 @@
     const project = getActiveProject();
     const drawer = $("notes-drawer");
     drawer.hidden = !state.notesOpen;
+    $("toggle-notes-btn").setAttribute("aria-expanded", String(state.notesOpen));
     if (!project) return;
 
     $("notes-project-title").textContent = project.name;
@@ -396,19 +443,22 @@
           state.notesOpen = true;
           persistWorkspace();
           renderNotesDrawer();
+          showWorkspaceFeedback("Added the Prism Chat response to project notes.");
         });
 
         const studioBtn = document.createElement("button");
         studioBtn.type = "button";
         studioBtn.className = "msg-action-btn";
-        studioBtn.textContent = "Send to Studio →";
+        studioBtn.textContent = "Send to Studio";
         studioBtn.addEventListener("click", function () {
+          if (!global.confirm("Append this response to the end of the current Prism Studio document? Your existing document will be preserved.")) return;
           state.workspace.studioDocument.latexBody +=
             "\n\n% Imported from Prism Chat\n" +
             msg.content.replace(/```latex\n?/g, "").replace(/```/g, "");
           state.workspace.activeMode = "studio";
           persistWorkspace();
           renderWorkspace();
+          showWorkspaceFeedback("The response was appended to your Prism Studio document.");
         });
 
         actions.appendChild(copyBtn);
@@ -535,6 +585,7 @@
       citeBtn.textContent = "Insert";
       citeBtn.addEventListener("click", function () {
         insertAtStudioCursor(" \\cite{" + ref.key + "}");
+        showWorkspaceFeedback("Citation inserted at the editor cursor.");
       });
 
       const delBtn = document.createElement("button");
@@ -543,12 +594,14 @@
       delBtn.title = "Remove reference";
       delBtn.textContent = "✕";
       delBtn.addEventListener("click", function () {
+        if (!global.confirm("Remove this BibTeX reference from the project? Existing citation text in the document will not be changed.")) return;
         state.workspace.studioDocument.references = refs.filter(function (r) {
           return r.id !== ref.id;
         });
         persistWorkspace();
         renderReferencesList();
         renderLatexPreview();
+        showWorkspaceFeedback("BibTeX reference removed. Existing citation text was left unchanged.");
       });
 
       btns.appendChild(citeBtn);
@@ -564,7 +617,10 @@
     const previewPane = document.querySelector(".studio-preview-pane");
 
     document.querySelectorAll(".studio-mob-tab").forEach(function (tabBtn) {
-      tabBtn.classList.toggle("active", tabBtn.dataset.studioTab === state.studioMobileTab);
+      const selected = tabBtn.dataset.studioTab === state.studioMobileTab;
+      tabBtn.classList.toggle("active", selected);
+      tabBtn.setAttribute("aria-selected", String(selected));
+      tabBtn.tabIndex = selected ? 0 : -1;
     });
 
     if (global.innerWidth <= 960) {
@@ -581,7 +637,10 @@
     }
 
     document.querySelectorAll(".right-tab").forEach(function (btn) {
-      btn.classList.toggle("active", btn.dataset.rightView === state.studioRightView);
+      const selected = btn.dataset.rightView === state.studioRightView;
+      btn.classList.toggle("active", selected);
+      btn.setAttribute("aria-selected", String(selected));
+      btn.tabIndex = selected ? 0 : -1;
     });
   }
 
@@ -619,6 +678,8 @@
 
     $("mode-chat-btn").classList.toggle("active", !isStudio);
     $("mode-studio-btn").classList.toggle("active", isStudio);
+    $("mode-chat-btn").setAttribute("aria-pressed", String(!isStudio));
+    $("mode-studio-btn").setAttribute("aria-pressed", String(isStudio));
     $("chat-mode-panel").hidden = isStudio;
     $("studio-mode-panel").hidden = !isStudio;
     $("toggle-notes-btn").hidden = isStudio;
@@ -638,17 +699,22 @@
      ------------------------------------------------------------------------ */
 
   function copyToClipboard(text, btn, doneLabel) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        if (btn) {
-          const prev = btn.textContent;
-          btn.textContent = doneLabel || "Copied";
-          setTimeout(function () {
-            btn.textContent = prev;
-          }, 1200);
-        }
-      });
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      showWorkspaceFeedback("Clipboard access is unavailable. Select and copy the text manually.");
+      return;
     }
+    navigator.clipboard.writeText(text).then(function () {
+      if (btn) {
+        const prev = btn.textContent;
+        btn.textContent = doneLabel || "Copied";
+        setTimeout(function () {
+          btn.textContent = prev;
+        }, 1200);
+      }
+      showWorkspaceFeedback("Copied to clipboard.");
+    }).catch(function () {
+      showWorkspaceFeedback("Could not copy automatically. Select and copy the text manually.");
+    });
   }
 
   function downloadFile(filename, content, mimeType) {
@@ -660,7 +726,7 @@
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    global.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
   function createNewConversation() {
@@ -776,6 +842,9 @@
         closeApiModal();
       }
     });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !$("api-modal").hidden) closeApiModal();
+    });
 
     document.querySelectorAll("[data-api-tab]").forEach(function (tabBtn) {
       tabBtn.addEventListener("click", function () {
@@ -804,6 +873,7 @@
       refreshApiStatusIndicators();
       renderNotesDrawer();
       closeApiModal();
+      showWorkspaceFeedback("AI settings saved for " + (state.apiModalTab === "studio" ? "Prism Studio." : "Prism Chat."));
     });
 
     $("reset-api-btn").addEventListener("click", function () {
@@ -829,6 +899,11 @@
       refreshApiStatusIndicators();
       renderNotesDrawer();
 
+      showWorkspaceFeedback(
+        targetMode === "mock"
+          ? "Sample Mode selected. No live AI model will be called."
+          : "Provider selected. Send a safe test prompt to check the connection."
+      );
       if (targetMode === "cloud" && !updated.cloudApiKey) {
         openApiModal(isStudio ? "studio" : "chat");
       }
@@ -915,6 +990,7 @@
     $("toggle-notes-btn").addEventListener("click", function () {
       state.notesOpen = !state.notesOpen;
       renderNotesDrawer();
+      showWorkspaceFeedback(state.notesOpen ? "Project notes opened." : "Project notes closed.");
     });
 
     $("close-notes-btn").addEventListener("click", function () {
@@ -974,7 +1050,7 @@
 
       const btn = $("studio-ai-btn");
       btn.disabled = true;
-      btn.textContent = "Proposing...";
+      btn.textContent = "Generating proposal...";
 
       try {
         const studioAi = PrismAI.api.getConfig().studioAI;
@@ -984,15 +1060,47 @@
           latexBody: state.workspace.studioDocument.latexBody,
           model: studioAi.mode === "ollama" ? studioAi.ollamaModel : studioAi.cloudModel
         });
-        state.workspace.studioDocument.latexBody += res.snippet;
-        input.value = "";
-        persistWorkspace();
-        renderStudioView();
+        openStudioProposal(res && res.snippet, instruction);
       } catch (err) {
-        alert("Studio AI error: " + err.message);
+        showWorkspaceFeedback("Studio could not create a proposal: " + (err.message || "Unknown error."));
       } finally {
         btn.disabled = false;
         btn.textContent = "Propose Edit";
+      }
+    });
+
+    $("apply-studio-proposal").addEventListener("click", function () {
+      if (!state.pendingStudioProposal) return;
+      const existing = state.workspace.studioDocument.latexBody || "";
+      state.workspace.studioDocument.latexBody =
+        existing.replace(/\s*$/, "") + "\n\n" + state.pendingStudioProposal + "\n";
+      state.pendingStudioProposal = null;
+      state.pendingStudioInstruction = "";
+      $("studio-proposal-modal").hidden = true;
+      $("studio-ai-input").value = "";
+      persistWorkspace();
+      renderStudioView();
+      showWorkspaceFeedback("Proposed LaTeX edit applied to your document.");
+      $("studio-ai-input").focus();
+    });
+
+    $("discard-studio-proposal").addEventListener("click", function () {
+      closeStudioProposal("Proposal discarded. Your document was not changed.", true);
+    });
+
+    $("close-studio-proposal").addEventListener("click", function () {
+      closeStudioProposal("Proposal closed. Your document was not changed.", true);
+    });
+
+    $("studio-proposal-modal").addEventListener("click", function (event) {
+      if (event.target === $("studio-proposal-modal")) {
+        closeStudioProposal("Proposal closed. Your document was not changed.", true);
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && state.pendingStudioProposal) {
+        closeStudioProposal("Proposal discarded. Your document was not changed.", true);
       }
     });
 
@@ -1021,11 +1129,17 @@
         venue: "Added in Prism Studio"
       };
       if (!ref.key || !ref.title) return;
+      if (state.workspace.studioDocument.references.some(function (item) { return item.key.toLowerCase() === ref.key.toLowerCase(); })) {
+        showWorkspaceFeedback("That BibTeX cite key already exists. Choose a unique key.");
+        $("ref-key").focus();
+        return;
+      }
       state.workspace.studioDocument.references.push(ref);
       $("add-ref-form").reset();
       persistWorkspace();
       renderReferencesList();
       renderLatexPreview();
+      showWorkspaceFeedback("BibTeX reference added.");
     });
 
     $("export-tex-btn").addEventListener("click", function () {
@@ -1049,6 +1163,7 @@
 
       const slug = (doc.title || "prism-manuscript").toLowerCase().replace(/[^a-z0-9]+/g, "-");
       downloadFile(slug + ".tex", tex, "application/x-tex;charset=utf-8");
+      showWorkspaceFeedback("LaTeX source exported.");
     });
 
     $("print-pdf-btn").addEventListener("click", function () {
@@ -1056,6 +1171,7 @@
       state.studioMobileTab = "preview";
       syncStudioMobilePanes();
       global.print();
+      showWorkspaceFeedback("Use your browser's print dialog to save this preview as PDF. Tectonic compilation is a Windows-app feature.");
     });
 
     let lastIsMobile = global.innerWidth <= 960;
