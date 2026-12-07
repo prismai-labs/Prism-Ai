@@ -1,0 +1,100 @@
+name: PRISM AI Discord Notifications
+
+on:
+  push:
+    branches: [Main]
+  release:
+    types: [published]
+  issues:
+    types: [opened, edited, closed, reopened]
+  pull_request:
+    types: [opened, reopened, closed, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  notify-discord:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send a branded Discord notification
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          webhook = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+          if not webhook:
+              raise SystemExit("Missing repository Actions secret: DISCORD_WEBHOOK_URL")
+
+          event_name = os.environ["GITHUB_EVENT_NAME"]
+          with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as handle:
+              event = json.load(handle)
+
+          repo = event.get("repository", {}).get("full_name", "PRISM Labs")
+          color = 0x7660CE
+          title = "PRISM AI GitHub update"
+          description = "A repository event was recorded."
+          url = event.get("repository", {}).get("html_url", "https://github.com/prismai-labs/Prism-Ai")
+          fields = []
+
+          if event_name == "push":
+              commits = event.get("commits", [])
+              title = f"New commits · {repo}"
+              description = f"{len(commits)} commit(s) pushed to `{event.get('ref', '').split('/')[-1]}`."
+              url = event.get("compare") or url
+              for commit in commits[-5:]:
+                  message = (commit.get("message") or "Commit").splitlines()[0][:180]
+                  fields.append({"name": message, "value": f"[View commit]({commit.get('url', url)})", "inline": False})
+          elif event_name == "release":
+              release = event.get("release", {})
+              title = f"PRISM AI release · {release.get('tag_name', 'Published')}"
+              description = (release.get("name") or release.get("body") or "A new PRISM AI release was published.")[:3500]
+              url = release.get("html_url") or url
+          elif event_name == "issues":
+              issue = event.get("issue", {})
+              action = event.get("action", "updated")
+              title = f"Issue {action} · #{issue.get('number', '?')}"
+              description = (issue.get("title") or "PRISM AI issue")[:250]
+              url = issue.get("html_url") or url
+              fields.append({"name": "State", "value": str(issue.get("state", "unknown")), "inline": True})
+              fields.append({"name": "Author", "value": str((issue.get("user") or {}).get("login", "unknown"))[:100], "inline": True})
+          elif event_name == "pull_request":
+              pr = event.get("pull_request", {})
+              action = event.get("action", "updated")
+              title = f"Pull request {action} · #{pr.get('number', '?')}"
+              description = (pr.get("title") or "PRISM AI pull request")[:250]
+              if action == "closed" and pr.get("merged"):
+                  description = "Merged: " + description
+                  color = 0x8AFFD4
+              url = pr.get("html_url") or url
+              fields.append({"name": "Branch", "value": f"`{(pr.get('head') or {}).get('ref', 'unknown')}` → `{(pr.get('base') or {}).get('ref', 'unknown')}`"[:200], "inline": False})
+              fields.append({"name": "Author", "value": str((pr.get("user") or {}).get("login", "unknown"))[:100], "inline": True})
+
+          payload = {
+              "embeds": [{
+                  "title": title[:256],
+                  "description": description[:4000],
+                  "url": url,
+                  "color": color,
+                  "fields": fields[:10],
+                  "footer": {"text": "LUMO | Prism AI · Your research. Your writing. Your AI."},
+              }],
+              "allowed_mentions": {"parse": []},
+          }
+          request = urllib.request.Request(
+              webhook,
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type": "application/json", "User-Agent": "PRISM-AI-GitHub-Notifications"},
+              method="POST",
+          )
+          with urllib.request.urlopen(request, timeout=15) as response:
+              if response.status not in (200, 204):
+                  raise SystemExit(f"Discord webhook returned HTTP {response.status}")
+          print(f"Discord notification sent for {event_name} in {repo}.")
+          PY
