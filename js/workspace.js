@@ -964,8 +964,8 @@
 
     const chatInput = $("chat-input");
     chatInput.addEventListener("input", function () {
-      chatInput.style.height = "auto";
-      chatInput.style.height = Math.min(chatInput.scrollHeight, 180) + "px";
+      const lineCount = String(chatInput.value || "").split("\n").length;
+      chatInput.rows = Math.max(1, Math.min(lineCount, 6));
     });
 
     chatInput.addEventListener("keydown", function (e) {

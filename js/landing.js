@@ -82,8 +82,7 @@
         ".content-shell > .shell-header, .content-shell .info-card, .content-shell .doc-tile, .content-shell .callout-strip"
       );
       revealTargets.forEach(function (element, index) {
-        element.classList.add("prism-reveal");
-        element.style.setProperty("--reveal-delay", (index % 3) * 70 + "ms");
+        element.classList.add("prism-reveal", "prism-reveal-d" + (index % 3));
       });
       document.documentElement.classList.add("prism-motion-ready");
       const revealObserver = new global.IntersectionObserver(function (entries, observer) {
