@@ -1,12 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; img-src 'self' data:; font-src 'self'; connect-src 'self' https: http://localhost:11434 http://127.0.0.1:11434; object-src 'none'; base-uri 'self'; form-action 'self'" />
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#0f0e15" />
-  <meta name="description" content="Prism AI brings research organization and academic writing into one Windows-first workflow. Try the live sample walkthrough in your browser or download Prism for Windows." />
+  <meta name="description" content="Prism AI brings research organization and academic writing into one Windows-first workflow. Explore Prism Chat, Prism Studio, and the interactive browser demo." />
   <link rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/" />
   <link rel="icon" type="image/svg+xml" href="assets/images/prism-mark.svg" />
   <meta property="og:type" content="website" />
@@ -24,62 +22,44 @@
   <meta name="twitter:image" content="https://prismai-labs.github.io/Prism-Ai/assets/images/prism-social.png" />
   <title>Prism AI | Research, Writing &amp; AI Workspace</title>
   <link rel="stylesheet" href="css/styles.css" />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Prism AI",
-    "operatingSystem": "Windows",
-    "applicationCategory": "ProductivityApplication",
-    "softwareVersion": "3.1.0",
-    "url": "https://prismai-labs.github.io/Prism-Ai/",
-    "downloadUrl": "https://github.com/prismai-labs/Prism-Ai/releases/download/v3.1.0/Prism-3.1.0.exe",
-    "license": "https://github.com/prismai-labs/Prism-Ai/blob/Main/LICENSE",
-    "description": "Windows-first research and academic writing workspace combining Prism Chat and Prism Studio with optional local Ollama AI."
-  }
-  </script>
 </head>
-<body class="landing-page" id="top">
+<body class="landing-page">
   <a class="site-skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <div class="site-header-inner">
-      <a href="#top" class="brand-lockup brand-link" aria-label="Prism AI workspace, home">
+      <a href="index.html" class="brand-lockup brand-link" aria-label="Prism AI home">
         <img class="site-brand-mark" src="assets/images/prism-mark.svg" alt="" width="36" height="30" fetchpriority="high" />
         <span class="brand-wordmark">Prism</span>
         <span class="brand-eyebrow">AI WORKSPACE</span>
       </a>
 
       <nav class="site-nav" id="site-primary-nav" aria-label="Primary navigation">
-        <a href="#top" class="nav-link">Home</a>
-        <a href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/README.md" target="_blank" rel="noopener noreferrer" class="nav-link">Handbook</a>
-        <a href="#windows-download" class="nav-link">Get Windows app</a>
-        <a href="workspace.html" class="nav-link">My Prism</a>
+        <a href="#workflow" class="nav-link">Applications</a>
+        <a href="#ai-setup" class="nav-link">AI setup</a>
+        <a href="#windows-download" class="nav-link">Windows app</a>
+        <a href="#browser-workspace" class="nav-link">Explore</a>
+        <a href="#docs" class="nav-link">Documentation</a>
+        <a href="browser-demo.html" class="nav-link">Try the demo</a>
+        <a href="login.html" class="nav-link">Sign in preview</a>
       </nav>
 
       <button type="button" class="btn-outline btn-sm mobile-menu-toggle" data-menu-toggle aria-controls="site-primary-nav" aria-expanded="false">Menu</button>
 
       <div class="header-actions">
-        <button type="button" id="connectionBadge" class="header-status-btn" aria-haspopup="dialog" aria-controls="ollama-settings-dialog">
-          Sample mode
-        </button>
-        <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Switch to light theme" aria-pressed="false">
-          <span aria-hidden="true">☀</span>
-          <span class="theme-toggle-text">Light</span>
-        </button>
-        <button type="button" id="nav-live-demo-btn" class="btn-lavender btn-sm" data-start-demo>
-          Live demo
-        </button>
+        <span id="landing-user-pill" class="status-pill" hidden></span>
+        <a href="login.html" id="landing-signin-link" class="header-signin-link">Sign in</a>
+        <a href="browser-demo.html" id="landing-workspace-link" class="btn-lavender btn-sm">Explore demo <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </header>
 
   <main class="landing-main" id="main-content">
     <!-- ===================================================================
-         HERO BANNER FRAME
+         HERO BANNER FRAME (DIRECTLY MIRRORS banner.svg LAYOUT & GRAPHICS)
          =================================================================== -->
     <section class="banner-frame banner-frame-overview" aria-label="Prism AI Overview">
       <div class="banner-hero-col">
-        <div class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span> WINDOWS RESEARCH + WRITING WORKSPACE</div>
+        <div class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span> THE RESEARCH + WRITING WORKSPACE</div>
 
         <h1 class="banner-headline">
           <span>Your research.</span>
@@ -88,27 +68,25 @@
         </h1>
 
         <p class="banner-subtitle">
-          Move from sources to a cited academic draft in one calm workspace. Organize notes in Prism Chat, compile LaTeX papers in Prism Studio, or connect your own local Ollama model.
+          Move from a first question to a finished paper in one focused workspace. Organize research in Prism Chat, then shape it into polished LaTeX writing with Prism Studio.
         </p>
 
         <div class="banner-cta-row">
-          <button type="button" id="hero-live-demo-btn" class="btn-lavender hero-primary-cta" data-start-demo>
-            Live demo
-          </button>
-          <a href="#windows-download" class="btn-outline hero-secondary-cta">Get Windows app</a>
+          <a href="browser-demo.html" class="btn-lavender hero-primary-cta">Explore the interactive demo <span aria-hidden="true">↗</span></a>
+          <a href="#windows-download" class="btn-outline hero-secondary-cta">Get Prism for Windows</a>
         </div>
-        <a href="workspace.html" class="hero-preview-link">Open My Prism Chat + Studio preview <span aria-hidden="true">→</span></a>
+        <a href="workspace.html" class="hero-preview-link">See the Chat + Studio preview <span aria-hidden="true">→</span></a>
 
         <ul class="hero-highlights" aria-label="Prism AI highlights">
-          <li><span class="hero-highlight-check" aria-hidden="true">✓</span> Cited source synthesis</li>
           <li><span class="hero-highlight-check" aria-hidden="true">✓</span> Local AI with Ollama</li>
           <li><span class="hero-highlight-check" aria-hidden="true">✓</span> Markdown + LaTeX</li>
+          <li><span class="hero-highlight-check" aria-hidden="true">✓</span> Your own cloud keys</li>
         </ul>
 
         <div class="badge-strip" aria-label="Project badges">
           <a class="status-pill badge-link" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/LICENSE" target="_blank" rel="noopener noreferrer">MIT license</a>
           <a class="status-pill badge-link" href="https://github.com/prismai-labs/Prism-Ai/actions/workflows/ci.yml" target="_blank" rel="noopener noreferrer">Build checks</a>
-          <span class="status-pill">Windows v3.1.0 · 31.3 MB</span>
+          <span class="status-pill">Windows v3.1.0</span>
         </div>
 
         <div class="banner-divider"></div>
@@ -121,9 +99,7 @@
             <span class="eyebrow-tag">INSIDE PRISM</span>
             <span class="workspace-breadcrumb">One workspace. Two focused apps.</span>
           </div>
-          <button type="button" class="preview-status-pill preview-status-btn" data-start-demo>
-            <span class="preview-status-dot" aria-hidden="true"></span> Watch in chat
-          </button>
+          <span class="preview-status-pill"><span class="preview-status-dot" aria-hidden="true"></span> Product preview</span>
         </div>
         <div class="hero-flow-pill" aria-label="Workflow from research to writing">
           <span>01 <strong>RESEARCH</strong></span>
@@ -132,13 +108,14 @@
         </div>
 
         <div class="banner-cards-stack">
-          <button type="button" class="banner-inner-card banner-inner-btn" data-start-demo>
+          <a href="workspace.html?mode=chat" class="banner-inner-card">
             <div class="banner-card-head">
-              <span class="eyebrow-tag">RESEARCH · PLAYS BELOW</span>
-              <span class="card-arrow">Play in chat →</span>
+              <span class="eyebrow-tag">RESEARCH</span>
+              <span class="card-arrow">Open Chat →</span>
             </div>
             <h2 class="banner-card-title">Prism Chat</h2>
-            <p class="banner-card-desc">Add 3 sources, ask a question, and inspect cited drafts directly in the workspace below.</p>
+            <p class="banner-card-desc">Projects, conversations, source material, and Markdown notes.</p>
+            <!-- Banner-style graphic -->
             <svg viewBox="0 0 420 74" class="mini-graphic" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <rect x="0.5" y="0.5" width="419" height="73" rx="8" fill="#16151e" stroke="#2a2837" />
               <rect x="12" y="14" width="90" height="46" rx="6" fill="#1d1b27" stroke="#393248" />
@@ -154,15 +131,16 @@
               <rect x="318" y="38" width="76" height="5" rx="2.5" fill="#b4afc6" opacity="0.55" />
               <rect x="318" y="48" width="58" height="5" rx="2.5" fill="#b4afc6" opacity="0.35" />
             </svg>
-          </button>
+          </a>
 
           <a href="workspace.html?mode=studio" class="banner-inner-card">
             <div class="banner-card-head">
-              <span class="eyebrow-tag">WRITING · MY PRISM</span>
+              <span class="eyebrow-tag">WRITING</span>
               <span class="card-arrow">Open Studio →</span>
             </div>
             <h2 class="banner-card-title">Prism Studio</h2>
             <p class="banner-card-desc">LaTeX documents, BibTeX references, AI-proposed edits, and Tectonic PDF workflows.</p>
+            <!-- Banner-style graphic -->
             <svg viewBox="0 0 420 74" class="mini-graphic" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <rect x="0.5" y="0.5" width="419" height="73" rx="8" fill="#16151e" stroke="#2a2837" />
               <rect x="12" y="12" width="192" height="50" rx="6" fill="#1d1b27" stroke="#2a2837" />
@@ -176,144 +154,6 @@
             </svg>
           </a>
         </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         INTERACTIVE IN-PAGE DEMO WORKSPACE (#demo)
-         =================================================================== -->
-    <section id="demo" class="content-shell" aria-labelledby="demo-section-title" tabindex="-1">
-      <div class="shell-header">
-        <div>
-          <span class="eyebrow-tag">INTERACTIVE CHAT WALKTHROUGH</span>
-          <h2 id="demo-section-title" class="section-heading">Prism Chat live walkthrough</h2>
-        </div>
-        <div class="demo-shell-meta">
-          <span class="sample-data-badge" id="demo-sample-badge">Sample data</span>
-          <span class="status-pill" id="demo-mode-pill">Sample mode</span>
-          <span class="demo-ollama-note">Live AI needs Ollama connected in <button type="button" class="link-btn" id="open-ollama-inline-btn">Settings</button>.</span>
-        </div>
-      </div>
-
-      <noscript>
-        <div class="demo-noscript-box">
-          <h3>Enable JavaScript to use the interactive browser demo.</h3>
-          <p class="card-copy">
-            The scripted walkthrough, example-prompt chips, and local Ollama chat run directly in your browser with JavaScript enabled. You can still download the Windows application below or read the handbook on GitHub.
-          </p>
-          <div class="banner-cta-row">
-            <a href="#windows-download" class="btn-lavender btn-sm">Get Windows app</a>
-            <a href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/README.md" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">Open Handbook</a>
-          </div>
-        </div>
-      </noscript>
-
-      <div class="demo-walkthrough-bar" aria-label="Demo playback controls and step progress">
-        <div class="demo-progress-group">
-          <div class="demo-progress-header">
-            <span class="demo-step-label" id="demo-step-label">Ready — click Live demo to run the 4-step walkthrough</span>
-            <span class="demo-step-counter" id="demo-step-counter">Step 0 of 4</span>
-          </div>
-          <div class="demo-progress-track" id="demo-progressbar" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-labelledby="demo-step-label">
-            <div class="demo-progress-fill" id="demo-progress-fill"></div>
-          </div>
-          <div class="demo-step-pills" aria-label="Walkthrough stages">
-            <span class="demo-step-item" data-step-pill="1">1. Add 3 sources</span>
-            <span class="demo-step-item" data-step-pill="2">2. Ask question</span>
-            <span class="demo-step-item" data-step-pill="3">3. Cited draft</span>
-            <span class="demo-step-item" data-step-pill="4">4. Next step</span>
-          </div>
-        </div>
-
-        <div class="demo-controls">
-          <button type="button" class="btn-lavender btn-sm" id="demo-play-btn" data-start-demo>Play walkthrough</button>
-          <button type="button" class="btn-outline btn-sm" id="demo-pause-btn" aria-pressed="false" disabled>Pause</button>
-          <button type="button" class="btn-outline btn-sm" id="demo-skip-btn">Skip</button>
-          <button type="button" class="btn-outline btn-sm" id="demo-restart-btn">Restart</button>
-          <button type="button" class="btn-outline btn-sm" id="open-ollama-settings-btn">Settings</button>
-        </div>
-      </div>
-
-      <div class="demo-workspace-grid">
-        <div class="demo-chat-column">
-          <div id="demo-chat-log" class="demo-chat-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Prism Chat demo conversation" tabindex="0">
-            <div class="demo-empty-state" id="demo-empty-state">
-              <img src="assets/images/prism-mark.svg" alt="" width="34" height="28" aria-hidden="true" />
-              <h3>Watch 3 sources turn into a cited draft</h3>
-              <p>
-                Click <strong>Live demo</strong> or any example prompt below. Everything runs in this chat in <strong>Sample mode</strong> using clearly labeled fictional sources—no account or external network request required.
-              </p>
-              <button type="button" class="btn-lavender btn-sm" id="demo-empty-start-btn" data-start-demo>Start guided walkthrough</button>
-            </div>
-          </div>
-
-          <div class="demo-chips-row" aria-label="Example prompts">
-            <span class="demo-chips-label">Try an example prompt (instant reply):</span>
-            <div class="demo-chips-list">
-              <button type="button" class="demo-prompt-chip" data-chip-id="compare">Compare the 3 sources</button>
-              <button type="button" class="demo-prompt-chip" data-chip-id="draft">Draft a cited introduction</button>
-              <button type="button" class="demo-prompt-chip" data-chip-id="verify">List claims to verify</button>
-            </div>
-          </div>
-
-          <form id="demo-chat-form" class="demo-composer">
-            <div class="demo-composer-row">
-              <textarea
-                id="demo-chat-input"
-                rows="2"
-                maxlength="10000"
-                aria-label="Message Prism Chat"
-                aria-describedby="demo-composer-hint demo-composer-status"
-                placeholder="Ask a follow-up about the 3 sample sources, or connect Ollama in Settings..."
-              ></textarea>
-              <button type="button" class="btn-outline btn-sm" id="demo-stop-btn" hidden>Stop</button>
-              <button type="submit" class="btn-lavender btn-sm" id="demo-send-btn" aria-label="Send message">Send</button>
-            </div>
-            <div class="demo-composer-foot">
-              <span id="demo-composer-status">Sample mode · connect Ollama in Settings for live AI</span>
-              <span id="demo-composer-hint">Enter sends. Shift+Enter inserts a newline.</span>
-            </div>
-          </form>
-
-          <div id="demo-complete-cta" class="demo-complete-cta" hidden>
-            <div class="demo-complete-copy">
-              <strong>Ready to organize real papers &amp; LaTeX on Windows?</strong>
-              <p>Download Prism 3.1.0 for Windows, or connect your own local Ollama model in Settings for live AI inside this chat.</p>
-            </div>
-            <div class="demo-complete-actions">
-              <a href="#windows-download" class="btn-lavender btn-sm" id="demo-cta-download-link">Get Windows app</a>
-              <button type="button" class="btn-outline btn-sm" id="demo-complete-settings-btn">Connect Ollama in Settings</button>
-            </div>
-          </div>
-        </div>
-
-        <aside class="demo-side-column" aria-label="Demo sources and data disclosure">
-          <section class="demo-side-box" aria-labelledby="demo-sources-heading">
-            <div class="demo-side-head">
-              <h3 class="demo-side-title" id="demo-sources-heading">Project Sources (Sample data)</h3>
-              <span class="demo-side-count" id="demo-sources-count">0 / 3 loaded</span>
-            </div>
-            <div id="demo-sources-list" class="demo-sources-list">
-              <p class="demo-sources-empty">
-                Three fictional sample papers load into this panel when the demo starts. Citations like <code>[1]</code> link directly to each card.
-              </p>
-            </div>
-          </section>
-
-          <section class="demo-side-box" id="what-will-be-sent-panel" aria-labelledby="what-sent-heading">
-            <div class="demo-side-head">
-              <h3 class="demo-side-title" id="what-sent-heading">What will be sent?</h3>
-              <span class="sample-data-badge" id="what-sent-scope-badge">Local browser only</span>
-            </div>
-            <p class="what-sent-status" id="what-sent-summary">
-              In Sample mode, <strong>0 bytes</strong> leave your browser. Scripted walkthroughs and example chips run locally from static data.
-            </p>
-            <details class="what-sent-details" open>
-              <summary>Example request payload preview</summary>
-              <pre class="what-sent-pre" id="what-sent-preview" tabindex="0" aria-label="Example request payload JSON"></pre>
-            </details>
-          </section>
-        </aside>
       </div>
     </section>
 
@@ -336,10 +176,7 @@
           <p class="card-copy">
             Organize research projects, conversations, source material, and Markdown notes in one structured environment before drafting begins.
           </p>
-          <div class="card-action-row">
-            <button type="button" class="link-btn" data-start-demo>Play Chat demo above ↑</button>
-            <a href="workspace.html?mode=chat" class="link-btn">Open My Prism Chat →</a>
-          </div>
+          <a href="workspace.html?mode=chat" class="link-btn">Try Prism Chat in Browser →</a>
         </article>
 
         <article class="info-card">
@@ -348,7 +185,7 @@
           <p class="card-copy">
             Write LaTeX papers and presentations, manage BibTeX references, review AI-proposed edits, and compile PDFs with Tectonic.
           </p>
-          <a href="workspace.html?mode=studio" class="link-btn">Open My Prism Studio →</a>
+          <a href="workspace.html?mode=studio" class="link-btn">Try Prism Studio in Browser →</a>
         </article>
       </div>
 
@@ -385,9 +222,9 @@
           <span class="eyebrow-tag">LOCAL INFERENCE</span>
           <h3 class="card-serif-title">Local AI with Ollama</h3>
           <ul class="bullet-list">
-            <li>Run model inference directly on your own computer via <code>http://localhost:11434</code>.</li>
-            <li>Remote HTTP Ollama URLs are rejected; remote HTTPS requires explicit confirmation.</li>
-            <li>Browser demo prompts stay local unless you intentionally connect an endpoint in <button type="button" class="link-btn" id="setup-open-settings-btn">Settings</button>.</li>
+            <li>Run model inference directly on your own computer.</li>
+            <li>Choose an Ollama model that fits your hardware.</li>
+            <li>Downloads and some features may still require internet access.</li>
           </ul>
         </article>
 
@@ -405,7 +242,7 @@
           <span class="eyebrow-tag">CLOUD PROVIDERS (BYOK)</span>
           <h3 class="card-serif-title">Cloud AI</h3>
           <ul class="bullet-list">
-            <li>Configure your own API key in the Windows desktop apps or <a href="workspace.html">My Prism preview</a>.</li>
+            <li>Configure your own API key for <strong>Google Gemini</strong>, <strong>Anthropic</strong>, or <strong>OpenAI</strong>.</li>
             <li>Requests are sent directly to the provider you configure; provider pricing, privacy, and usage limits apply.</li>
             <li>Prism does not provide cloud API keys.</li>
           </ul>
@@ -441,7 +278,7 @@
               <span>PowerShell Verification</span>
               <button type="button" class="link-btn copy-text-btn" data-copy="$expected = '36b261bff2efb42195aa137d50f38cd81c7901f8c9aa78bbb761b5fb4f5947c9'&#10;$actual = (Get-FileHash -LiteralPath '.\Prism-3.1.0.exe' -Algorithm SHA256).Hash.ToLowerInvariant()&#10;if ($actual -ne $expected) { throw 'Checksum mismatch. Do not run this installer.' }&#10;'Checksum matches the published digest.'">Copy</button>
             </div>
-            <pre tabindex="0" aria-label="PowerShell SHA-256 verification script">$expected = '36b261bff2efb42195aa137d50f38cd81c7901f8c9aa78bbb761b5fb4f5947c9'
+            <pre>$expected = '36b261bff2efb42195aa137d50f38cd81c7901f8c9aa78bbb761b5fb4f5947c9'
 $actual = (Get-FileHash -LiteralPath '.\Prism-3.1.0.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($actual -ne $expected) { throw 'Checksum mismatch. Do not run this installer.' }
 'Checksum matches the published digest.'</pre>
@@ -465,10 +302,10 @@ if ($actual -ne $expected) { throw 'Checksum mismatch. Do not run this installer
               <span>Inspect pinned installer helper</span>
               <button type="button" class="link-btn copy-text-btn" data-copy='$script = Join-Path $env:TEMP "install-prism-ai.ps1"&#10;Invoke-WebRequest -Uri "https://raw.githubusercontent.com/prismai-labs/Prism-Ai/f27ffc28e7c811dbb9cd4ca811d8716b9f6c0cc6/scripts/install.ps1" -OutFile $script&#10;Get-Content -LiteralPath $script'>Copy</button>
             </div>
-            <pre tabindex="0" aria-label="PowerShell installer inspection script">$script = Join-Path $env:TEMP "install-prism-ai.ps1"
+            <pre>$script = Join-Path $env:TEMP "install-prism-ai.ps1"
 Invoke-WebRequest -Uri "https://raw.githubusercontent.com/prismai-labs/Prism-Ai/f27ffc28e7c811dbb9cd4ca811d8716b9f6c0cc6/scripts/install.ps1" -OutFile $script
 Get-Content -LiteralPath $script</pre>
-            <p class="card-copy">The commands above download and display the pinned helper for inspection only. Review the script before choosing to run it with <code>&amp; $script</code> in PowerShell.</p>
+          <p class="card-copy">The commands above download and display the pinned helper for inspection only. Review the script before choosing to run it with <code>&amp; $script</code> in PowerShell.</p>
           </div>
 
           <p class="card-copy">
@@ -479,7 +316,51 @@ Get-Content -LiteralPath $script</pre>
     </section>
 
     <!-- ===================================================================
-         SECTION 4: DOCUMENTATION & COMMUNITY FOOTER
+         SECTION 4: TRY THE BROWSER WORKSPACE & START HERE
+         =================================================================== -->
+    <section id="browser-workspace" class="content-shell">
+      <div class="shell-header">
+        <div>
+          <span class="eyebrow-tag">TWO WAYS TO EXPLORE</span>
+          <h2 class="section-heading">Explore Prism in your browser</h2>
+        </div>
+        <div class="header-actions">
+          <a href="browser-demo.html" class="btn-lavender btn-sm">Open Interactive Demo →</a>
+          <a href="workspace.html" class="btn-outline btn-sm">Open Chat + Studio Preview →</a>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="info-card">
+          <span class="eyebrow-tag">INTERACTIVE BROWSER DEMO</span>
+          <h3 class="card-serif-title">Explore the research workflow</h3>
+          <p class="card-copy">
+            Try projects, conversations, task lists, source notes, Markdown drafts, Perspectives, and a guided tour without installing the Windows apps. You can optionally connect the demo directly to an Ollama server you control.
+          </p>
+          <ul class="bullet-list">
+            <li>Without Ollama, responses are clearly labelled <strong>scripted samples</strong>; source cards are fictional examples.</li>
+            <li>No live web search, source retrieval, or citation verification is included in this browser demo.</li>
+            <li>Projects remain in this browser. Live Ollama prompts go directly to the server you configure.</li>
+            <li><a href="browser-demo.html">Open the interactive browser demo</a>.</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <span class="eyebrow-tag">CHAT + STUDIO PREVIEW</span>
+          <h3 class="card-serif-title">Preview the two-app workspace</h3>
+          <ol class="steps-list">
+            <li>Open the <a href="workspace.html">Chat + Studio preview</a> to explore the second interface.</li>
+            <li>Sample accounts and sign-in are simulated locally. No remote account is verified.</li>
+            <li>The preview stores its demo workspace in this browser, not a Prism cloud account.</li>
+            <li>AI defaults to sample mode; local Ollama and custom cloud endpoints are optional.</li>
+            <li>Live provider requests send the content you submit to the endpoint you configure.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 5: DOCUMENTATION & COMMUNITY FOOTER
          =================================================================== -->
     <section id="docs" class="content-shell">
       <div class="shell-header">
@@ -501,7 +382,7 @@ Get-Content -LiteralPath $script</pre>
         <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/faq.md" target="_blank" rel="noopener noreferrer"><strong>FAQ</strong><span>Common answers</span></a>
         <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/project/ROADMAP.md" target="_blank" rel="noopener noreferrer"><strong>Roadmap</strong><span>Planned work</span></a>
         <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/CHANGELOG.md" target="_blank" rel="noopener noreferrer"><strong>Changelog</strong><span>Release history</span></a>
-        <a class="doc-tile" href="security.html"><strong>Security &amp; Privacy</strong><span>Browser data flow</span></a>
+        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/SECURITY.md" target="_blank" rel="noopener noreferrer"><strong>Security</strong><span>Policy &amp; reporting</span></a>
         <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer"><strong>Contributing</strong><span>Open source guide</span></a>
       </div>
 
@@ -513,10 +394,9 @@ Get-Content -LiteralPath $script</pre>
           </p>
         </div>
         <div class="footer-links">
-          <a href="#demo">Live Demo</a>
-          <a href="workspace.html">My Prism</a>
-          <a href="login.html">Sign In Preview</a>
-          <a href="security.html">Security &amp; Data Flow</a>
+          <a href="browser-demo.html">Interactive Browser Demo</a>
+          <a href="login.html">Chat + Studio Sign In Preview</a>
+          <a href="workspace.html">Chat + Studio Workspace Preview</a>
           <a href="https://github.com/prismai-labs/Prism-Ai/issues" target="_blank" rel="noopener noreferrer">Issues</a>
           <a href="https://github.com/prismai-labs/Prism-Ai/discussions" target="_blank" rel="noopener noreferrer">Discussions</a>
           <a href="https://www.reddit.com/r/PrismAIApp/" target="_blank" rel="noopener noreferrer">Reddit</a>
@@ -527,58 +407,10 @@ Get-Content -LiteralPath $script</pre>
     </section>
   </main>
 
-  <!-- Native Settings Dialog for Local Ollama & Theme -->
-  <dialog id="ollama-settings-dialog" class="prism-dialog" aria-labelledby="ollama-dialog-title">
-    <div class="prism-dialog-head">
-      <div>
-        <span class="eyebrow-tag">LOCAL INFERENCE &amp; PRIVACY</span>
-        <h2 id="ollama-dialog-title">Ollama &amp; Demo Settings</h2>
-      </div>
-      <button type="button" class="icon-btn" id="close-ollama-dialog-btn" aria-label="Close settings dialog">✕</button>
-    </div>
-
-    <div class="prism-dialog-body">
-      <p class="prism-dialog-status" id="ollama-settings-status">
-        Currently in Sample mode. Connect a local Ollama server at <code>http://localhost:11434</code> for live AI replies inside this chat.
-      </p>
-
-      <form id="ollama-settings-form" class="auth-form">
-        <div class="field-group">
-          <label for="ollama-url-input">Ollama Base URL</label>
-          <input id="ollama-url-input" type="url" value="http://localhost:11434" placeholder="http://localhost:11434" required />
-        </div>
-
-        <div class="field-group">
-          <label for="ollama-model-input">Model Name</label>
-          <input id="ollama-model-input" type="text" value="llama3.2" placeholder="llama3.2" />
-        </div>
-
-        <div class="field-group" id="ollama-discovered-wrap" hidden>
-          <label for="ollama-discovered-select">Installed Models</label>
-          <select id="ollama-discovered-select"></select>
-        </div>
-
-        <label class="field-group" id="ollama-remote-confirm-wrap" hidden>
-          <span>
-            <input type="checkbox" id="ollama-remote-confirm" />
-            I understand prompts and active sample sources will be sent over HTTPS to this remote server.
-          </span>
-        </label>
-
-        <div class="prism-dialog-actions">
-          <button type="submit" class="btn-lavender btn-sm" id="connect-ollama-btn">Test &amp; connect Ollama</button>
-          <button type="button" class="btn-outline btn-sm" id="use-sample-mode-btn">Use Sample mode</button>
-          <button type="button" class="btn-outline btn-sm" id="clear-demo-storage-btn">Reset demo state</button>
-        </div>
-      </form>
-    </div>
-  </dialog>
-
   <p id="landing-status" class="sr-only" role="status" aria-live="polite"></p>
   <script defer src="js/api-connections.js"></script>
   <script defer src="js/mock-database.js"></script>
   <script defer src="js/auth-service.js"></script>
-  <script defer src="js/landing-demo.js"></script>
   <script defer src="js/landing.js"></script>
 </body>
 </html>
