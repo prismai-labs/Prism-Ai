@@ -3,8 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#0f0e15" />
   <meta name="description" content="Explore the Prism Chat and Studio browser preview. Sign-in and provider account selection are simulated locally." />
   <link rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/login.html" />
@@ -24,7 +22,7 @@
 
       <div class="header-actions">
         <a href="index.html" class="btn-ghost btn-sm">← Back to Overview</a>
-        <a href="index.html#demo" class="btn-outline btn-sm">Interactive Demo</a>
+        <a href="browser-demo.html" class="btn-outline btn-sm">Interactive Demo</a>
       </div>
     </div>
   </header>
@@ -146,7 +144,7 @@
           <div class="demo-credentials-card">
             <div class="demo-cred-header">
               <span class="eyebrow-tag">SAMPLE ACCOUNTS · LOCAL ONLY</span>
-              <div class="demo-cred-actions">
+              <div style="display:flex;gap:10px;">
                 <button type="button" class="link-btn" id="fill-demo-btn">Auto-fill</button>
                 <button type="button" class="link-btn" id="instant-demo-btn">Instant Enter →</button>
               </div>
@@ -160,7 +158,7 @@
           </div>
 
           <div class="guest-link-row">
-            <a href="index.html#demo" class="link-btn">Open the interactive browser demo →</a>
+            <a href="browser-demo.html" class="link-btn">Open the interactive browser demo →</a>
           </div>
         </div>
       </div>

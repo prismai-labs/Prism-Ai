@@ -1,4 +1,4 @@
-"""Guard the unified Prism website routes and embedded in-page browser demo."""
+"""Guard the unified Prism website routes and self-contained browser previews."""
 
 from __future__ import annotations
 
@@ -13,16 +13,15 @@ class UnifiedWebsiteRoutesTest(unittest.TestCase):
         self.assertFalse((ROOT / "website").exists())
         self.assertFalse((ROOT / "demo").exists())
 
-    def test_main_site_hosts_demo_and_browser_demo_redirects(self) -> None:
+    def test_main_site_and_interactive_demo_are_distinct_routes(self) -> None:
         home = (ROOT / "index.html").read_text(encoding="utf-8")
         demo = (ROOT / "browser-demo.html").read_text(encoding="utf-8")
-        self.assertNotIn('href="browser-demo.html"', home)
+        self.assertIn('href="browser-demo.html"', home)
         self.assertIn('id="main-content"', home)
-        self.assertIn('id="demo"', home)
-        self.assertIn('id="connectionBadge"', home)
-        self.assertIn('src="js/landing-demo.js"', home)
-        self.assertIn('url=index.html#demo', demo)
-        self.assertIn('src="js/redirect-demo.js"', demo)
+        self.assertIn('id="view"', demo)
+        self.assertIn('<script src="demo.js" defer></script>', demo)
+        self.assertIn('<script src="demo-tour.js" defer></script>', demo)
+        self.assertNotIn('id="connectionBadge"', home)
 
     def test_promoted_chat_studio_pages_load_root_assets(self) -> None:
         for page in ("login.html", "workspace.html"):

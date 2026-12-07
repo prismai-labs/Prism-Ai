@@ -118,7 +118,7 @@ class InstallerUrlTests(unittest.TestCase):
             "https://github.com/prismai-labs/Prism-Ai/releases/download/"
             f"{MANIFEST['tag']}/{MANIFEST['asset']}"
         )
-        for page in ("index.html", "demo.js"):
+        for page in ("index.html", "browser-demo.html"):
             with self.subTest(page=page):
                 self.assertIn(url, read(ROOT / page), f"{page} must download the current manifest asset")
 
