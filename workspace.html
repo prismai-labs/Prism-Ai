@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: http://localhost:11434 http://127.0.0.1:11434; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#0f0e15" />
   <meta name="description" content="Explore the Prism Chat and Prism Studio browser preview. Demo data and sign-in are local simulations." />
   <link rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/workspace.html" />
@@ -70,8 +72,8 @@
             <span class="status-dot" id="sidebar-api-dot"></span>
             <span>API Connections</span>
           </button>
-          <a href="index.html" class="utility-btn" style="text-decoration:none;"><span>Website</span></a>
-          <a href="browser-demo.html" class="utility-btn" style="text-decoration:none;"><span>Interactive Demo</span></a>
+          <a href="index.html" class="utility-btn utility-btn-link"><span>Website</span></a>
+          <a href="index.html#demo" class="utility-btn utility-btn-link"><span>Interactive Demo</span></a>
         </div>
 
         <div class="user-card">

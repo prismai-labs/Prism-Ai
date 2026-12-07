@@ -14,7 +14,7 @@ function boot({ reducedMotion = false } = {}) {
   const targetClasses = [new Set(), new Set()];
   const targetStyles = [new Map(), new Map()];
   const targets = targetClasses.map((classes, index) => ({
-    classList: { add(name) { classes.add(name); } },
+    classList: { add(...names) { names.forEach((n) => classes.add(n)); } },
     style: { setProperty(name, value) { targetStyles[index].set(name, value); } }
   }));
   let intersectionCallback;
@@ -55,8 +55,8 @@ const animated = boot();
 assert.ok(animated.rootClasses.has("prism-motion-ready"), "motion mode should activate when reduced motion is not requested");
 assert.equal(animated.observed.length, 2, "all eligible below-the-fold items should be observed");
 assert.ok(animated.targetClasses[0].has("prism-reveal"));
-assert.equal(animated.targetStyles[0].get("--reveal-delay"), "0ms");
-assert.equal(animated.targetStyles[1].get("--reveal-delay"), "70ms");
+assert.ok(animated.targetClasses[0].has("prism-reveal-d0"));
+assert.ok(animated.targetClasses[1].has("prism-reveal-d1"));
 animated.intersectionCallback([{ target: animated.targets[0], isIntersecting: true }], { unobserve(target) { animated.removed.push(target); } });
 assert.ok(animated.targetClasses[0].has("is-visible"), "visible elements should reveal");
 assert.ok(!animated.targetClasses[1].has("is-visible"), "offscreen elements should wait until visible");

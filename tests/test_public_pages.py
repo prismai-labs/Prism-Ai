@@ -111,7 +111,7 @@ class LogoTest(unittest.TestCase):
                     self.assertNotIn(host, reference, f"{name} must not load an image from {host}")
 
     def test_favicon_and_social_preview_are_local_and_exist(self) -> None:
-        for name in ("browser-demo.html", "docs/index.html"):
+        for name in ("index.html", "docs/index.html"):
             with self.subTest(page=name):
                 text = read(name)
                 icon = re.search(r'rel="icon"[^>]*href="([^"]+)"', text)
@@ -155,10 +155,10 @@ class AccessibilityContractTest(unittest.TestCase):
         for name in ("index.html", "browser-demo.html", "login.html", "workspace.html", "docs/index.html", "404.html"):
             with self.subTest(page=name):
                 self.assertIn("<main", read(name), "each page needs a main landmark")
-        for name in ("index.html", "login.html", "workspace.html"):
+        for name in ("index.html", "browser-demo.html", "login.html", "workspace.html"):
             with self.subTest(page=name):
                 self.assertIn('class="site-skip-link"', read(name), "pages need a skip link")
-        for name in ("browser-demo.html", "404.html"):
+        for name in ("404.html",):
             with self.subTest(page=name):
                 self.assertIn('class="skip"', read(name), "pages need a skip link")
 
@@ -167,13 +167,14 @@ class AccessibilityContractTest(unittest.TestCase):
         self.assertFalse((ROOT / "demo").exists(), "the redirect-only demo directory should be removed")
         landing = read("index.html")
         browser_demo = read("browser-demo.html")
-        self.assertIn('href="browser-demo.html"', landing)
-        self.assertIn('<script src="demo.js" defer></script>', browser_demo)
+        self.assertIn('src="js/landing-demo.js"', landing)
+        self.assertIn('id="demo"', landing)
+        self.assertIn('url=index.html#demo', browser_demo)
         self.assertIn('href="css/styles.css"', read("login.html"))
         self.assertIn('src="js/workspace.js"', read("workspace.html"))
 
     def test_no_javascript_message_is_present(self) -> None:
-        for name in ("browser-demo.html", "docs/index.html"):
+        for name in ("index.html", "docs/index.html"):
             with self.subTest(page=name):
                 text = read(name)
                 self.assertIn("<noscript>", text)
@@ -189,12 +190,16 @@ class AccessibilityContractTest(unittest.TestCase):
         self.assertIn('aria-live="polite"', demo)
         self.assertIn('aria-relevant="additions"', demo)
         self.assertIn('aria-label="Conversation"', demo)
+        home = read("index.html")
+        self.assertIn('role="log"', home)
+        self.assertIn('aria-live="polite"', home)
 
     def test_interactive_controls_have_accessible_names(self) -> None:
         demo = read("demo.js")
         self.assertIn('aria-label="Copy message ${index + 1}"', demo)
         self.assertIn("Jump to latest message", demo)
-        self.assertIn('aria-label="Send message"', read("browser-demo.html"))
+        self.assertIn('aria-label="Send message"', read("index.html"))
+        self.assertIn('aria-label="Send message"', read("docs/index.html"))
 
     def test_reduced_motion_and_focus_styles_exist(self) -> None:
         css = read("demo.css")
@@ -225,11 +230,11 @@ class AccessibilityContractTest(unittest.TestCase):
 
 
     def test_composer_documents_the_keyboard_shortcut(self) -> None:
-        page = read("browser-demo.html")
+        page = read("index.html")
         self.assertIn(
             "Enter sends. Shift+Enter inserts a newline.",
             page,
-            "the composer should tell people how the send shortcut works",
+            "the composer in index.html should tell people how the send shortcut works",
         )
 
 

@@ -21,9 +21,11 @@ class DownloadAndBrandConsistencyTests(unittest.TestCase):
         self.assertIn("Checksum matches the published digest.", home)
 
     def test_browser_workspace_download_is_direct(self) -> None:
-        demo = (ROOT / "browser-demo.html").read_text(encoding="utf-8")
-        self.assertIn(INSTALLER, demo)
-        self.assertNotIn('href="https://github.com/prismai-labs/Prism-Ai/releases/latest"', demo)
+        home = (ROOT / "index.html").read_text(encoding="utf-8")
+        demo_redirect = (ROOT / "browser-demo.html").read_text(encoding="utf-8")
+        self.assertIn(INSTALLER, home)
+        self.assertNotIn('href="https://github.com/prismai-labs/Prism-Ai/releases/latest"', home)
+        self.assertIn('url=index.html#demo', demo_redirect)
 
     def test_installer_helper_is_pinned_and_does_not_execute_on_inspection(self) -> None:
         home = (ROOT / "index.html").read_text(encoding="utf-8")
