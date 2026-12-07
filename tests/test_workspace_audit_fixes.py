@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import json
+import re
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-INSTALLER = "https://github.com/prismai-labs/Prism-Ai/releases/download/v3.1.0/Prism-3.1.0.exe"
+MANIFEST = json.loads((ROOT / "release-manifest.json").read_text(encoding="utf-8"))
+INSTALLER = f"https://github.com/prismai-labs/Prism-Ai/releases/download/{MANIFEST['tag']}/{MANIFEST['asset']}"
 
 
 class DownloadAndBrandConsistencyTests(unittest.TestCase):
@@ -14,7 +17,7 @@ class DownloadAndBrandConsistencyTests(unittest.TestCase):
         home = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn(INSTALLER, home)
         self.assertIn("Release notes &amp; all versions", home)
-        self.assertIn("36b261bff2efb42195aa137d50f38cd81c7901f8c9aa78bbb761b5fb4f5947c9", home)
+        self.assertIn(MANIFEST["sha256"], home)
         self.assertIn("Checksum matches the published digest.", home)
 
     def test_browser_workspace_download_is_direct(self) -> None:
@@ -24,7 +27,7 @@ class DownloadAndBrandConsistencyTests(unittest.TestCase):
 
     def test_installer_helper_is_pinned_and_does_not_execute_on_inspection(self) -> None:
         home = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn("f27ffc28e7c811dbb9cd4ca811d8716b9f6c0cc6/scripts/install.ps1", home)
+        self.assertRegex(home, r"raw\.githubusercontent\.com/prismai-labs/Prism-Ai/[0-9a-f]{40}/scripts/install\.ps1")
         self.assertIn("Get-Content -LiteralPath $script", home)
         self.assertIn("Review the script before choosing to run it", home)
         self.assertNotIn("Get-Content -LiteralPath $script</pre>\n&amp; $script", home)
