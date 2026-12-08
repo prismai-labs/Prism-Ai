@@ -16,30 +16,30 @@ permissions:
 jobs:
   notify-discord:
     runs-on: ubuntu-latest
+    env:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
     steps:
+      - name: Explain why notifications are skipped
+        if: ${{ env.DISCORD_WEBHOOK_URL == '' }}
+        run: |
+          echo "::warning title=Discord notifications disabled::Add the DISCORD_WEBHOOK_URL repository Actions secret to enable LUMO | Prism AI notifications."
+
       - name: Send a branded Discord notification
-        env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        if: ${{ env.DISCORD_WEBHOOK_URL != '' }}
         run: |
           python - <<'PY'
           import json
           import os
           import urllib.request
 
-          webhook = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
-          if not webhook:
-              raise SystemExit(
-                  "Missing repository Actions secret DISCORD_WEBHOOK_URL. "
-                  "Add it under Settings > Secrets and variables > Actions."
-              )
-
-          # GitHub provides GITHUB_EVENT_NAME and GITHUB_EVENT_PATH automatically.
-          # Do not override these runner variables in this step's env block.
+          webhook = os.environ["DISCORD_WEBHOOK_URL"].strip()
           event_name = os.environ.get("GITHUB_EVENT_NAME", "").strip()
           event_path = os.environ.get("GITHUB_EVENT_PATH", "").strip()
-          if not event_name or not event_path:
-              raise SystemExit("GitHub Actions did not provide its event metadata.")
+          if not event_name or not event_path or not os.path.isfile(event_path):
+              raise SystemExit("GitHub Actions did not provide a readable event payload.")
 
+          # GITHUB_EVENT_NAME and GITHUB_EVENT_PATH are runner-provided defaults.
+          # Do not override them in the workflow env block.
           with open(event_path, encoding="utf-8") as handle:
               event = json.load(handle)
 
