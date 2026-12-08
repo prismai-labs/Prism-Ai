@@ -198,6 +198,17 @@ python scripts/check_release_readiness.py
 
 The checks validate the public repository. They do not establish that the packaged Windows applications, live AI providers, or every desktop workflow work correctly.
 
+## Release checklist
+
+GitHub releases are immutable after publication: their tag and asset list cannot change. Prepare everything before publishing.
+
+1. Update `release-manifest.json`, `SHA256SUMS`, `scripts/install.ps1`, the README, `docs/installation.md`, the browser demo, and `CHANGELOG.md` with the new version and digest.
+2. Run the full local checks above and confirm the release-sync tests pass.
+3. Create a draft release and attach the installer, `SHA256SUMS`, and (optionally) `release-manifest.json`.
+4. Confirm the installer's SHA-256 matches `SHA256SUMS` and the manifest.
+5. Publish the release, then verify the tag, asset list, and download links.
+6. Never move or rewrite a published tag. Ship corrections as a new release.
+
 ## Maintainer response target
 
 The maintainer commits to acknowledge actionable public issues and private security reports within 24 hours of receipt. This is an acknowledgement commitment, not a guarantee of diagnosis, a workaround, a fix, or a release within that period. See the [support policy](docs/support.md) for scope and reporting channels.
