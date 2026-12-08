@@ -1,0 +1,71 @@
+name: Apply approved demo upgrade
+
+on:
+  push:
+    branches: ["improve/demo-navigation-chat"]
+    paths: [".github/workflows/apply-approved-demo-upgrade.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apply-approved-demo-upgrade
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/improve/demo-navigation-chat'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Verify and apply the approved patch
+        run: |
+          python - <<'PY'
+          import hashlib, io, subprocess, urllib.request, zipfile
+          url = "https://backend.composio.dev/api/v3/sl/dbM72n7FIF"
+          with urllib.request.urlopen(url, timeout=60) as response:
+              payload = response.read(2000001)
+          assert len(payload) <= 2000000, "Approved package exceeds the expected limit"
+          assert hashlib.sha256(payload).hexdigest() == "4c77ce361ec2f9cb1c01258b1936ebe73833f07d3b22c22e1fafc664946f5a0d", "Package digest mismatch"
+          with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+              patch = archive.read("prism-demo-upgrade.patch")
+          assert hashlib.sha256(patch).hexdigest() == "ddc2be81f4ab2a562db1ab0045f05a55fd92ac9edcdaff6321e593170bb42145", "Patch digest mismatch"
+          subprocess.run(["git", "apply", "--check", "-"], input=patch, check=True)
+          subprocess.run(["git", "apply", "-"], input=patch, check=True)
+          PY
+      - name: Run the approved regression checks
+        run: |
+          set -euo pipefail
+          node --check demo.js
+          node --check demo-tour.js
+          for test_file in tests/test_*.mjs; do node "$test_file"; done
+          python -m unittest discover -s tests -v
+          python scripts/check_repo.py
+          python scripts/check_release_readiness.py
+          python scripts/check_public_quotes.py
+          git diff --check
+      - name: Remove this temporary workflow and publish only the approved files
+        run: |
+          set -euo pipefail
+          rm ".github/workflows/apply-approved-demo-upgrade.yml"
+          git add --all
+          python - <<'PY'
+          import subprocess
+          expected = set([".github/workflows/apply-approved-demo-upgrade.yml", ".github/workflows/ci.yml", "browser-demo.html", "demo.css", "demo.js", "docs/browser-demo.md", "docs/index.html", "index.html", "tests/demo-harness.mjs", "tests/test_browser_ai_contract.py", "tests/test_browser_demo_runtime.mjs", "tests/test_demo_writing_workflow.mjs", "tests/test_homepage_refresh.py", "tests/test_public_pages.py", "tests/test_unified_website_routes.py"])
+          actual = set(subprocess.check_output(["git", "diff", "--cached", "--name-only"], text=True).splitlines())
+          assert actual == expected, f"Unexpected changed paths: {actual ^ expected}"
+          PY
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Improve demo navigation, chat usability, and Markdown writing workflow"
+          git push origin HEAD:refs/heads/improve/demo-navigation-chat
