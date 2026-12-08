@@ -8,7 +8,7 @@ const source = readFileSync(`${root}/demo.js`, "utf8");
 const aiKey = "prism-browser-ai-v1";
 const workspaceKey = "prism-browser-demo-v2";
 
-export function boot({ savedAI, savedWorkspace, prefersLight = false, prefersReducedMotion = false, approveRemote = true, modelListText, failFirstChat = false, framed = false } = {}) {
+export function boot({ savedAI, savedWorkspace, prefersLight = false, prefersReducedMotion = false, approveRemote = true, modelListText, failFirstChat = false, framed = false, hash = "" } = {}) {
   const values = new Map([[aiKey, JSON.stringify(savedAI || { url: "http://localhost:11434", model: "", enabled: false })]]);
   if (savedWorkspace) values.set(workspaceKey, JSON.stringify(savedWorkspace));
   const elements = new Map();
@@ -39,6 +39,7 @@ export function boot({ savedAI, savedWorkspace, prefersLight = false, prefersRed
     insertBefore(node) { if (node && node.id) elements.set(node.id, node); },
     replaceChildren() {}, remove() {}, click() { this.clicked = (this.clicked || 0) + 1; },
     focus() { activeElement = this; this.focused = (this.focused || 0) + 1; }, select() {},
+    scrollIntoView(options) { this.scrolledWith = options; },
     contains(node) { return Boolean(node) && node === activeElement; },
     showModal() { this.open = true; }, close() { this.open = false; },
     requestSubmit() { this.submitRequests = (this.submitRequests || 0) + 1; },
@@ -97,7 +98,7 @@ export function boot({ savedAI, savedWorkspace, prefersLight = false, prefersRed
   const context = {
     document, localStorage, URL, Blob, TextDecoder, AbortController, Date, Math, JSON, Array, Object, String, Number, Boolean, Error,
     crypto: { randomUUID: () => "test-id" },
-    location: { origin: "https://prismai-labs.github.io", pathname: "/Prism-Ai/" },
+    location: { origin: "https://prismai-labs.github.io", pathname: "/Prism-Ai/", hash },
     navigator: { clipboard: { written: [], writeText(text) { this.written.push(String(text)); return Promise.resolve(); } } },
     innerWidth: 1280,
     window: {

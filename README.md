@@ -18,7 +18,7 @@ A Windows research and writing workspace for Markdown, LaTeX, and AI.
 
 Prism AI brings research organization and academic writing into one Windows-first workflow. Use **Prism Chat** to organize projects and research notes, then use **Prism Studio** to develop LaTeX papers and presentations. Choose local AI with Ollama or configure a supported cloud provider with your own API key.
 
-[Latest Windows release](https://github.com/prismai-labs/Prism-Ai/releases/latest) · [Interactive browser demo](https://prismai-labs.github.io/Prism-Ai/browser-demo.html) · [Chat + Studio preview](https://prismai-labs.github.io/Prism-Ai/workspace.html) · [Installation guide](docs/installation.md) · [Handbook](docs/README.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/prismai-labs/Prism-Ai/issues)
+[Latest Windows release](https://github.com/prismai-labs/Prism-Ai/releases/latest) · [Interactive browser demo](https://prismai-labs.github.io/Prism-Ai/browser-demo.html#demo) · [Chat + Studio preview](https://prismai-labs.github.io/Prism-Ai/workspace.html) · [Installation guide](docs/installation.md) · [Handbook](docs/README.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/prismai-labs/Prism-Ai/issues)
 
 ## Get Prism AI for Windows
 
@@ -85,7 +85,7 @@ Prism does not provide cloud API keys. Review provider terms before sending priv
 
 ## Try the browser workspace
 
-[Open the Prism AI interactive browser demo](https://prismai-labs.github.io/Prism-Ai/browser-demo.html)
+[Open the Prism AI interactive browser demo](https://prismai-labs.github.io/Prism-Ai/browser-demo.html#demo)
 
 Explore projects, conversations, tasks, Perspectives, Markdown drafts, and the interactive interface without installing the Windows applications or creating an account. The separate [Chat + Studio preview](https://prismai-labs.github.io/Prism-Ai/workspace.html) demonstrates a different mock browser UI. The browser workspace can also connect directly to an Ollama server running on your computer for live model responses.
 

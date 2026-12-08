@@ -16,7 +16,7 @@ class UnifiedWebsiteRoutesTest(unittest.TestCase):
     def test_main_site_and_interactive_demo_are_distinct_routes(self) -> None:
         home = (ROOT / "index.html").read_text(encoding="utf-8")
         demo = (ROOT / "browser-demo.html").read_text(encoding="utf-8")
-        self.assertIn('href="browser-demo.html"', home)
+        self.assertIn('href="browser-demo.html#demo"', home)
         self.assertIn('id="main-content"', home)
         self.assertIn('id="view"', demo)
         self.assertIn('<script src="demo.js" defer></script>', demo)

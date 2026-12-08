@@ -285,7 +285,8 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn("https://github.com/prismai-labs/Prism-Ai/security/advisories/new", security_page)
         for href in re.findall(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>', not_found, re.DOTALL):
             if href.startswith("/Prism-Ai/"):
-                self.assertTrue((ROOT / href[len("/Prism-Ai/"):]).is_file(), href)
+                target = href[len("/Prism-Ai/"):].split("#", 1)[0].split("?", 1)[0]
+                self.assertTrue((ROOT / target).is_file(), href)
         self.assertIn('href="/Prism-Ai/demo.css"', not_found)
         self.assertTrue((ROOT / "demo.css").is_file())
 
@@ -296,7 +297,7 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn('rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/"', index)
         self.assertIn('property="og:url" content="https://prismai-labs.github.io/Prism-Ai/"', index)
         self.assertIn('name="description"', index)
-        self.assertIn('href="browser-demo.html"', index)
+        self.assertIn('href="browser-demo.html#demo"', index)
         browser_demo = (ROOT / "browser-demo.html").read_text(encoding="utf-8")
         self.assertIn('rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/browser-demo.html"', browser_demo)
         self.assertIn("noscript", browser_demo)

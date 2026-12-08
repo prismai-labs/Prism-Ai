@@ -12,12 +12,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The demo opens on a seeded sample project with a short scripted exchange, so the conversation is not empty on first visit. Each of the four example prompts returns a labelled sample answer that reveals progressively, and the four benefit cards now show real screenshots of the browser demo with alt text and explicit dimensions.
 - The privacy section became "Privacy and safety", covering what sample mode does not send, how the loopback Ollama setup works, the unsigned installer, and the warning that Prism does not verify sources. It links the checksum, the changelog and the security contact.
 - Browser demo chat: distinct sender bubbles with timestamps and a copy control per message, a Prism mark avatar beside assistant replies, a four-prompt empty state, a typing indicator, a retry control on connection errors, and a jump-to-latest control when you scroll back through a long conversation.
+- Chat replies now render paragraphs, numbered and bulleted lists, inline code, blockquotes, and fenced code blocks instead of showing literal Markdown, and long scripted answers reveal in about a second so the demo stays responsive.
 - The composer now grows with its content, keeps Enter as send and Shift+Enter as a newline, disables send while the message is empty or a reply is pending, and keeps focus after sending. Conversations are still saved in this browser and can be cleared with confirmation.
 - Documentation links on the published site now point to GitHub-rendered pages instead of raw Markdown files, which browsers were displaying as plain text.
 - The nested `/demo/` path is a small redirect to the workspace instead of a second copy of the app.
 
+- Every link from the website, sign-in preview, workspace preview, 404 page, README, and docs now opens the browser demo at `browser-demo.html#demo`, so visitors land on the guided sample instead of the top of the demo's marketing page. The demo re-applies the anchor after rendering its generated Home screen.
+- The interactive demo CTA is now labelled "Start the sample chat" to describe what it opens.
+
 ### Added
-- A guided "Watch it work" path that loads the sample project, sends one scripted prompt, streams the labelled answer, and adds three follow-up tasks to the project panel in about twenty seconds.
+- A guided "Start the sample chat" path that loads the sample project, sends one scripted prompt, streams the labelled answer, and adds three follow-up tasks to the project panel in about twenty seconds.
 - A dismissible "Get the app" card inside the demo, shown once after the first sample answer and remembered when dismissed.
 - A 1200 by 630 social preview image built from the committed Prism mark by `scripts/make_social_preview.py`, now used by the Open Graph and Twitter tags with explicit dimensions and alt text.
 - A sitemap `lastmod` for each published URL, a Prism mark on the 404 page and the redirect page, and tests that fail when a page links to a raw Markdown file, when a sitemap URL is missing, or when a logo reference points at a missing or remote file.

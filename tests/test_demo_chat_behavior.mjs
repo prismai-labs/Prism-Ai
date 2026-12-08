@@ -149,7 +149,7 @@ const openChat = (run) => click(run, { view: "Chat" });
   assert.equal(input.rows, 6, "the composer should stop growing at its limit");
 }
 
-console.log("Chat behaviour tests passed: send, keyboard, states, clearing, copying, growth, and scroll.");
+console.log("Chat behaviour tests passed: send, keyboard, states, clearing, copying, growth, scroll, and deep links.");
 
 // 8. The four example prompts carry a labelled scripted answer, and the answer
 // is revealed progressively unless the visitor asked for reduced motion.
@@ -175,8 +175,12 @@ console.log("Chat behaviour tests passed: send, keyboard, states, clearing, copy
   assert.match(during, /class="sample-badge"/, "the answer should carry a visible sample badge");
   assert.doesNotMatch(during, /Outline for a paper built from this project/, "the first paint should not show the whole answer yet");
 
-  await new Promise((resolve) => setTimeout(resolve, 400));
-  const after = run.elements.get("view").innerHTML;
+  const deadline = Date.now() + 3000;
+  let after = run.elements.get("view").innerHTML;
+  while (!/Outline for a paper built from this project/.test(after) && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 25));
+    after = run.elements.get("view").innerHTML;
+  }
   assert.match(after, /Outline for a paper built from this project/, "the reveal should finish with the full answer");
   const scriptedCount = messages.filter((message) => /sample response/i.test(message.role)).length;
   assert.ok(scriptedCount >= 2, "the seeded conversation and the new answer are both scripted");
@@ -361,4 +365,21 @@ console.log("Chat behaviour tests passed: send, keyboard, states, clearing, copy
   assert.doesNotMatch(run.elements.get("view").innerHTML, /class="app-offer"/, "Escape should dismiss the offer");
   assert.ok((input.focused || 0) > focusedBefore, "focus should land back in the composer");
   assert.equal(JSON.parse(run.values.get(workspaceKey)).projects[0].messages.length > 2, true, "dismissing must not delete the conversation");
+}
+
+// 17. The #demo deep link scrolls the generated landing section after render.
+{
+  const run = boot({ hash: "#demo" });
+  assert.equal(
+    run.context.document.getElementById("demo").scrolledWith?.block,
+    "start",
+    "browser-demo.html#demo should scroll the generated demo section into view"
+  );
+  const plain = boot();
+  assert.equal(
+    plain.context.document.getElementById("demo").scrolledWith,
+    undefined,
+    "a visit without a hash should keep the normal landing position"
+  );
+  assert.doesNotThrow(() => boot({ hash: "#%" }), "a malformed fragment should not break startup");
 }

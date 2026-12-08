@@ -246,6 +246,64 @@ ${sampleNote}`
     try { localStorage.setItem(getAppKey, 'dismissed'); } catch (error) { /* storage can be blocked */ }
   };
 
+  function renderInline(value) {
+    return esc(value)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  }
+
+  function renderTextBlock(value) {
+    const lines = String(value).split(/\r?\n/);
+    let html = '';
+    let list = '';
+    let paragraph = [];
+    const flushParagraph = () => {
+      if (!paragraph.length) return;
+      html += `<p>${paragraph.map(renderInline).join('<br>')}</p>`;
+      paragraph = [];
+    };
+    const closeList = () => {
+      if (!list) return;
+      html += `</${list}>`;
+      list = '';
+    };
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) { flushParagraph(); closeList(); continue; }
+      let match = trimmed.match(/^[-*]\s+(.*)$/);
+      if (match) {
+        flushParagraph();
+        if (list !== 'ul') { closeList(); html += '<ul>'; list = 'ul'; }
+        html += `<li>${renderInline(match[1])}</li>`;
+        continue;
+      }
+      match = trimmed.match(/^\d+[.)]\s+(.*)$/);
+      if (match) {
+        flushParagraph();
+        if (list !== 'ol') { closeList(); html += '<ol>'; list = 'ol'; }
+        html += `<li>${renderInline(match[1])}</li>`;
+        continue;
+      }
+      closeList();
+      match = trimmed.match(/^#{1,4}\s+(.*)$/);
+      if (match) {
+        flushParagraph();
+        html += `<p class="msg-heading">${renderInline(match[1])}</p>`;
+        continue;
+      }
+      match = trimmed.match(/^>\s?(.*)$/);
+      if (match) {
+        flushParagraph();
+        html += `<blockquote>${renderInline(match[1])}</blockquote>`;
+        continue;
+      }
+      paragraph.push(trimmed);
+    }
+    flushParagraph();
+    closeList();
+    return html;
+  }
+
   function renderMessageText(value) {
     const text = String(value);
     const fence = /```([^\n`]*)\n([\s\S]*?)```/g;
@@ -253,13 +311,13 @@ ${sampleNote}`
     let cursor = 0;
     let match;
     while ((match = fence.exec(text))) {
-      output += esc(text.slice(cursor, match.index));
+      output += renderTextBlock(text.slice(cursor, match.index));
       const language = match[1].trim() || 'Code';
       const code = match[2].replace(/\n$/, '');
       output += `<div class="code-block"><div class="code-block-header"><span>${esc(language)}</span><button type="button" data-action="copyCode" aria-label="Copy code block">Copy</button></div><pre><code>${esc(code)}</code></pre></div>`;
       cursor = fence.lastIndex;
     }
-    return output + esc(text.slice(cursor));
+    return output + renderTextBlock(text.slice(cursor));
   }
   const current = () => state.projects[state.active];
   const wordCount = (text) => text.trim() ? text.trim().split(/\s+/).length : 0;
@@ -795,9 +853,12 @@ ${sampleNote}`
     const log = $('messageLog');
     if (log) log.setAttribute('aria-live', 'off');
     let step = 0;
+    // Long answers reveal in larger chunks so the animation always finishes in
+    // roughly a second instead of growing with the reply length.
+    const chunk = Math.max(2, Math.ceil(tokens.length / 36));
     return new Promise((resolve) => {
       const timer = setInterval(() => {
-        step += 2;
+        step += chunk;
         let shown = 0;
         for (let i = 0; i < Math.min(step, tokens.length); i += 1) shown += tokens[i].length;
         sampleReveal = { index, shown };
@@ -1082,14 +1143,28 @@ ${sampleNote}`
     if (!open && restoreFocus && toggle) toggle.focus();
   }
 
+  function decodeFragment(value) {
+    try { return decodeURIComponent(value); } catch { return ''; }
+  }
+
   function focusLandingAnchor(link) {
     if (!link || typeof link.getAttribute !== 'function') return;
     const href = link.getAttribute('href');
     if (!href || !href.startsWith('#')) return;
-    const destination = document.getElementById(decodeURIComponent(href.slice(1)));
+    const destination = document.getElementById(decodeFragment(href.slice(1)));
     if (destination) {
       destination.setAttribute('tabindex', '-1');
       setTimeout(() => destination.focus(), 0);
+    }
+  }
+
+  function applyLandingHash() {
+    if (screen !== 'Home' || typeof location === 'undefined' || !location.hash) return;
+    const id = decodeFragment(location.hash.slice(1));
+    if (!id) return;
+    const destination = document.getElementById(id);
+    if (destination && typeof destination.scrollIntoView === 'function') {
+      destination.scrollIntoView({ block: 'start' });
     }
   }
 
@@ -1154,7 +1229,7 @@ ${sampleNote}`
         <div class="section-heading"><span class="eyebrow">Try it</span><h2 id="demo-title">Start with a guided sample project.</h2></div>
         <article class="demo-start-card">
           <div><span class="hero-kicker">FICTIONAL SAMPLE PROJECT</span><h3>Go from a broad question to a working research plan.</h3><p>Explore a complete sample project with a multi-turn conversation, editable task list, clearly labeled example source notes, a substantial Markdown draft, and a prefilled Perspectives review. Everything is fictional and stays in this browser.</p></div>
-          <div class="landing-actions">${button('Watch it work', 'wow', 'class="primary"')}${button('Open the full sample project', 'sample')}${button('Create a project', 'newProject')}</div>
+          <div class="landing-actions">${button('Start the sample chat', 'wow', 'class="primary"')}${button('Open the full sample project', 'sample')}${button('Create a project', 'newProject')}</div>
           <p class="tiny">The guided path takes about twenty seconds: one prompt, one sample answer, and the tasks it produces. Everything in it is scripted and labelled.</p>
         </article>
       </section>
@@ -1578,7 +1653,7 @@ ${sampleNote}`
     const panel = $('panel');
     if (panel) {
       panel.classList.remove('collapsed');
-      if (typeof innerWidth === 'number' && innerWidth <= 1150) panel.classList.add('open');
+      if (typeof innerWidth === 'number' && innerWidth <= 1150) panel.classList.remove('open');
     }
     render();
     toast('Guided research project loaded. Explore the tasks, example notes, Perspectives, and draft.');
@@ -1602,7 +1677,7 @@ ${sampleNote}`
     const panel = $('panel');
     if (panel) {
       panel.classList.remove('collapsed');
-      if (typeof innerWidth === 'number' && innerWidth <= 1150) panel.classList.add('open');
+      if (typeof innerWidth === 'number' && innerWidth <= 1150) panel.classList.remove('open');
     }
     render();
     const project = current();
@@ -1628,8 +1703,8 @@ ${sampleNote}`
     save();
     render();
     toast(added.length
-      ? `Sample outline sent and ${added.length} tasks added from it. The Tasks panel is open on the right.`
-      : 'Sample outline sent. The Tasks panel is open on the right.');
+      ? `Sample outline sent and ${added.length} tasks added from it. ${typeof innerWidth === 'number' && innerWidth <= 1150 ? 'Open the project panel to see them.' : 'The Tasks panel is open on the right.'}`
+      : `Sample outline sent. ${typeof innerWidth === 'number' && innerWidth <= 1150 ? 'Open the project panel to see the tasks.' : 'The Tasks panel is open on the right.'}`);
   }
 
   function handleAction(action) {
@@ -2046,5 +2121,9 @@ ${sampleNote}`
   load();
   loadAIConfig();
   render();
+  applyLandingHash();
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('hashchange', applyLandingHash);
+  }
   if (aiConfig.enabled) connectAI(true);
 })();
