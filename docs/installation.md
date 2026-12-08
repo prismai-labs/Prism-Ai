@@ -36,7 +36,7 @@ Those downloads contain source code rather than the Windows installer.
 
 ### Verify the download
 
-Releases that ship a `SHA256SUMS` asset list it beside the installer. The v3.1.0 release does not include that asset yet, so use the copy committed in this repository (`SHA256SUMS`), which contains the same digest. Download the installer, then compare the digest before running it:
+The v3.1.0 release is immutable, so its only downloadable asset is the installer and a checksum file cannot be added to it after publication. The release notes publish the installer's SHA-256 digest, and the copy committed in this repository (`SHA256SUMS`) contains the same digest. Download the installer, then compare the digest before running it:
 
 ```powershell
 Get-FileHash .\Prism-3.1.0.exe -Algorithm SHA256

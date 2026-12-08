@@ -33,8 +33,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `release-manifest.json` records the published version, asset name, byte count and SHA-256 for v3.1.0. A new cross-file test fails when the README, `SHA256SUMS`, `scripts/install.ps1`, `docs/installation.md`, the landing page or the CHANGELOG disagree with it.
 - The landing page file size is now computed from the release byte count instead of being typed, so it cannot drift from the asset.
 - The Git history scan now recognises `sk-proj-` and `sk-ant-` keys, which the previous generic `sk-` pattern missed because it stopped at the first hyphen. New tests build fake keys from fragments so no key-shaped literal is stored in the repository.
-
-- Release tags are planned to move to commits already on `Main` whose trees are byte-identical to the commits they reference now (`v0.1.0`, `v1.0.0` and `v2.0.0` to the same tree, `v3.1.0` to its own). The move has not been run at the time of this entry; the maintainer runs it after the pull requests are merged. Before the move, the current targets are preserved as four annotated `archive/*-orphan` tags (`archive/v0.1.0-orphan`, `archive/v1.0.0-orphan`, `archive/v2.0.0-orphan`, `archive/v3.1.0-orphan`), so the original history stays recoverable. The release tags themselves become annotated tags when they move. No file contents change.
+- GitHub Actions are pinned to immutable commit SHAs, and `.github/CODEOWNERS` names the maintainer as owner for workflows, scripts, and the browser workspace.
+- Published release tags are treated as immutable. Corrections ship as new releases; existing tags are never moved.
+- The download-verification instructions now state that the v3.1.0 release is immutable, so its digest is published in the release notes and the committed `SHA256SUMS`. Future releases attach `SHA256SUMS` before publishing so the checksum is available as a release asset.
 
 ## [3.1.0] - 2026-10-13
 

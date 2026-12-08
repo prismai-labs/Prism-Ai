@@ -1,0 +1,8 @@
+# Default owner for everything in the repository.
+* @akahn30
+
+# Critical automation, release, and browser-workspace paths.
+/.github/workflows/ @akahn30
+/.github/CODEOWNERS @akahn30
+/scripts/ @akahn30
+/js/ @akahn30
