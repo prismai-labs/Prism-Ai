@@ -2950,6 +2950,52 @@ a:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.message .body p {
+  margin: 0 0 0.65em;
+}
+
+.message .body > :last-child {
+  margin-bottom: 0;
+}
+
+.message .body ul,
+.message .body ol {
+  margin: 0 0 0.7em;
+  padding-left: 1.25em;
+}
+
+.message .body ul { list-style: disc; }
+.message .body ol { list-style: decimal; }
+
+.message .body li {
+  margin: 0.18em 0;
+}
+
+.message .body li::marker {
+  color: var(--muted);
+}
+
+.message .body .msg-heading {
+  margin: 0.2em 0 0.35em;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.message .body blockquote {
+  margin: 0 0 0.7em;
+  padding-left: 0.8em;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  color: var(--muted);
+}
+
+.message .body code {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.05em 0.3em;
+  background: var(--raised);
+  font-size: 0.9em;
+}
+
 .message .code-block {
   margin: 12px 0;
   border: 1px solid var(--border);
@@ -2966,6 +3012,9 @@ a:focus-visible {
 }
 
 .message .code-block code {
+  border: 0;
+  padding: 0;
+  background: none;
   font-size: 12px;
   line-height: 1.6;
   white-space: pre;

@@ -165,7 +165,7 @@ assert.ok(browserDemoHtml.includes('href="demo-tour.css"'), "interactive demo sh
 assert.ok(browserDemoHtml.includes('<script src="demo.js" defer></script><script src="demo-tour.js" defer></script>'), "interactive demo should load the tour after the app");
 assert.ok(browserDemoHtml.includes('src="assets/images/prism-mark.svg"'), "interactive demo should show the official Prism mark asset");
 assert.ok(browserDemoHtml.includes('rel="icon" type="image/svg+xml" href="assets/images/prism-mark.svg"'), "interactive demo should use the Prism mark as its browser tab icon");
-assert.ok(siteHomeHtml.includes('href="browser-demo.html"'), "the marketing homepage should link to the canonical interactive demo route");
+assert.ok(siteHomeHtml.includes('href="browser-demo.html#demo"'), "the marketing homepage should deep-link to the interactive demo section");
 assert.ok(siteHomeHtml.includes('href="assets/images/prism-mark.svg"'), "the site homepage should use the official Prism mark as its browser tab icon");
 assert.ok(pagesHtml.includes('rel="icon" type="image/svg+xml" href="../assets/images/prism-mark.svg"'), "GitHub Pages should use the Prism mark as its browser tab icon");
 assert.ok(browserDemoHtml.includes('href="index.html" aria-label="Return to the Prism AI website"'), "the interactive demo should link back to the main website");

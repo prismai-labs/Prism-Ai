@@ -2,7 +2,7 @@
 
 [Documentation home](README.md) · [Installation](installation.md) · [Ollama setup](local-models.md) · [Security remediation record](SECURITY_REMEDIATION_2026-11-30.md)
 
-Open the [Prism AI interactive browser demo](https://prismai-labs.github.io/Prism-Ai/browser-demo.html). The main site homepage is at [Prism AI](https://prismai-labs.github.io/Prism-Ai/). It runs as a static GitHub Pages site and does not require a Prism account or a download.
+Open the [Prism AI interactive browser demo](https://prismai-labs.github.io/Prism-Ai/browser-demo.html#demo). The main site homepage is at [Prism AI](https://prismai-labs.github.io/Prism-Ai/). It runs as a static GitHub Pages site and does not require a Prism account or a download.
 
 ## Visual design and motion
 
@@ -10,9 +10,9 @@ The browser workspace uses the Prism faceted mark in the sidebar, header, and br
 
 ## What opens first
 
-The workspace starts on a sample project with one short scripted exchange, so the conversation is populated on a first visit. Every answer that comes from a fixed string is labelled **Sample response** and says that no model was called and no sources were searched. Four example prompts each have their own labelled answer, shown with a short streaming reveal unless your system asks for reduced motion.
+The workspace starts on a sample project with one short scripted exchange, so the conversation is populated on a first visit. Every answer that comes from a fixed string is labelled **Sample response** and says that no model was called and no sources were searched. Four example prompts each have their own labelled answer, shown with a short streaming reveal unless your system asks for reduced motion. Replies are rendered with paragraphs, lists, inline code, blockquotes, and fenced code blocks, and long answers finish their reveal in about a second.
 
-**Watch it work** runs a guided path in about twenty seconds: it opens the sample project, sends one scripted prompt, reveals the answer, and adds three follow-up tasks to the project panel. After the first sample answer a single "Get the app" card points at the Windows download; dismissing it is remembered in this browser and it does not return. The card is in the tab order and Escape closes it, returning focus to the message box.
+**Start the sample chat** runs a guided path in about twenty seconds: it opens the sample project, sends one scripted prompt, reveals the answer, and adds three follow-up tasks to the project panel. After the first sample answer a single "Get the app" card points at the Windows download; dismissing it is remembered in this browser and it does not return. The card is in the tab order and Escape closes it, returning focus to the message box.
 
 ## Guided research journey
 
