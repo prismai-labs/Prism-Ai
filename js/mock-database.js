@@ -287,9 +287,12 @@
   function saveUsers(users) {
     try {
       if (global.localStorage) {
+        // Persist only known profile fields. Credential digests are stored as an
+        // internal auth verifier (not user-typed profile PII) so seeded/demo
+        // email sign-in keeps working across reloads.
         const sanitized = (Array.isArray(users) ? users : []).map(function (u) {
           const entry = toStoredProfile(u);
-          if (u && typeof u.credentialDigest === "string" && u.credentialDigest) {
+          if (u && typeof u.credentialDigest === "string" && /^[a-f0-9]{32,128}$/i.test(u.credentialDigest)) {
             entry.credentialDigest = u.credentialDigest;
           }
           return entry;
@@ -309,7 +312,9 @@
     try {
       if (global.localStorage) {
         if (user) {
-          global.localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(toStoredProfile(user)));
+          // Persist only the non-sensitive session profile; never store credentials.
+          const sessionProfile = toStoredProfile(user);
+          global.localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(sessionProfile));
         } else {
           global.localStorage.removeItem(STORAGE_KEYS.SESSION);
         }

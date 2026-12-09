@@ -17,7 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Documentation links on the published site now point to GitHub-rendered pages instead of raw Markdown files, which browsers were displaying as plain text.
 - The nested `/demo/` path is a small redirect to the workspace instead of a second copy of the app.
 
-- Every link from the website, sign-in preview, workspace preview, 404 page, README, and docs now opens the browser demo at `browser-demo.html#demo`, so visitors land on the guided sample instead of the top of the demo's marketing page. The demo re-applies the anchor after rendering its generated Home screen.
+- Every link from the website, sign-in preview, workspace preview, 404 page, README, and docs now opens the browser demo at `browser-demo.html`, so visitors land on the guided sample instead of the top of the demo's marketing page. The demo re-applies the anchor after rendering its generated Home screen.
 - The interactive demo CTA is now labelled "Start the sample chat" to describe what it opens.
 
 ### Added

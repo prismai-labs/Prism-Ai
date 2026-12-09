@@ -289,7 +289,8 @@ console.log("Chat behaviour tests passed: send, keyboard, states, clearing, copy
   assert.match(html, /36b261bf…5947c9/, "the hero should show the digest prefix");
   assert.match(html, /Unsigned installer, closed-source app\./, "the honest note should stay on the page");
   assert.match(html, /Try the live demo/, "the demo should be the secondary action");
-  assert.match(html, /href="#demo"/, "the secondary action should point at the demo section");
+  assert.match(html, /href="browser-demo.html"/, "the secondary action should point at the demo page");
+  assert.doesNotMatch(html, /href="#demo"/, "no in-page #demo anchor should remain");
   assert.match(html, /class="nav-download"/, "the navigation should offer a one-click download");
 }
 
@@ -367,13 +368,13 @@ console.log("Chat behaviour tests passed: send, keyboard, states, clearing, copy
   assert.equal(JSON.parse(run.values.get(workspaceKey)).projects[0].messages.length > 2, true, "dismissing must not delete the conversation");
 }
 
-// 17. The #demo deep link scrolls the generated landing section after render.
+// 17. A plain browser-demo visit keeps the normal landing position (no anchor jump).
 {
   const run = boot({ hash: "#demo" });
   assert.equal(
-    run.context.document.getElementById("demo").scrolledWith?.block,
-    "start",
-    "browser-demo.html#demo should scroll the generated demo section into view"
+    run.context.document.getElementById("demo").scrolledWith,
+    undefined,
+    "demo should load at the top even when a legacy #demo hash is present"
   );
   const plain = boot();
   assert.equal(

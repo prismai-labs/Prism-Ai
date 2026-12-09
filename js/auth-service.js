@@ -174,27 +174,18 @@
       return null;
     }
 
-    const cleanName = String((account && account.name) || "").trim();
-    const cleanEmail = String((account && account.email) || "").trim().toLowerCase();
+    // Demo provider sign-in only recognizes the fictional directory entries.
+    // Arbitrary name/email values passed by a caller are never persisted.
+    const profiles = getDemoProviderProfiles(safeProvider);
+    const selected = profiles.filter(function (profile) {
+      return account && profile.id === account.id;
+    })[0];
 
-    if (!cleanEmail || cleanEmail.indexOf("@") === -1) {
-      throw new Error("Please provide a valid email for " + safeProvider + " sign-in.");
+    if (!selected) {
+      throw new Error("Choose one of the sample profiles to continue with " + safeProvider + " sign-in.");
     }
 
-    const providerLabels = {
-      google: "Google Workspace",
-      microsoft: "Microsoft 365",
-      github: "GitHub Developer"
-    };
-
-    const user = sanitizeUser({
-      id: (account && account.id) || "sso_" + safeProvider + "_" + Date.now(),
-      name: cleanName || cleanEmail.split("@")[0],
-      email: cleanEmail,
-      provider: safeProvider,
-      role: (account && account.role) || "Workspace Member",
-      plan: (account && account.plan) || providerLabels[safeProvider] || "Connected Account"
-    });
+    const user = sanitizeUser(selected);
 
     const users = PrismAI.mockDb.getUsers();
     if (
