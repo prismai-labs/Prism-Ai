@@ -606,6 +606,14 @@ ${sampleNote}`
     return parsed.origin;
   }
 
+  function updateComposerCount() {
+    const input = $('input');
+    const count = $('composerCount');
+    if (!count) return;
+    const len = input ? String(input.value || '').length : 0;
+    count.textContent = `${len} / 10000`;
+  }
+
   function updateAIChrome() {
     const badge = $('connectionBadge');
     const composerStatus = $('composerStatus');
@@ -614,16 +622,17 @@ ${sampleNote}`
     const cancel = $('cancelAI');
     const connected = aiConnection.status === 'connected' && aiConfig.enabled && Boolean(aiConfig.model);
     if (badge) {
-      badge.textContent = connected ? `${isLoopbackHost(new URL(aiConfig.url).hostname) ? 'Local' : 'Remote'} AI connected · ${aiConfig.model}` : (aiConnection.status === 'connecting' ? 'Connecting to AI...' : 'Sample mode');
+      badge.textContent = connected ? `${isLoopbackHost(new URL(aiConfig.url).hostname) ? 'Local' : 'Remote'} AI connected ? ${aiConfig.model}` : (aiConnection.status === 'connecting' ? 'Connecting to AI...' : 'Sample mode');
       badge.classList.toggle('connected', connected);
     }
     if (composerStatus) {
-      const remoteServer = !isLoopbackHost(new URL(aiConfig.url).hostname);
-      composerStatus.textContent = connected
-        ? `Live ${remoteServer ? 'remote' : 'local'} AI · ${aiConfig.model}`
-        : 'Sample mode · connect Ollama in Settings for live AI';
+      const remoteServer = connected && !isLoopbackHost(new URL(aiConfig.url).hostname);
+      composerStatus.textContent = aiBusy ? 'Prism is responding?'
+        : connected ? `Live ${remoteServer ? 'remote' : 'local'} AI ? ${aiConfig.model}`
+        : 'Sample mode ? connect Ollama in Settings for live AI';
     }
-    if (sendButton) sendButton.disabled = aiBusy || chatSubmitting || !input || !String(input.value).trim();
+    if (sendButton) sendButton.disabled = aiBusy || chatSubmitting || !input || !String(input.value || '').trim();
+    if (input) input.disabled = aiBusy || chatSubmitting;
     if (cancel) cancel.hidden = !aiBusy;
     const connect = document.querySelector('[data-action="connectAI"]');
     if (connect) connect.disabled = aiConnecting || aiConnection.status === 'connecting';
@@ -633,8 +642,9 @@ ${sampleNote}`
     const view = $('view');
     if (view) view.setAttribute('aria-busy', String(aiBusy));
     if (composerStatus && typeof navigator !== 'undefined' && navigator.onLine === false) {
-      composerStatus.textContent = 'Offline · reconnect to your network, then retry';
+      composerStatus.textContent = 'Offline ? reconnect to your network, then retry';
     }
+    updateComposerCount();
     updatePrivacy();
   }
 
@@ -1159,13 +1169,9 @@ ${sampleNote}`
   }
 
   function applyLandingHash() {
-    if (screen !== 'Home' || typeof location === 'undefined' || !location.hash) return;
-    const id = decodeFragment(location.hash.slice(1));
-    if (!id) return;
-    const destination = document.getElementById(id);
-    if (destination && typeof destination.scrollIntoView === 'function') {
-      destination.scrollIntoView({ block: 'start' });
-    }
+    // Intentionally no-op: the demo should load at the top.
+    // Kept as a hook so existing render() calls remain stable.
+    return;
   }
 
   function renderLandingPreview() {
@@ -1202,7 +1208,7 @@ ${sampleNote}`
       html = `<nav class="public-nav${publicMenuOpen ? ' menu-open' : ''}" aria-label="Primary navigation">
         <a class="public-wordmark" href="#top" aria-label="Prism AI home"><img class="public-wordmark-mark" src="${esc(prismMarkSrc)}" alt="" width="34" height="34" aria-hidden="true"><strong>Prism</strong><span>AI</span></a>
         <button type="button" class="public-menu-toggle" data-action="publicMenu" aria-expanded="${publicMenuOpen}" aria-label="${publicMenuOpen ? 'Close' : 'Open'} navigation">Menu</button>
-        <div class="public-nav-links"><a class="nav-download" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download</a><a href="#demo">Demo</a><a href="#workflows">Workflows</a><a href="security.html">Privacy</a></div>
+        <div class="public-nav-links"><a class="nav-download" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download</a><a href="browser-demo.html">Demo</a><a href="#workflows">Workflows</a><a href="security.html">Privacy</a></div>
         <button id="publicThemeToggle" type="button" class="theme-toggle public-theme-toggle" data-theme-toggle="true" data-action="toggleTheme" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">☼</button>
       </nav>
       <section class="landing-hero home-hero" id="top">
@@ -1212,7 +1218,7 @@ ${sampleNote}`
           <p class="hero-sub">Prism AI is a Windows workspace for research and academic writing. Keep sources, notes, and tasks with the draft, then write in Markdown or LaTeX with a local Ollama model or your own cloud API key.</p>
           <div class="landing-actions hero-actions">
             <a class="download-link download-primary" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download for Windows</a>
-            <a class="button-link" href="#demo">Try the live demo</a>
+            <a class="button-link" href="browser-demo.html">Try the live demo</a>
           </div>
           <p class="download-meta">
             <span class="version-pill">v${esc(release.version)}</span>
@@ -1253,7 +1259,7 @@ ${sampleNote}`
             <div class="benefit-copy"><h3>Choose what leaves your machine</h3><p>Sample mode makes no network request. Live chat talks straight to the Ollama address you configure, with consent before any remote server.</p><p class="proof-line">Browser demo screenshot.</p></div>
           </article>
         </div>
-        <p class="section-cta"><a class="download-link" href="#demo">Try the demo</a></p>
+        <p class="section-cta"><a class="download-link" href="browser-demo.html">Try the demo</a></p>
       </section>
       <section class="landing-section workflow-section" id="workflows" aria-labelledby="workflows-title">
         <div class="section-heading"><span class="eyebrow">Choose a workflow</span><h2 id="workflows-title">Start with the work in front of you.</h2></div>
@@ -1265,7 +1271,7 @@ ${sampleNote}`
         <section class="workflow-panel card" id="workflowPanel" role="tabpanel" tabindex="0" aria-labelledby="workflow-tab-${activeWorkflow}">
           ${renderWorkflowPanel(activeWorkflow)}
         </section>
-        <p class="section-cta"><a class="download-link" href="#demo">Try the demo</a></p>
+        <p class="section-cta"><a class="download-link" href="browser-demo.html">Try the demo</a></p>
       </section>
       <section class="landing-section" id="how" aria-labelledby="steps-title">
         <div class="section-heading"><span class="eyebrow">How it works</span><h2 id="steps-title">Three steps from question to draft.</h2></div>
@@ -1274,7 +1280,7 @@ ${sampleNote}`
           <li><span>2</span><div><h3>Ask, then organize what you learn</h3><p>Chat against a local model, or build a Perspectives brief to see what to check next. Turn the gaps into tasks.</p></div></li>
           <li><span>3</span><div><h3>Draft, export, and keep going</h3><p>Write in the Library editor, download the Markdown, and reopen the project tomorrow. Prism Studio adds LaTeX and PDF in the Windows app.</p></div></li>
         </ol>
-        <p class="section-cta"><a class="button-link" href="#demo">Try the live demo</a><a class="download-link download-primary" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download for Windows</a></p>
+        <p class="section-cta"><a class="button-link" href="browser-demo.html">Try the live demo</a><a class="download-link download-primary" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download for Windows</a></p>
       </section>
       <section class="landing-section privacy-section" id="privacy" aria-labelledby="privacy-title">
         <div class="section-heading"><span class="eyebrow">Privacy and safety</span><h2 id="privacy-title">Know exactly what leaves your machine.</h2></div>
@@ -1285,7 +1291,7 @@ ${sampleNote}`
           <article class="card"><h3>Prism does not verify your sources</h3><p>Model output can be wrong, including citations. Treat drafts as a starting point and check important claims against the original source.</p></article>
         </div>
         <p class="trust-links"><a href="${esc(release.sumsUrl)}" target="_blank" rel="noopener noreferrer">Verify the SHA-256 checksum</a><a href="${esc(release.changelogUrl)}" target="_blank" rel="noopener noreferrer">Read the changelog</a><a href="${esc(release.securityUrl)}" target="_blank" rel="noopener noreferrer">Report a security issue</a><a href="security.html">Security and Privacy</a></p>
-        <p class="section-cta"><a class="download-link download-primary" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download for Windows</a><a class="button-link" href="#demo">Try the live demo</a></p>
+        <p class="section-cta"><a class="download-link download-primary" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download for Windows</a><a class="button-link" href="browser-demo.html">Try the live demo</a></p>
       </section>
       <section class="landing-section" aria-labelledby="compare-title">
         <div class="section-heading"><span class="eyebrow">Choose a path</span><h2 id="compare-title">See what the demo includes.</h2></div>
@@ -1316,19 +1322,19 @@ ${sampleNote}`
           <details><summary>Can I use it offline, and which platforms are supported?</summary><p>After the page has loaded, scripted examples and saved browser projects do not need to send prompts. The site is not packaged or guaranteed to work offline on a later visit. Live Ollama needs a running server and installed model. The packaged applications target Windows; this demo runs in a compatible browser and does not replace them.</p></details>
           <details><summary>What happens if I clear browser data?</summary><p>Saved demo projects and AI connection settings are removed. Export your projects before clearing browser storage.</p></details>
         </div>
-        <p class="section-cta"><a class="download-link" href="#demo">Try the demo</a></p>
+        <p class="section-cta"><a class="download-link" href="browser-demo.html">Try the demo</a></p>
       </section>
       <section class="landing-close">
         <h2>Install it for Windows, or try the demo first.</h2>
         <p>v${esc(release.version)} · ${esc(sizeLabel)} · unsigned installer. The browser demo stays open in this tab, so you can compare before you download.</p>
-        <div class="landing-actions"><a class="download-link download-primary" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download for Windows</a><a class="button-link" href="#demo">Try the live demo</a><a class="button-link" href="https://github.com/prismai-labs/Prism-Ai" target="_blank" rel="noopener noreferrer">View on GitHub</a></div>
+        <div class="landing-actions"><a class="download-link download-primary" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download for Windows</a><a class="button-link" href="browser-demo.html">Try the live demo</a><a class="button-link" href="https://github.com/prismai-labs/Prism-Ai" target="_blank" rel="noopener noreferrer">View on GitHub</a></div>
       </section>
       <footer class="public-footer">
         <a class="public-wordmark" href="#top">Prism <span>AI</span></a>
-        <nav aria-label="Footer navigation"><a href="#demo">Browser demo</a><a href="#workflows">Workflows</a><a href="security.html">Security and Privacy</a><a href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/README.md" target="_blank" rel="noopener noreferrer">Documentation</a><a href="https://github.com/prismai-labs/Prism-Ai/blob/Main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a><a href="https://github.com/prismai-labs/Prism-Ai/blob/Main/project/ROADMAP.md" target="_blank" rel="noopener noreferrer">Roadmap</a><a href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Windows releases</a></nav>
+        <nav aria-label="Footer navigation"><a href="browser-demo.html">Browser demo</a><a href="#workflows">Workflows</a><a href="security.html">Security and Privacy</a><a href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/README.md" target="_blank" rel="noopener noreferrer">Documentation</a><a href="https://github.com/prismai-labs/Prism-Ai/blob/Main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a><a href="https://github.com/prismai-labs/Prism-Ai/blob/Main/project/ROADMAP.md" target="_blank" rel="noopener noreferrer">Roadmap</a><a href="https://github.com/prismai-labs/Prism-Ai/releases/latest" target="_blank" rel="noopener noreferrer">Windows releases</a></nav>
       </footer>
       <aside class="mobile-landing-cta" id="mobileLandingCta" aria-label="Browser demo action" ${mobileCtaDismissed ? 'hidden' : ''}>
-        <a class="download-link" href="#demo">Try the demo</a>
+        <a class="download-link" href="browser-demo.html">Try the demo</a>
         <button type="button" data-action="dismissMobileCta" aria-label="Dismiss demo action">×</button>
       </aside>`;
     } else if (screen === 'Chat') {
@@ -1509,11 +1515,18 @@ ${sampleNote}`
   }
 
   function reply(text) {
-    const lower = text.toLowerCase();
-    if (mode === 'Research') return 'Example research plan only. No search was performed and these are not findings.\n\n1. Identify a focused question.\n2. Search and inspect reliable sources yourself.\n3. Record what each source supports and its limitations.';
-    if (mode === 'Documents') return 'Document workflow example only. No file was uploaded or read. You can paste notes into the draft editor in Library.';
-    if (mode === 'Create' || /outline|draft|plan|write/.test(lower)) return `Sample outline for: ${text}\n\n1. State the question and context.\n2. Organize evidence you verify yourself.\n3. Discuss limitations.\n4. Summarize next steps.\n\nThis is a fixed example, not generated by AI or based on research.`;
-    return `Thanks for trying Prism Chat. This is a scripted example response to “${text}”. The demo has no AI connection and did not search the web. Try the Research mode to see a sample workflow.`;
+    const lower = String(text).toLowerCase();
+    const topic = String(text).trim().replace(/\s+/g, ' ').slice(0, 120) || 'your question';
+    if (mode === 'Research' || /research|source|evidence|study|paper/.test(lower)) {
+      return `## Sample research plan (no live search)\n\n**Topic:** ${topic}\n\n1. **Define the question** ? narrow who/where/when so the answer is testable.\n2. **Collect sources you can inspect** ? prioritize primary or reputable sources and record date, method, and scope.\n3. **Extract evidence** ? note what each source supports, what it does *not* support, and any limitations.\n4. **Compare and verify** ? check key claims against the original source before using them.\n\n> This is a scripted demo response. Prism did not search the web or verify citations. Connect Ollama in Settings for live model help.`;
+    }
+    if (mode === 'Documents' || /document|pdf|upload|file/.test(lower)) {
+      return `## Sample document workflow (no file read)\n\nI can help you work with text you provide, but this browser demo cannot upload or read files.\n\n- Paste the relevant excerpt into **Library ? Draft** (or into chat).\n- Tell me what you need: a summary, questions, a revision, or an outline.\n- I?ll keep claims tied to the text you shared and flag anything that needs checking.\n\n*Tip:* For real document workflows, use the Windows app or connect a local model in Settings.`;
+    }
+    if (mode === 'Create' || /outline|draft|plan|write|essay|report/.test(lower)) {
+      return `## Sample draft outline\n\n**Working title:** ${topic}\n\n1. **Context** ? what problem this addresses and why it matters.\n2. **Key points** ? the 2?4 points you can support with evidence you?ve checked.\n3. **Evidence to verify** ? list claims that still need a source.\n4. **Limitations / counterpoints** ? what could be wrong or missing.\n5. **Next step** ? the smallest action that moves the draft forward.\n\n\`Note:\` This is a fixed example (no AI, no web search). Edit it in Library and replace placeholders with your own sources.`;
+    }
+    return `## Sample response\n\nYou asked: **${topic}**\n\nHere?s a practical way to move forward:\n- Clarify the outcome you want (a decision, a draft, or a plan).\n- List what you already know vs. what needs evidence.\n- Draft the next small step and verify important claims against original sources.\n\n*This is a scripted demo reply ? no AI model was called and no sources were searched.* Try **Research** mode for a planning template, or connect Ollama in Settings for live responses.`;
   }
 
   function showDialog(title, body) {
@@ -1827,7 +1840,7 @@ ${sampleNote}`
       if (cta) cta.hidden = true;
       const dock = $('mobileCtaDock');
       if (dock) dock.hidden = true;
-      const demoLink = document.querySelector('.hero-copy .landing-actions a[href="#demo"]');
+      const demoLink = document.querySelector('.hero-copy .landing-actions a[href="browser-demo.html"]');
       if (demoLink && document.activeElement === cta?.querySelector('button')) demoLink.focus();
     }
     else if (action === 'panel') $('panel').classList.toggle(innerWidth <= 1150 ? 'open' : 'collapsed');
@@ -2026,6 +2039,7 @@ ${sampleNote}`
   });
   $('input').addEventListener('input', () => {
     autoGrowInput();
+    updateComposerCount();
     updateAIChrome();
   });
   $('view').addEventListener('scroll', () => {

@@ -107,15 +107,6 @@
       listEl.appendChild(btn);
     });
 
-    $("oauth-custom-name").value = "";
-    $("oauth-custom-email").value = "";
-    $("oauth-custom-email").placeholder =
-      provider === "microsoft"
-        ? "name@outlook.com"
-        : provider === "github"
-        ? "handle@users.noreply.github.com"
-        : "name@gmail.com";
-
     $("oauth-modal").hidden = false;
   }
 
@@ -191,21 +182,6 @@
     $("oauth-modal").addEventListener("click", function (e) {
       if (e.target === $("oauth-modal")) {
         $("oauth-modal").hidden = true;
-      }
-    });
-
-    $("oauth-custom-form").addEventListener("submit", async function (e) {
-      e.preventDefault();
-      try {
-        const user = await PrismAI.auth.signInWithProvider(state.selectedProvider, {
-          name: $("oauth-custom-name").value,
-          email: $("oauth-custom-email").value
-        });
-        if (user) {
-          redirectToWorkspace();
-        }
-      } catch (err) {
-        alert(err.message);
       }
     });
   }

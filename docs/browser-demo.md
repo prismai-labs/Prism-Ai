@@ -2,7 +2,7 @@
 
 [Documentation home](README.md) · [Installation](installation.md) · [Ollama setup](local-models.md) · [Security remediation record](SECURITY_REMEDIATION_2026-11-30.md)
 
-Open the [Prism AI interactive browser demo](https://prismai-labs.github.io/Prism-Ai/browser-demo.html#demo). The main site homepage is at [Prism AI](https://prismai-labs.github.io/Prism-Ai/). It runs as a static GitHub Pages site and does not require a Prism account or a download.
+Open the [Prism AI interactive browser demo](https://prismai-labs.github.io/Prism-Ai/browser-demo.html). The main site homepage is at [Prism AI](https://prismai-labs.github.io/Prism-Ai/). It runs as a static GitHub Pages site and does not require a Prism account or a download.
 
 ## Visual design and motion
 
