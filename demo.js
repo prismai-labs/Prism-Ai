@@ -117,6 +117,18 @@
   const prismMarkSrc = document.currentScript && document.currentScript.src
     ? new URL('assets/images/prism-mark.svg', document.currentScript.src).href
     : 'assets/images/prism-mark.svg';
+  // Screenshot and icon paths resolve against the script, so the same demo works
+  // at the site root and in its copy under docs/.
+  const assetBase = (() => {
+    try {
+      return document.currentScript && document.currentScript.src
+        ? new URL('.', document.currentScript.src)
+        : new URL('.', window.location.href);
+    } catch (error) {
+      return null;
+    }
+  })();
+  const assetUrl = (path) => (assetBase ? new URL(path, assetBase).href : path);
 
   const formatStamp = (value) => {
     const stamp = new Date(value);
@@ -1243,19 +1255,19 @@ ${sampleNote}`
         <div class="section-heading"><span class="eyebrow">A focused workflow</span><h2 id="benefits-title">Keep the next step clear.</h2></div>
         <div class="benefit-grid">
           <article class="card benefit-card">
-            <picture><source media="(prefers-color-scheme: light)" srcset="assets/images/demo-chat-light.jpg"><img class="benefit-shot" src="assets/images/demo-chat.jpg" data-shot-dark="assets/images/demo-chat.jpg" data-shot-light="assets/images/demo-chat-light.jpg" alt="Prism AI browser demo showing a conversation with a sample answer, sender labels, and timestamps" width="1000" height="625" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: light)" srcset="${assetUrl('assets/images/demo-chat-light.jpg')}"><img class="benefit-shot" src="${assetUrl('assets/images/demo-chat.jpg')}" data-shot-dark="${assetUrl('assets/images/demo-chat.jpg')}" data-shot-light="${assetUrl('assets/images/demo-chat-light.jpg')}" alt="Prism AI browser demo showing a conversation with a sample answer, sender labels, and timestamps" width="1000" height="625" loading="lazy"></picture>
             <div class="benefit-copy"><h3>Keep the project together</h3><p>Conversations, source notes, tasks, and the draft live in one project instead of six browser tabs.</p><p class="proof-line">Browser demo screenshot.</p></div>
           </article>
           <article class="card benefit-card">
-            <picture><source media="(prefers-color-scheme: light)" srcset="assets/images/demo-perspectives-light.jpg"><img class="benefit-shot" src="assets/images/demo-perspectives.jpg" data-shot-dark="assets/images/demo-perspectives.jpg" data-shot-light="assets/images/demo-perspectives-light.jpg" alt="Prism AI Perspectives view building a brief from analytical, practical, and skeptical lenses" width="1000" height="625" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: light)" srcset="${assetUrl('assets/images/demo-perspectives-light.jpg')}"><img class="benefit-shot" src="${assetUrl('assets/images/demo-perspectives.jpg')}" data-shot-dark="${assetUrl('assets/images/demo-perspectives.jpg')}" data-shot-light="${assetUrl('assets/images/demo-perspectives-light.jpg')}" alt="Prism AI Perspectives view building a brief from analytical, practical, and skeptical lenses" width="1000" height="625" loading="lazy"></picture>
             <div class="benefit-copy"><h3>Decide what to check next</h3><p>Perspectives assembles a brief from analytical, practical, and skeptical lenses so the gaps are visible before you write.</p><p class="proof-line">Browser demo screenshot.</p></div>
           </article>
           <article class="card benefit-card">
-            <picture><source media="(prefers-color-scheme: light)" srcset="assets/images/demo-library-light.jpg"><img class="benefit-shot" src="assets/images/demo-library.jpg" data-shot-dark="assets/images/demo-library.jpg" data-shot-light="assets/images/demo-library-light.jpg" alt="Prism AI Library view with an editable Markdown draft and a download control" width="1000" height="625" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: light)" srcset="${assetUrl('assets/images/demo-library-light.jpg')}"><img class="benefit-shot" src="${assetUrl('assets/images/demo-library.jpg')}" data-shot-dark="${assetUrl('assets/images/demo-library.jpg')}" data-shot-light="${assetUrl('assets/images/demo-library-light.jpg')}" alt="Prism AI Library view with an editable Markdown draft and a download control" width="1000" height="625" loading="lazy"></picture>
             <div class="benefit-copy"><h3>Draft and export</h3><p>The Library editor autosaves your Markdown draft and downloads a clean copy. Prism Studio in the Windows app adds LaTeX and PDF compilation.</p><p class="proof-line">Browser demo screenshot.</p></div>
           </article>
           <article class="card benefit-card">
-            <picture><source media="(prefers-color-scheme: light)" srcset="assets/images/demo-privacy-light.jpg"><img class="benefit-shot" src="assets/images/demo-privacy.jpg" data-shot-dark="assets/images/demo-privacy.jpg" data-shot-light="assets/images/demo-privacy-light.jpg" alt="Prism AI settings view showing the local Ollama connection and privacy controls" width="1000" height="625" loading="lazy"></picture>
+            <picture><source media="(prefers-color-scheme: light)" srcset="${assetUrl('assets/images/demo-privacy-light.jpg')}"><img class="benefit-shot" src="${assetUrl('assets/images/demo-privacy.jpg')}" data-shot-dark="${assetUrl('assets/images/demo-privacy.jpg')}" data-shot-light="${assetUrl('assets/images/demo-privacy-light.jpg')}" alt="Prism AI settings view showing the local Ollama connection and privacy controls" width="1000" height="625" loading="lazy"></picture>
             <div class="benefit-copy"><h3>Choose what leaves your machine</h3><p>Sample mode makes no network request. Live chat talks straight to the Ollama address you configure, with consent before any remote server.</p><p class="proof-line">Browser demo screenshot.</p></div>
           </article>
         </div>
