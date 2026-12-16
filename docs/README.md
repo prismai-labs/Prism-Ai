@@ -24,11 +24,15 @@ downloads and package details.
 |---|---|
 | [Research and Markdown](research-workflow.md) | Organize projects, sources, conversations, and notes in Prism Chat |
 | [LaTeX writing](latex-workflow.md) | Draft, revise, reference, and compile documents in Prism Studio |
+| [Ollama verification notes](ollama-verification.md) | What was verified for local models and what remains open in issue #37 |
 
 ## Project resources
 
 - [Project structure and maintenance checks](PROJECT_STRUCTURE.md)
 - [Project overview and screenshots](../README.md)
+- [Release notes index](releases/README.md)
+- [Screenshots index](screenshots/README.md)
+- [Security audit notes](SECURITY_AUDIT.md)
 - [GitHub Releases](https://github.com/prismai-labs/Prism-Ai/releases)
 - [Development roadmap](../project/ROADMAP.md)
 - [Contributing guidelines](../CONTRIBUTING.md)
@@ -58,5 +62,6 @@ Prism AI is an early-stage project. Guides should distinguish tested behavior fr
 - [Support policy and 24-hour acknowledgement target](support.md)
 - [Good first issues](good-first-issues.md)
 - [Show HN launch draft and benchmark checklist](SHOW_HN_DRAFT.md)
+- [Discord notification setup](discord-notifications.md)
 - [Historical v1.0.0 release notes](releases/v1.0.0.md)
 
