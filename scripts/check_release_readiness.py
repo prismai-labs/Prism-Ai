@@ -89,8 +89,8 @@ def main() -> int:
     install = (ROOT / "scripts/install.ps1").read_text(encoding="utf-8")
     require(
         "Get-FileHash" in install
-        and "36b261bff2efb42195aa137d50f38cd81c7901f8c9aa78bbb761b5fb4f5947c9" in install,
-        "Installer must verify the published v3.1.0 SHA-256 digest.",
+        and "dccb7877a81dcfbeb321e5b5335ee0daee1dcdfda44bbbc1572e9465ec35045f" in install,
+        "Installer must verify the published v3.2.0 SHA-256 digest.",
         errors,
     )
 

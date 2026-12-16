@@ -41,6 +41,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Published release tags are treated as immutable. Corrections ship as new releases; existing tags are never moved.
 - The download-verification instructions now state that the v3.1.0 release is immutable, so its digest is published in the release notes and the committed `SHA256SUMS`. Future releases attach `SHA256SUMS` before publishing so the checksum is available as a release asset.
 
+## [3.2.0] - 2026-12-15
+
+### Changed
+
+- The documented Windows release is Prism 3.2.0, published as `Prism-3.2.0-Setup.exe` under tag `v3.2.0-windows-setup` (SHA-256 `dccb7877a81dcfbeb321e5b5335ee0daee1dcdfda44bbbc1572e9465ec35045f`). `release-manifest.json`, `SHA256SUMS`, `scripts/install.ps1`, the landing page and the installation documentation now agree on it.
+- Added [release notes for 3.2.0](docs/releases/v3.2.0.md); the 3.1.0 notes are now marked as the previous release.
+
+### Fixed
+
+- Restored `browser-demo.html`, which the website, sitemap, documentation and CI still referenced after an earlier removal.
+- Added the Prism mark to the site banner SVG so every SVG in the repository carries the same logo.
+
 ## [3.1.0] - 2026-10-13
 
 Prism AI 3.1.0 is a Windows release containing Prism Chat and Prism Studio. It is an early-stage release; review the installation guide and limitations before use.

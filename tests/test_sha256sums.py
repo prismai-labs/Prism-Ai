@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from make_sha256sums import render  # noqa: E402
 
-INSTALLER_NAME = "Prism-3.1.0.exe"
+INSTALLER_NAME = "Prism-3.2.0-Setup.exe"
 
 
 def pinned_hash() -> str:

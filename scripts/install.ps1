@@ -1,9 +1,9 @@
 $ErrorActionPreference = 'Stop'
 
-$version = '3.1.0'
-$downloadUri = 'https://github.com/prismai-labs/Prism-Ai/releases/download/v3.1.0/Prism-3.1.0.exe'
-$expectedSha256 = '36b261bff2efb42195aa137d50f38cd81c7901f8c9aa78bbb761b5fb4f5947c9'
-$installerPath = Join-Path ([System.IO.Path]::GetTempPath()) "Prism-$version.exe"
+$version = '3.2.0'
+$downloadUri = 'https://github.com/prismai-labs/Prism-Ai/releases/download/v3.2.0-windows-setup/Prism-3.2.0-Setup.exe'
+$expectedSha256 = 'dccb7877a81dcfbeb321e5b5335ee0daee1dcdfda44bbbc1572e9465ec35045f'
+$installerPath = Join-Path ([System.IO.Path]::GetTempPath()) "Prism-$version-Setup.exe"
 
 Write-Host "Downloading Prism AI $version from the official GitHub release..."
 Invoke-WebRequest -Uri $downloadUri -OutFile $installerPath -UseBasicParsing -ErrorAction Stop

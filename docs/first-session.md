@@ -24,7 +24,7 @@ When you're ready to try the installed software:
 3. Run the installer and launch Prism Chat or Prism Studio.
 4. Follow the [Windows installation guide](installation.md) if you need setup or troubleshooting help.
 
-The current documented public release is **3.1.0**. Check the release page for the actual latest published version before downloading.
+The current documented public release is **3.2.0**. Check the release page for the actual latest published version before downloading.
 
 ## 3. Choose the right workspace
 

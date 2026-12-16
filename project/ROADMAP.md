@@ -12,7 +12,7 @@ Prism has two companion Windows applications:
 
 ## Current validation gaps
 
-These are known, tracked gaps in the current 3.1.0 release presentation and setup guidance. They are not claims that the features are broken; they identify what has not yet been independently verified.
+These are known, tracked gaps in the current 3.2.0 release presentation and setup guidance. They are not claims that the features are broken; they identify what has not yet been independently verified.
 
 - [Issue #37: Verify Ollama setup in Prism Chat and Prism Studio](https://github.com/prismai-labs/Prism-Ai/issues/37) :  record exact controls, model, connection checks, and live-response behavior separately for each app.
 - [Issue #38: Capture verified Prism 3.1.0 Windows screenshots](https://github.com/prismai-labs/Prism-Ai/issues/38) :  the current gallery still uses clearly labelled v7.1 preview images until real release screenshots are captured.

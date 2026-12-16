@@ -24,24 +24,24 @@ Prism AI brings research organization and academic writing into one Windows-firs
 
 [Download the latest release](https://github.com/prismai-labs/Prism-Ai/releases/latest)
 
-The latest published Windows release documented in this README is **v3.1.0**. Download the Windows installer (.exe) from the release assets. GitHub's source-code ZIP and tar archives are not installers.
+The latest published Windows release documented in this README is **v3.2.0**. Download the Windows installer (.exe) from the release assets. GitHub's source-code ZIP and tar archives are not installers.
 
 **Recommended:** download the installer directly from the [latest release](https://github.com/prismai-labs/Prism-Ai/releases/latest). Review the release notes and verify the published SHA-256 digest before launching it.
 
 **Verify your download**
 
-The v3.1.0 release is immutable, so its only downloadable asset is the installer and a checksum file cannot be added to it after publication. The release notes publish the installer's SHA-256 digest, and the copy committed in this repository ([SHA256SUMS](SHA256SUMS)) contains the same digest. Download the installer, then compare the digest before running anything:
+The v3.2.0 release is immutable, so its only downloadable asset is the installer and a checksum file cannot be added to it after publication. The release notes publish the installer's SHA-256 digest, and the copy committed in this repository ([SHA256SUMS](SHA256SUMS)) contains the same digest. Download the installer, then compare the digest before running anything:
 
 ```powershell
-Get-FileHash .\Prism-3.1.0.exe -Algorithm SHA256
+Get-FileHash .\Prism-3.2.0-Setup.exe -Algorithm SHA256
 Get-Content .\SHA256SUMS
 ```
 
-The installer's digest must match the line for `Prism-3.1.0.exe`. If the values differ, delete the file and download it again. The expected digest for `Prism-3.1.0.exe` is `36b261bff2efb42195aa137d50f38cd81c7901f8c9aa78bbb761b5fb4f5947c9`.
+The installer's digest must match the line for `Prism-3.2.0-Setup.exe`. If the values differ, delete the file and download it again. The expected digest for `Prism-3.2.0-Setup.exe` is `dccb7877a81dcfbeb321e5b5335ee0daee1dcdfda44bbbc1572e9465ec35045f`.
 
 **Optional PowerShell helper**
 
-The repository includes an installer helper pinned to v3.1.0. It refuses to launch the installer if the SHA-256 digest does not match. Download and inspect the script before running it; do not pipe a remote script directly into PowerShell:
+The repository includes an installer helper pinned to v3.2.0. It refuses to launch the installer if the SHA-256 digest does not match. Download and inspect the script before running it; do not pipe a remote script directly into PowerShell:
 
 ```powershell
 $script = Join-Path $env:TEMP "install-prism-ai.ps1"
@@ -54,7 +54,7 @@ The helper is not a signed installer and it is not a substitute for verifying th
 
 **Source and signing status**
 
-The Windows applications and the `Prism-3.1.0.exe` installer are closed-source. This repository contains the browser workspace, documentation, project records, and repository automation only. The v3.1.0 installer is currently not code-signed, so Windows SmartScreen may warn you when you run it. Verify the published SHA-256 digest before launching it, and download only from this repository's releases.
+The Windows applications and the `Prism-3.2.0-Setup.exe` installer are closed-source. This repository contains the browser workspace, documentation, project records, and repository automation only. The v3.2.0 installer is currently not code-signed, so Windows SmartScreen may warn you when you run it. Verify the published SHA-256 digest before launching it, and download only from this repository's releases.
 
 Need help? Start with the [Windows installation guide](docs/installation.md).
 
@@ -78,7 +78,7 @@ The two applications have separate AI settings. Configuring a provider in Prism 
 ### Cloud AI
 
 - Configure your own API key for a supported provider.
-- The v3.1.0 documentation lists Google Gemini, Anthropic, and OpenAI.
+- The v3.2.0 documentation lists Google Gemini, Anthropic, and OpenAI.
 - Content included in requests is sent to the provider you configure. Provider pricing, privacy, and usage limits apply.
 
 Prism does not provide cloud API keys. Review provider terms before sending private material. See the [local-model guide](docs/local-models.md) and [installation guide](docs/installation.md).
@@ -131,7 +131,7 @@ For the complete documentation index, visit the [Prism AI handbook](docs/README.
 ## Project status and transparency
 
 - **Platform:** Windows for the documented desktop release.
-- **Release:** v3.1.0 is the latest published release documented in this repository. Check GitHub Releases for updates.
+- **Release:** v3.2.0 is the latest published release documented in this repository. Check GitHub Releases for updates.
 - **Stage:** Early-stage software. Features and behavior may change.
 - **Local AI:** Local inference does not mean every feature works offline.
 - **Accuracy:** AI output and citations can be incomplete or incorrect. Verify important information.

@@ -4,7 +4,8 @@
 
 | Release | Product | Download guidance |
 | --- | --- | --- |
-| [v3.1.0](v3.1.0.md) | Windows research and LaTeX workspace: Prism Chat and Prism Studio | Current documented Windows release. Use the published EXE installer. |
+| [v3.2.0](v3.2.0.md) | Windows research and writing workspace: memory, continuity, citations and recipes | Current documented Windows release. Use the published EXE installer. |
+| [v3.1.0](v3.1.0.md) | Windows research and LaTeX workspace: Prism Chat and Prism Studio | Previous Windows release. Its documentation is kept as published. |
 | [v2.0.0](v2.0.0.md) | Earlier Windows Chat and Studio setup package | Archived. Prefer the latest Windows release for a new installation. |
 | [v1.0.0](v1.0.0.md) | Educational PyTorch Transformer prototype | Historical prototype, not the current Windows applications. |
 

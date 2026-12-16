@@ -2,7 +2,7 @@
 """Generate a SHA256SUMS file for release assets.
 
 Usage:
-    python scripts/make_sha256sums.py Prism-3.1.0.exe > SHA256SUMS
+    python scripts/make_sha256sums.py Prism-3.2.0-Setup.exe > SHA256SUMS
 
 The output uses the standard GNU coreutils format ("<digest>  <name>"), so it
 works with `sha256sum -c SHA256SUMS` on Linux and `Get-FileHash` comparisons on

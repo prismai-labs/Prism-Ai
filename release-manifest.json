@@ -1,7 +1,7 @@
 {
-  "version": "3.1.0",
-  "tag": "v3.1.0",
-  "asset": "Prism-3.1.0.exe",
-  "bytes": 31324475,
-  "sha256": "36b261bff2efb42195aa137d50f38cd81c7901f8c9aa78bbb761b5fb4f5947c9"
+  "version": "3.2.0",
+  "tag": "v3.2.0-windows-setup",
+  "asset": "Prism-3.2.0-Setup.exe",
+  "bytes": 31143162,
+  "sha256": "dccb7877a81dcfbeb321e5b5335ee0daee1dcdfda44bbbc1572e9465ec35045f"
 }
