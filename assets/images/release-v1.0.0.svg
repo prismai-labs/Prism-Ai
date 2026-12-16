@@ -26,9 +26,10 @@
   <text x="80" y="56" fill="#ece9f5" font-size="27" font-weight="700">Prism</text>
   <text x="175" y="56" fill="#b4afc6" font-size="10.5" letter-spacing="2.5">AI WORKSPACE</text>
   <rect x="1044" y="30" width="108" height="32" rx="16" fill="url(#accent)"/>
+  <path d="M31 100V232" stroke="#9d86ff" stroke-opacity=".35" stroke-width="1.5"/>
   <text x="1098" y="51" text-anchor="middle" fill="#130d2e" font-size="13" font-weight="700">v1.0.0</text>
-  <text x="46" y="132" fill="url(#ink)" font-family="Georgia, serif" font-size="43">It started in</text>
-  <text x="46" y="185" fill="url(#ink)" font-family="Georgia, serif" font-size="43">the terminal.</text>
+  <text x="46" y="132" fill="url(#ink)" font-family="Georgia, serif" font-size="45" letter-spacing="-.5">It started in</text>
+  <text x="46" y="185" fill="url(#ink)" font-family="Georgia, serif" font-size="45" letter-spacing="-.5">the terminal.</text>
   <text x="48" y="228" fill="#b4afc6" font-size="16.5">A character-level Transformer, written from scratch in PyTorch.</text>
   <rect x="48" y="255" width="196" height="32" rx="8" fill="#9d86ff" fill-opacity=".12" stroke="#514270"/>
   <text x="146" y="276" text-anchor="middle" fill="#bcaaff" font-size="12.5" font-weight="600">HISTORICAL PROTOTYPE</text>
@@ -36,6 +37,7 @@
   <text x="48" y="357" fill="#b4afc6" font-size="11.5" letter-spacing="1.2">TRAIN / GENERATE / CHAT</text>
   <text x="48" y="378" fill="#8e879f" font-size="10.5">Not the Windows Chat and Studio applications.</text>
   <rect x="558" y="36" width="596" height="328" rx="12" fill="url(#panel)" stroke="#3a3450" filter="url(#shadow)"/>
+  <path d="M570 39H1142" stroke="#ffffff" stroke-opacity=".06"/>
   <path d="M558 82H1154" stroke="#2a2837"/>
   <circle cx="581" cy="59" r="4" fill="#514c66"/><circle cx="597" cy="59" r="4" fill="#756a91"/><circle cx="613" cy="59" r="4" fill="#9d86ff"/>
   <text x="640" y="64" fill="#b4afc6" font-size="12">prism / python</text>
