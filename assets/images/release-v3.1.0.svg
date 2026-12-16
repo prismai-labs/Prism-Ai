@@ -26,15 +26,17 @@
   <text x="80" y="56" fill="#ece9f5" font-size="27" font-weight="700">Prism</text>
   <text x="175" y="56" fill="#b4afc6" font-size="10.5" letter-spacing="2.5">AI WORKSPACE</text>
   <rect x="1044" y="30" width="108" height="32" rx="16" fill="url(#accent)"/>
+  <path d="M31 100V232" stroke="#9d86ff" stroke-opacity=".35" stroke-width="1.5"/>
   <text x="1098" y="51" text-anchor="middle" fill="#130d2e" font-size="13" font-weight="700">v3.1.0</text>
-  <text x="46" y="132" fill="url(#ink)" font-family="Georgia, serif" font-size="43">One installer.</text>
-  <text x="46" y="185" fill="url(#ink)" font-family="Georgia, serif" font-size="43">Two workspaces.</text>
+  <text x="46" y="132" fill="url(#ink)" font-family="Georgia, serif" font-size="45" letter-spacing="-.5">One installer.</text>
+  <text x="46" y="185" fill="url(#ink)" font-family="Georgia, serif" font-size="45" letter-spacing="-.5">Two workspaces.</text>
   <text x="48" y="228" fill="#b4afc6" font-size="16.5">Your research. Your writing. Your AI.</text>
   <rect x="48" y="255" width="168" height="32" rx="8" fill="#9d86ff" fill-opacity=".12" stroke="#514270"/>
   <text x="132" y="276" text-anchor="middle" fill="#bcaaff" font-size="12.5" font-weight="600">WINDOWS / EXE INSTALLER</text>
   <path d="M48 326H494" stroke="#2a2837"/>
   <text x="48" y="357" fill="#b4afc6" font-size="11.5" letter-spacing="1.2">DOWNLOAD / VERIFY / INSTALL / CONFIGURE AI</text>
   <rect x="558" y="36" width="596" height="328" rx="12" fill="url(#panel)" stroke="#3a3450" filter="url(#shadow)"/>
+  <path d="M570 39H1142" stroke="#ffffff" stroke-opacity=".06"/>
   <path d="M558 82H1154" stroke="#2a2837"/>
   <text x="581" y="64" fill="#b4afc6" font-size="12">Prism / Windows release package</text>
   <rect x="580" y="104" width="552" height="96" rx="10" fill="#1d1b27" stroke="#2a2837"/>
