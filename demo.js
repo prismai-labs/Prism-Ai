@@ -1206,7 +1206,7 @@ ${sampleNote}`
     let html = '';
     if (screen === 'Home') {
       html = `<nav class="public-nav${publicMenuOpen ? ' menu-open' : ''}" aria-label="Primary navigation">
-        <a class="public-wordmark" href="#top" aria-label="Prism AI home"><img class="public-wordmark-mark" src="${esc(prismMarkSrc)}" alt="" width="34" height="34" aria-hidden="true"><strong>Prism</strong><span>AI</span></a>
+        <a class="public-wordmark" href="#top" aria-label="Prism AI home"><img class="public-wordmark-mark" src="${esc(prismMarkSrc)}" alt="" width="34" height="34" aria-hidden="true"><strong>Prism</strong> <span>AI</span></a>
         <button type="button" class="public-menu-toggle" data-action="publicMenu" aria-expanded="${publicMenuOpen}" aria-label="${publicMenuOpen ? 'Close' : 'Open'} navigation">Menu</button>
         <div class="public-nav-links"><a class="nav-download" href="${esc(downloadUrl)}" target="_blank" rel="noopener noreferrer">Download</a><a href="browser-demo.html">Demo</a><a href="#workflows">Workflows</a><a href="security.html">Privacy</a></div>
         <button id="publicThemeToggle" type="button" class="theme-toggle public-theme-toggle" data-theme-toggle="true" data-action="toggleTheme" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">☼</button>

@@ -514,7 +514,8 @@ a.btn-ghost {
   font-size: 0.89rem;
 }
 
-.steps-list a {
+.steps-list a,
+.bullet-list a {
   color: var(--accent);
 }
 
@@ -908,12 +909,17 @@ a.btn-ghost {
 .password-toggle {
   position: absolute;
   right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 28px;
   background: transparent;
   border: none;
   color: var(--text-secondary);
   font-size: 0.76rem;
   cursor: pointer;
-  padding: 4px 6px;
+  padding: 6px 8px;
 }
 
 .password-toggle:hover {
@@ -2504,6 +2510,28 @@ a.btn-ghost {
   min-height: 40px;
   border-radius: 10px;
   font-weight: 650;
+}
+
+.site-skip-link {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 200;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--bg-card, #16151e);
+  color: var(--text-primary);
+  border: 1px solid var(--accent);
+  font-weight: 650;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.15s ease;
+}
+
+.site-skip-link:focus {
+  transform: translateY(0);
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
 }
 
 .landing-page .site-skip-link {
