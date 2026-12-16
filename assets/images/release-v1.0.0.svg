@@ -2,15 +2,19 @@
 <title id="t">Prism AI v1.0.0: terminal prototype</title>
 <desc id="d">Historical terminal-first PyTorch prototype, with an illustrated Python terminal showing training, generation and chat commands.</desc>
 <defs>
-  <linearGradient id="prism-face" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#a48cff"/><stop offset="1" stop-color="#6a4bea"/>
-  </linearGradient>
-  <radialGradient id="prism-glow" cx=".18" cy="0" r=".9">
-    <stop offset="0" stop-color="#9d86ff" stop-opacity=".12"/><stop offset="1" stop-color="#9d86ff" stop-opacity="0"/>
-  </radialGradient>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15121f"/><stop offset="1" stop-color="#0b0a10"/></linearGradient>
+  <linearGradient id="prism-face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a48cff"/><stop offset="1" stop-color="#6a4bea"/></linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b7a4ff"/><stop offset="1" stop-color="#7a5cf0"/></linearGradient>
+  <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1826"/><stop offset="1" stop-color="#121019"/></linearGradient>
+  <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3caf2"/></linearGradient>
+  <radialGradient id="prism-glow" cx=".18" cy="0" r=".9"><stop offset="0" stop-color="#9d86ff" stop-opacity=".12"/><stop offset="1" stop-color="#9d86ff" stop-opacity="0"/></radialGradient>
+  <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.2" fill="#ffffff" fill-opacity=".035"/></pattern>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity=".4"/></filter>
 </defs>
-<rect width="1200" height="400" rx="18" fill="#0f0e15"/>
+<rect width="1200" height="400" rx="18" fill="url(#bg)"/>
 <rect width="1200" height="400" rx="18" fill="url(#prism-glow)"/>
+<rect x="24" y="24" width="1152" height="352" fill="url(#dots)"/>
+<g stroke-linecap="round" stroke-width="3"><path d="M26 1.5h38" stroke="#ff7a93"/><path d="M70 1.5h38" stroke="#ffc35c"/><path d="M114 1.5h38" stroke="#4fd1a1"/></g>
 <rect x="1" y="1" width="1198" height="398" rx="17" fill="none" stroke="#2a2837"/>
 <g font-family="Segoe UI, Arial, sans-serif">
   <g transform="translate(48 37) scale(.62)">
@@ -21,17 +25,17 @@
   </g>
   <text x="80" y="56" fill="#ece9f5" font-size="27" font-weight="700">Prism</text>
   <text x="175" y="56" fill="#b4afc6" font-size="10.5" letter-spacing="2.5">AI WORKSPACE</text>
-  <rect x="1044" y="32" width="108" height="30" rx="15" fill="#9d86ff" fill-opacity=".12" stroke="#514270"/>
-  <text x="1098" y="52" text-anchor="middle" fill="#bcaaff" font-size="13" font-weight="600">v1.0.0</text>
-  <text x="46" y="132" fill="#ece9f5" font-family="Georgia, serif" font-size="43">It started in</text>
-  <text x="46" y="185" fill="#ece9f5" font-family="Georgia, serif" font-size="43">the terminal.</text>
+  <rect x="1044" y="30" width="108" height="32" rx="16" fill="url(#accent)"/>
+  <text x="1098" y="51" text-anchor="middle" fill="#130d2e" font-size="13" font-weight="700">v1.0.0</text>
+  <text x="46" y="132" fill="url(#ink)" font-family="Georgia, serif" font-size="43">It started in</text>
+  <text x="46" y="185" fill="url(#ink)" font-family="Georgia, serif" font-size="43">the terminal.</text>
   <text x="48" y="228" fill="#b4afc6" font-size="16.5">A character-level Transformer, written from scratch in PyTorch.</text>
   <rect x="48" y="255" width="196" height="32" rx="8" fill="#9d86ff" fill-opacity=".12" stroke="#514270"/>
   <text x="146" y="276" text-anchor="middle" fill="#bcaaff" font-size="12.5" font-weight="600">HISTORICAL PROTOTYPE</text>
   <path d="M48 326H494" stroke="#2a2837"/>
   <text x="48" y="357" fill="#b4afc6" font-size="11.5" letter-spacing="1.2">TRAIN / GENERATE / CHAT</text>
   <text x="48" y="378" fill="#8e879f" font-size="10.5">Not the Windows Chat and Studio applications.</text>
-  <rect x="558" y="36" width="596" height="328" rx="12" fill="#09090e" stroke="#393248"/>
+  <rect x="558" y="36" width="596" height="328" rx="12" fill="url(#panel)" stroke="#3a3450" filter="url(#shadow)"/>
   <path d="M558 82H1154" stroke="#2a2837"/>
   <circle cx="581" cy="59" r="4" fill="#514c66"/><circle cx="597" cy="59" r="4" fill="#756a91"/><circle cx="613" cy="59" r="4" fill="#9d86ff"/>
   <text x="640" y="64" fill="#b4afc6" font-size="12">prism / python</text>
