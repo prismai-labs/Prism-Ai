@@ -1,6 +1,19 @@
 # Prism AI
 
-A Windows research and writing workspace for Markdown, LaTeX, and AI.
+A Windows-first research and writing workspace that turns source material into structured documents.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/prismai-labs/.github/main/profile/assets/prism-mark.svg" alt="Prism AI Labs faceted prism mark" width="92">
+</p>
+
+<p align="center"><strong>Your research. Your writing. Your AI.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/prismai-labs/Prism-Ai/releases/latest">Download for Windows</a> ·
+  <a href="https://prismai-labs.github.io/Prism-Ai/browser-demo.html">Explore the browser demo</a> ·
+  <a href="docs/README.md">Open the handbook</a> ·
+  <a href="https://github.com/prismai-labs/Prism-Ai/issues">Report an issue</a>
+</p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square"></a>
@@ -11,14 +24,44 @@ A Windows research and writing workspace for Markdown, LaTeX, and AI.
 </p>
 
 <p align="center">
-  <img src="prism-banner.jpg" alt="Prism AI research and writing workspace" width="1200">
+  <img src="prism-banner.jpg" alt="Prism AI research and writing workspace" width="100%">
 </p>
 
-**Your research. Your writing. Your AI.**
+## Pick your path
 
-Prism AI brings research organization and academic writing into one Windows-first workflow. Use **Prism Chat** to organize projects and research notes, then use **Prism Studio** to develop LaTeX papers and presentations. Choose local AI with Ollama or configure a supported cloud provider with your own API key.
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <strong>01 · Install</strong>
+      <p>Get the packaged Windows apps and follow the first-session guide.</p>
+      <a href="https://github.com/prismai-labs/Prism-Ai/releases/latest">Windows release</a>
+    </td>
+    <td width="33%" valign="top">
+      <strong>02 · Explore</strong>
+      <p>Try the browser interface before installing. The demo and desktop apps are clearly separated.</p>
+      <a href="https://prismai-labs.github.io/Prism-Ai/browser-demo.html">Browser demo</a>
+    </td>
+    <td width="33%" valign="top">
+      <strong>03 · Understand</strong>
+      <p>Learn the research-to-writing flow, AI choices, and privacy boundaries.</p>
+      <a href="docs/README.md">Product handbook</a>
+    </td>
+  </tr>
+</table>
 
-[Latest Windows release](https://github.com/prismai-labs/Prism-Ai/releases/latest) · [Interactive browser demo](https://prismai-labs.github.io/Prism-Ai/browser-demo.html) · [Chat + Studio preview](https://prismai-labs.github.io/Prism-Ai/workspace.html) · [Installation guide](docs/installation.md) · [Handbook](docs/README.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/prismai-labs/Prism-Ai/issues)
+<details>
+  <summary><strong>What happens between a source and a finished paper?</strong></summary>
+
+  1. Organize a research project, conversation, source material, and Markdown notes in **Prism Chat**.
+  2. Develop the outline and keep the supporting source material close to the work.
+  3. Move the draft into **Prism Studio**, review the LaTeX and BibTeX handoff, and inspect AI-proposed edits.
+  4. Compile the paper or presentation to PDF with Tectonic.
+  5. Check important claims against the original sources. A valid citation key does not prove that a claim is correct.
+
+  [Read the research workflow](docs/research-workflow.md) · [Read the LaTeX workflow](docs/latex-workflow.md)
+</details>
+
+---
 
 ## Get Prism AI for Windows
 
@@ -28,33 +71,31 @@ The latest published Windows release documented in this README is **v3.2.0**. Do
 
 **Recommended:** download the installer directly from the [latest release](https://github.com/prismai-labs/Prism-Ai/releases/latest). Review the release notes and verify the published SHA-256 digest before launching it.
 
-**Verify your download**
+### Verify your download
 
 The v3.2.0 release is immutable, so its only downloadable asset is the installer and a checksum file cannot be added to it after publication. The release notes publish the installer's SHA-256 digest, and the copy committed in this repository ([SHA256SUMS](SHA256SUMS)) contains the same digest. Download the installer, then compare the digest before running anything:
 
-```powershell
-Get-FileHash .\Prism-3.2.0-Setup.exe -Algorithm SHA256
-Get-Content .\SHA256SUMS
-```
+<pre><code>Get-FileHash .\Prism-3.2.0-Setup.exe -Algorithm SHA256
+Get-Content .\SHA256SUMS</code></pre>
 
-The installer's digest must match the line for `Prism-3.2.0-Setup.exe`. If the values differ, delete the file and download it again. The expected digest for `Prism-3.2.0-Setup.exe` is `dccb7877a81dcfbeb321e5b5335ee0daee1dcdfda44bbbc1572e9465ec35045f`.
+The installer's digest must match the line for <code>Prism-3.2.0-Setup.exe</code>. If the values differ, delete the file and download it again. The expected digest for <code>Prism-3.2.0-Setup.exe</code> is `dccb7877a81dcfbeb321e5b5335ee0daee1dcdfda44bbbc1572e9465ec35045f`.
 
-**Optional PowerShell helper**
+### Optional PowerShell helper
 
 The repository includes an installer helper pinned to v3.2.0. It refuses to launch the installer if the SHA-256 digest does not match. Download and inspect the script before running it; do not pipe a remote script directly into PowerShell:
 
-```powershell
+<pre><code>
 $script = Join-Path $env:TEMP "install-prism-ai.ps1"
 Invoke-WebRequest -Uri "https://raw.githubusercontent.com/prismai-labs/Prism-Ai/Main/scripts/install.ps1" -OutFile $script
 Get-Content $script
 & $script
-```
+</code></pre>
 
 The helper is not a signed installer and it is not a substitute for verifying the download yourself. Check the releases page for a newer version before using this pinned helper.
 
-**Source and signing status**
+### Source and signing status
 
-The Windows applications and the `Prism-3.2.0-Setup.exe` installer are closed-source. This repository contains the browser workspace, documentation, project records, and repository automation only. The v3.2.0 installer is currently not code-signed, so Windows SmartScreen may warn you when you run it. Verify the published SHA-256 digest before launching it, and download only from this repository's releases.
+The Windows applications and the <code>Prism-3.2.0-Setup.exe</code> installer are closed-source. This repository contains the browser workspace, documentation, project records, and repository automation only. The v3.2.0 installer is currently not code-signed, so Windows SmartScreen may warn you when you run it. Verify the published SHA-256 digest before launching it, and download only from this repository's releases.
 
 Need help? Start with the [Windows installation guide](docs/installation.md).
 
@@ -69,19 +110,27 @@ The two applications have separate AI settings. Configuring a provider in Prism 
 
 ## Choose your AI setup
 
-### Local AI with Ollama
+<details>
+  <summary><strong>Local AI with Ollama</strong></summary>
 
-- Run model inference on your own computer.
-- Choose an Ollama model that fits your hardware.
-- Keep in mind that downloads and some other features may still require internet access.
+  - Run model inference on your own computer.
+  - Choose an Ollama model that fits your hardware.
+  - Keep in mind that downloads and some other features may still require internet access.
 
-### Cloud AI
+  [Local models and Ollama guide](docs/local-models.md)
+</details>
 
-- Configure your own API key for a supported provider.
-- The v3.2.0 documentation lists Google Gemini, Anthropic, and OpenAI.
-- Content included in requests is sent to the provider you configure. Provider pricing, privacy, and usage limits apply.
+<details>
+  <summary><strong>Cloud AI with your own key</strong></summary>
 
-Prism does not provide cloud API keys. Review provider terms before sending private material. See the [local-model guide](docs/local-models.md) and [installation guide](docs/installation.md).
+  - Configure your own API key for a supported provider.
+  - The v3.2.0 documentation lists Google Gemini, Anthropic, and OpenAI.
+  - Content included in requests is sent to the provider you configure. Provider pricing, privacy, and usage limits apply.
+
+  Prism does not provide cloud API keys. Review provider terms before sending private material.
+
+  [Installation and provider setup](docs/installation.md)
+</details>
 
 ## Try the browser workspace
 
@@ -89,16 +138,18 @@ Prism does not provide cloud API keys. Review provider terms before sending priv
 
 Explore projects, conversations, tasks, Perspectives, Markdown drafts, and the interactive interface without installing the Windows applications or creating an account. The separate [Chat + Studio preview](https://prismai-labs.github.io/Prism-Ai/workspace.html) demonstrates a different mock browser UI. The browser workspace can also connect directly to an Ollama server running on your computer for live model responses.
 
-A few important distinctions:
+<details>
+  <summary><strong>Read this before using a browser preview</strong></summary>
 
-- Without an active Ollama connection, the interactive demo uses clearly labeled sample responses and fictional source cards.
-- The interactive demo does not include live web search, source retrieval, citation verification, or cloud AI providers.
-- The separate Chat + Studio preview uses simulated sign-in and browser-local data, not production accounts or cloud synchronization. Its default AI, database, and PDF/compiler behaviors are mock implementations.
-- Optional provider calls from the Chat + Studio preview send the prompt and supplied API key directly from the browser to the endpoint you configure. Do not use a key you cannot expose to same-origin browser JavaScript.
-- Projects and drafts are saved in your browser's local storage. When live AI is connected, prompts and recent conversation context are sent directly to the Ollama server address you configure.
-- Both browser experiences are previews. The Chat + Studio preview uses mock authentication and browser-local demo storage; neither browser preview replaces the packaged Prism Chat or Prism Studio applications.
+  - Without an active Ollama connection, the interactive demo uses clearly labeled sample responses and fictional source cards.
+  - The interactive demo does not include live web search, source retrieval, citation verification, or cloud AI providers.
+  - The separate Chat + Studio preview uses simulated sign-in and browser-local data, not production accounts or cloud synchronization. Its default AI, database, and PDF/compiler behaviors are mock implementations.
+  - Optional provider calls from the Chat + Studio preview send the prompt and supplied API key directly from the browser to the endpoint you configure. Do not use a key you cannot expose to same-origin browser JavaScript.
+  - Projects and drafts are saved in your browser's local storage. When live AI is connected, prompts and recent conversation context are sent directly to the Ollama server address you configure.
+  - Both browser experiences are previews. The Chat + Studio preview uses mock authentication and browser-local demo storage; neither browser preview replaces the packaged Prism Chat or Prism Studio applications.
 
-Read the [browser workspace guide](docs/browser-demo.md) for connection instructions, privacy details, and limitations.
+  Read the [browser workspace guide](docs/browser-demo.md) for connection instructions, privacy details, and limitations.
+</details>
 
 ## Start here
 
