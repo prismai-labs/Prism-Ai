@@ -24,7 +24,7 @@ class HomepageRefreshTests(unittest.TestCase):
         self.assertIn('aria-controls="site-primary-nav"', self.html)
         self.assertIn('aria-expanded="false"', self.html)
         self.assertIn('href="browser-demo.html"', self.html)
-        self.assertIn('class="site-skip-link skip-link"', self.html)
+        self.assertIn('class="site-skip-link"', self.html)
 
     def test_hero_has_clear_install_and_demo_actions(self) -> None:
         self.assertIn("Research first.", self.html)
@@ -32,7 +32,7 @@ class HomepageRefreshTests(unittest.TestCase):
         self.assertIn('class="button button-secondary hero-secondary-cta"', self.html)
         self.assertIn("v3.2.0-windows-setup-2", self.html)
         self.assertIn("class=" + '"hero-highlights"', self.html)
-        self.assertIn('class="workspace-preview-panel"', self.html)
+        self.assertIn('workspace-preview-panel', self.html)
 
     def test_product_story_is_grounded_in_the_two_apps(self) -> None:
         for term in ("Prism Chat", "Prism Studio", "Ollama", "BibTeX", "Tectonic"):

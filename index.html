@@ -15,7 +15,7 @@
 ]}
 </script></head>
 <body>
-<a class="site-skip-link skip-link" href="#main-content">Skip to content</a>
+<a class="site-skip-link" href="#main-content">Skip to content</a>
 <header class="site-header"><div class="header-inner">
 <a class="brand" href="./" aria-label="Prism AI home"><img class="site-brand-mark" src="assets/images/prism-mark.svg" width="36" height="30" alt="Prism AI logo"><span>PRISM<span class="brand-ai"> AI</span><small>RESEARCH WORKSPACE</small></span></a>
 <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-primary-nav">Menu</button>
@@ -67,7 +67,7 @@ Get-Content -LiteralPath $script</code></pre><p>Review the script before choosin
 <div class="section-wrap footer-bottom"><span>© 2026 Prism AI</span><span>Windows-first · Early-stage software</span><a href="https://github.com/prismai-labs/Prism-Ai">GitHub ↗</a></div></footer>
 <script>
 (() => {
- const toggle=document.querySelector('.menu-toggle'),nav=document.querySelector('#primary-nav');
+ const toggle=document.querySelector('.menu-toggle'),nav=document.querySelector('#site-primary-nav');
  if(toggle&&nav){toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));nav.classList.toggle('is-open',open);});nav.addEventListener('click',event=>{if(event.target.closest('a')){toggle.setAttribute('aria-expanded','false');nav.classList.remove('is-open');}});}
  document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(button.getAttribute('data-copy')||'');button.textContent='Copied';}catch{button.textContent='Copy unavailable';}}));
 })();
