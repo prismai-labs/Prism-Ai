@@ -286,7 +286,7 @@ console.log("Chat behaviour tests passed: send, keyboard, states, clearing, copy
   assert.match(hero, /class="version-pill">v3\.2\.0</, "the hero should show the version next to the download");
   assert.match(hero, /31\.1 MB/, "the hero should show the file size");
   assert.match(html, /Verify SHA-256/, "the hero should link the checksum instructions");
-  assert.match(html, /ac926c6c…c2ef94e/, "the hero should show the digest prefix");
+  assert.match(html, /ac926c6c…2ef94e/, "the hero should show the digest prefix");
   assert.match(html, /Unsigned installer, closed-source app\./, "the honest note should stay on the page");
   assert.match(html, /Try the live demo/, "the demo should be the secondary action");
   assert.match(html, /href="browser-demo.html"/, "the secondary action should point at the demo page");

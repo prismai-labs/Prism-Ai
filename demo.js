@@ -11,7 +11,7 @@
   const release = {
     version: '3.2.0',
     bytes: 31165988,
-    sha256Short: 'ac926c6c…c2ef94e',
+    sha256Short: 'ac926c6c…2ef94e',
     installerUrl: 'https://github.com/prismai-labs/Prism-Ai/releases/download/v3.2.0-windows-setup-2/Prism-3.2.0-Setup.exe',
     sumsUrl: 'https://github.com/prismai-labs/Prism-Ai/blob/Main/SHA256SUMS',
     releaseUrl: 'https://github.com/prismai-labs/Prism-Ai/releases/latest',

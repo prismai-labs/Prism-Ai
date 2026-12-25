@@ -19,6 +19,7 @@ class UnifiedWebsiteRoutesTest(unittest.TestCase):
         self.assertIn('href="browser-demo.html"', home)
         self.assertNotIn('href="browser-demo.html#demo"', home)
         self.assertIn('id="main-content"', home)
+        self.assertIn('href="css/prism-home.css"', home)
         self.assertIn('id="view"', demo)
         self.assertIn('<script src="demo.js" defer></script>', demo)
         self.assertIn('<script src="demo-tour.js" defer></script>', demo)

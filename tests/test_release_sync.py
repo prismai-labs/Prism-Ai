@@ -67,7 +67,7 @@ class ManifestTests(unittest.TestCase):
 class VersionTests(unittest.TestCase):
     def test_readme(self) -> None:
         self.assertIn(
-            f"latest published Windows release documented in this README is **v{MANIFEST['version']}**",
+            f"latest published Windows release is **Prism AI {MANIFEST['version']} Security Update**",
             read(README),
         )
 

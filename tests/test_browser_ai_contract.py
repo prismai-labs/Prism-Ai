@@ -216,7 +216,7 @@ class BrowserAIContractTests(unittest.TestCase):
         self.assertIn("bytes: 31165988", source, "the landing page should carry the real asset size")
         self.assertIn("sizeLabel", source, "the size label should be derived, not typed by hand")
         self.assertNotIn("'31.1 MB'", source, "the size must not be a hard-coded string")
-        self.assertIn("ac926c6c…c2ef94e", source)
+        self.assertIn("ac926c6c…2ef94e", source)
         self.assertIn("Verify SHA-256", landing)
         self.assertIn("SHA256SUMS", source)
         self.assertIn("Unsigned installer, closed-source app.", landing)
