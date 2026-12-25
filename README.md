@@ -72,7 +72,7 @@ The latest published Windows release is **Prism AI 3.2.0 Security Update** (tag 
 
 ### Verify your download
 
-The latest v3.2.0 security-update release is immutable. Its release metadata publishes the installer's SHA-256 digest; the repository copy in [SHA256SUMS](SHA256SUMS) is kept in sync. The release notes publish the installer's SHA-256 digest, and the copy committed in this repository ([SHA256SUMS](SHA256SUMS)) contains the same digest. Download the installer, then compare the digest before running anything:
+The v3.2.0 security-update release is immutable. Its release metadata and the repository's SHA256SUMS record the published digest. Download the installer, then compare the digest before running anything:
 
 <pre><code>Get-FileHash .\Prism-3.2.0-Setup.exe -Algorithm SHA256
 Get-Content .\SHA256SUMS</code></pre>
