@@ -1,13 +1,12 @@
+# Prism AI
+
+A Windows-first research and writing workspace that turns source material into structured documents.
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/prismai-labs/.github/main/profile/assets/prism-mark.svg" alt="Prism AI Labs faceted prism mark" width="92">
 </p>
 
-<h1 align="center">Prism AI</h1>
-
-<p align="center">
-  <strong>Your research. Your writing. Your AI.</strong><br>
-  A Windows-first workspace for moving from research material to structured writing.
-</p>
+<p align="center"><strong>Your research. Your writing. Your AI.</strong></p>
 
 <p align="center">
   <a href="https://github.com/prismai-labs/Prism-Ai/releases/latest">Download for Windows</a> ·
@@ -85,10 +84,12 @@ The installer's digest must match the line for <code>Prism-3.2.0-Setup.exe</code
 
 The repository includes an installer helper pinned to v3.2.0. It refuses to launch the installer if the SHA-256 digest does not match. Download and inspect the script before running it; do not pipe a remote script directly into PowerShell:
 
-<pre><code>$script = Join-Path $env:TEMP "install-prism-ai.ps1"
+<pre><code>
+$script = Join-Path $env:TEMP "install-prism-ai.ps1"
 Invoke-WebRequest -Uri "https://raw.githubusercontent.com/prismai-labs/Prism-Ai/Main/scripts/install.ps1" -OutFile $script
 Get-Content $script
-& $script</code></pre>
+& $script
+</code></pre>
 
 The helper is not a signed installer and it is not a substitute for verifying the download yourself. Check the releases page for a newer version before using this pinned helper.
 
