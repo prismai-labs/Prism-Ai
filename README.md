@@ -79,7 +79,7 @@ The v3.2.0 release is immutable, so its only downloadable asset is the installer
 <pre><code>Get-FileHash .\Prism-3.2.0-Setup.exe -Algorithm SHA256
 Get-Content .\SHA256SUMS</code></pre>
 
-The installer's digest must match the line for <code>Prism-3.2.0-Setup.exe</code>. If the values differ, delete the file and download it again. The expected digest for <code>Prism-3.2.0-Setup.exe</code> is <code>dccb7877a81dcfbeb321e5b5335ee0daee1dcdfda44bbbc1572e9465ec35045f</code>.
+The installer's digest must match the line for <code>Prism-3.2.0-Setup.exe</code>. If the values differ, delete the file and download it again. The expected digest for <code>Prism-3.2.0-Setup.exe</code> is `dccb7877a81dcfbeb321e5b5335ee0daee1dcdfda44bbbc1572e9465ec35045f`.
 
 ### Optional PowerShell helper
 
