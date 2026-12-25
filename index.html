@@ -1,337 +1,72 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f0e15" />
-  <meta name="description" content="Prism AI brings research organization and academic writing into one Windows-first workflow. Explore Prism Chat, Prism Studio, and the interactive browser demo." />
-  <link rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/" />
-  <link rel="icon" type="image/svg+xml" href="assets/identity/favicon.svg" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Prism AI" />
-  <meta property="og:title" content="Prism AI | Your research. Your writing. Your AI." />
-  <meta property="og:description" content="One Windows-first workflow for research, Markdown, LaTeX, and AI." />
-  <meta property="og:url" content="https://prismai-labs.github.io/Prism-Ai/" />
-  <meta property="og:image" content="https://prismai-labs.github.io/Prism-Ai/assets/images/prism-social.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Prism AI logo and research writing workspace branding" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Prism AI | Your research. Your writing. Your AI." />
-  <meta name="twitter:description" content="One Windows-first workflow for research, Markdown, LaTeX, and AI." />
-  <meta name="twitter:image" content="https://prismai-labs.github.io/Prism-Ai/assets/images/prism-social.png" />
-  <title>Prism AI | Research, Writing &amp; AI Workspace</title>
-  <link rel="stylesheet" href="css/styles.css" />
-  <link rel="stylesheet" href="css/identity-landing.css" />
-</head>
-<body class="landing-page">
-  <a class="site-skip-link" href="#main-content">Skip to main content</a>
-  <header class="site-header">
-    <div class="site-header-inner">
-      <a href="index.html" class="brand-lockup brand-link" aria-label="Prism AI workspace home">
-        <img class="site-brand-mark" src="assets/images/prism-mark.svg" alt="" width="36" height="30" fetchpriority="high" />
-        <span class="brand-wordmark">Prism</span>
-        <span class="brand-eyebrow">AI WORKSPACE</span>
-      </a>
-
-      <nav class="site-nav" id="site-primary-nav" aria-label="Primary navigation">
-        <a href="#workflow" class="nav-link">Applications</a>
-        <a href="#ai-setup" class="nav-link">AI setup</a>
-        <a href="#windows-download" class="nav-link">Windows app</a>
-        <a href="#browser-workspace" class="nav-link">Explore</a>
-        <a href="#docs" class="nav-link">Documentation</a>
-        <a href="browser-demo.html" class="nav-link">Try the demo</a>
-        <a href="login.html" class="nav-link">Sign in preview</a>
-      </nav>
-
-      <button type="button" class="btn-outline btn-sm mobile-menu-toggle" data-menu-toggle aria-controls="site-primary-nav" aria-expanded="false">Menu</button>
-
-      <div class="header-actions">
-        <button type="button" class="identity-theme" data-identity-theme>Light theme</button>
-        <span id="landing-user-pill" class="status-pill" hidden></span>
-        <a href="login.html" id="landing-signin-link" class="header-signin-link">Sign in</a>
-        <a href="browser-demo.html" id="landing-workspace-link" class="btn-lavender btn-sm">Explore demo <span aria-hidden="true">↗</span></a>
-      </div>
-    </div>
-  </header>
-
-  <main class="landing-main" id="main-content">
-    <!-- ===================================================================
-         HERO BANNER FRAME (DIRECTLY MIRRORS banner.svg LAYOUT & GRAPHICS)
-         =================================================================== -->
-    <section class="identity-hero" aria-labelledby="identity-title">
-      <div>
-        <p class="identity-kicker">Prism AI · Research workspace</p>
-        <h1 id="identity-title">From sources to a first draft.</h1>
-        <p class="identity-lead">Organize research in Prism Chat, then develop your Markdown and LaTeX writing in Prism Studio.</p>
-        <div class="identity-actions">
-          <a class="identity-primary" href="workspace.html?mode=chat">Explore Chat preview <span aria-hidden="true">↗</span></a>
-          <a href="https://github.com/prismai-labs/Prism-Ai/releases/latest">Get Prism for Windows</a>
-        </div>
-        <p class="identity-meta">Windows workspace · Local Ollama or your own cloud key</p>
-      </div>
-      <figure class="identity-preview">
-        <figcaption>Prism Chat · Browser preview · Sample mode</figcaption>
-        <a href="workspace.html?mode=chat" aria-label="Open the Chat browser preview"><img src="assets/identity/prism-chat-browser-preview.png" alt="Prism Chat browser preview with a sample research conversation and Markdown notes" width="1365" height="900" /></a>
-        <div class="identity-preview-links"><a href="workspace.html?mode=chat">Chat preview</a><a href="workspace.html?mode=studio">Studio preview</a></div>
-      </figure>
-    </section>
-
-    <!-- ===================================================================
-         SECTION 1: ONE WORKFLOW, TWO APPLICATIONS
-         =================================================================== -->
-    <section id="workflow" class="content-shell">
-      <div class="shell-header">
-        <div>
-          <span class="eyebrow-tag">ARCHITECTURE</span>
-          <h2 class="section-heading">One workflow, two applications</h2>
-        </div>
-        <span class="status-pill">Separate AI settings per app</span>
-      </div>
-
-      <div class="two-col-grid">
-        <article class="info-card">
-          <span class="eyebrow-tag">APPLICATION 01 · RESEARCH</span>
-          <h3 class="card-serif-title">Prism Chat</h3>
-          <p class="card-copy">
-            Organize research projects, conversations, source material, and Markdown notes in one structured environment before drafting begins.
-          </p>
-          <a href="workspace.html?mode=chat" class="link-btn">Try Prism Chat in Browser →</a>
-        </article>
-
-        <article class="info-card">
-          <span class="eyebrow-tag">APPLICATION 02 · WRITING</span>
-          <h3 class="card-serif-title">Prism Studio</h3>
-          <p class="card-copy">
-            Write LaTeX papers and presentations, manage BibTeX references, review AI-proposed edits, and compile PDFs with Tectonic.
-          </p>
-          <a href="workspace.html?mode=studio" class="link-btn">Try Prism Studio in Browser →</a>
-        </article>
-      </div>
-
-      <div class="callout-strip">
-        <strong>Independent provider settings:</strong> Prism Chat and Prism Studio maintain separate AI configurations. Configuring a provider in Prism Chat does not automatically configure Prism Studio.
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         SECTION 2: CHOOSE YOUR AI SETUP (OLLAMA + CLOUD BYOK)
-         =================================================================== -->
-    <section id="ai-setup" class="content-shell">
-      <div class="shell-header">
-        <div>
-          <span class="eyebrow-tag">MODEL PROVIDERS</span>
-          <h2 class="section-heading">Choose your AI setup</h2>
-        </div>
-        <span class="showcase-meta">Local-first or Bring Your Own Key</span>
-      </div>
-
-      <div class="two-col-grid">
-        <article class="info-card">
-          <div class="setup-graphic" aria-hidden="true">
-            <svg viewBox="0 0 360 66" class="mini-graphic" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="0.5" y="0.5" width="359" height="65" rx="8" fill="#16151e" stroke="#2a2837" />
-              <rect x="14" y="15" width="96" height="36" rx="6" fill="#1d1b27" stroke="#9d86ff" />
-              <text x="26" y="37" fill="#ece9f5" font-size="11" font-family="Segoe UI, Arial, sans-serif">Prism App</text>
-              <path d="M116 33H172" stroke="#9d86ff" stroke-width="1.5" stroke-dasharray="3 3" />
-              <rect x="178" y="15" width="168" height="36" rx="6" fill="#1d1b27" stroke="#393248" />
-              <text x="190" y="31" fill="#9d86ff" font-size="9" font-family="Segoe UI, Arial, sans-serif" letter-spacing="1.2">LOCALHOST:11434</text>
-              <text x="190" y="44" fill="#ece9f5" font-size="10.5" font-family="Consolas, monospace">Ollama Inference</text>
-            </svg>
-          </div>
-          <span class="eyebrow-tag">LOCAL INFERENCE</span>
-          <h3 class="card-serif-title">Local AI with Ollama</h3>
-          <ul class="bullet-list">
-            <li>Run model inference directly on your own computer.</li>
-            <li>Choose an Ollama model that fits your hardware.</li>
-            <li>Downloads and some features may still require internet access.</li>
-          </ul>
-        </article>
-
-        <article class="info-card">
-          <div class="setup-graphic" aria-hidden="true">
-            <svg viewBox="0 0 360 66" class="mini-graphic" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="0.5" y="0.5" width="359" height="65" rx="8" fill="#16151e" stroke="#2a2837" />
-              <rect x="14" y="15" width="92" height="36" rx="6" fill="#1d1b27" stroke="#2a2837" />
-              <text x="25" y="37" fill="#ece9f5" font-size="11" font-family="Segoe UI, Arial, sans-serif">Your Key</text>
-              <path d="M112 33H148" stroke="#9d86ff" stroke-width="1.5" stroke-dasharray="3 3" />
-              <rect x="154" y="15" width="192" height="36" rx="6" fill="#1d1b27" stroke="#393248" />
-              <text x="166" y="37" fill="#ece9f5" font-size="10.5" font-family="Segoe UI, Arial, sans-serif">Gemini · Anthropic · OpenAI</text>
-            </svg>
-          </div>
-          <span class="eyebrow-tag">CLOUD PROVIDERS (BYOK)</span>
-          <h3 class="card-serif-title">Cloud AI</h3>
-          <ul class="bullet-list">
-            <li>Configure your own API key for <strong>Google Gemini</strong>, <strong>Anthropic</strong>, or <strong>OpenAI</strong>.</li>
-            <li>Requests are sent directly to the provider you configure; provider pricing, privacy, and usage limits apply.</li>
-            <li>Prism does not provide cloud API keys.</li>
-          </ul>
-        </article>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         SECTION 3: GET PRISM AI FOR WINDOWS (v3.2.0 + SHA-256 VERIFICATION)
-         =================================================================== -->
-    <section id="windows-download" class="content-shell">
-      <div class="shell-header">
-        <div>
-          <span class="eyebrow-tag">DESKTOP RELEASE · v3.2.0</span>
-          <h2 class="section-heading">Get Prism AI for Windows</h2>
-        </div>
-        <div class="header-actions download-actions">
-          <a href="https://github.com/prismai-labs/Prism-Ai/releases/download/v3.2.0-windows-setup/Prism-3.2.0-Setup.exe" class="btn-lavender btn-sm" aria-label="Download Prism 3.2.0 (.exe) Windows installer, 31.1 megabytes">Download Prism 3.2.0 (.exe)</a>
-          <a href="https://github.com/prismai-labs/Prism-Ai/releases/tag/v3.2.0-windows-setup" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">Release notes &amp; all versions</a>
-        </div>
-      </div>
-
-      <div class="two-col-grid">
-        <div class="info-card">
-          <span class="eyebrow-tag">VERIFY YOUR DOWNLOAD</span>
-          <h3 class="card-serif-title">SHA-256 Integrity Check</h3>
-          <p class="card-copy">
-            Download the official Windows installer (31.3 MB). The source ZIP and tar archives are not installers. Verify the full SHA-256 digest before running the file:
-          </p>
-
-          <div class="code-block-wrap">
-            <div class="code-block-bar">
-              <span>PowerShell Verification</span>
-              <button type="button" class="link-btn copy-text-btn" data-copy="$expected = 'dccb7877a81dcfbeb321e5b5335ee0daee1dcdfda44bbbc1572e9465ec35045f'&#10;$actual = (Get-FileHash -LiteralPath '.\Prism-3.2.0-Setup.exe' -Algorithm SHA256).Hash.ToLowerInvariant()&#10;if ($actual -ne $expected) { throw 'Checksum mismatch. Do not run this installer.' }&#10;'Checksum matches the published digest.'">Copy</button>
-            </div>
-            <pre>$expected = 'dccb7877a81dcfbeb321e5b5335ee0daee1dcdfda44bbbc1572e9465ec35045f'
-$actual = (Get-FileHash -LiteralPath '.\Prism-3.2.0-Setup.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
-if ($actual -ne $expected) { throw 'Checksum mismatch. Do not run this installer.' }
-'Checksum matches the published digest.'</pre>
-          </div>
-
-          <div class="hash-box">
-            <div class="hash-label-row">
-              <span class="eyebrow-tag">EXPECTED SHA-256 (Prism-3.2.0-Setup.exe)</span>
-              <button type="button" class="link-btn copy-text-btn" data-copy="dccb7877a81dcfbeb321e5b5335ee0daee1dcdfda44bbbc1572e9465ec35045f">Copy Hash</button>
-            </div>
-            <code class="hash-code">dccb7877a81dcfbeb321e5b5335ee0daee1dcdfda44bbbc1572e9465ec35045f</code>
-          </div>
-        </div>
-
-        <div class="info-card">
-          <span class="eyebrow-tag">OPTIONAL POWERSHELL HELPER &amp; SIGNING STATUS</span>
-          <h3 class="card-serif-title">Inspect Before Running</h3>
-
-          <div class="code-block-wrap">
-            <div class="code-block-bar">
-              <span>Inspect pinned installer helper</span>
-              <button type="button" class="link-btn copy-text-btn" data-copy='$script = Join-Path $env:TEMP "install-prism-ai.ps1"&#10;Invoke-WebRequest -Uri "https://raw.githubusercontent.com/prismai-labs/Prism-Ai/f27ffc28e7c811dbb9cd4ca811d8716b9f6c0cc6/scripts/install.ps1" -OutFile $script&#10;Get-Content -LiteralPath $script'>Copy</button>
-            </div>
-            <pre>$script = Join-Path $env:TEMP "install-prism-ai.ps1"
-Invoke-WebRequest -Uri "https://raw.githubusercontent.com/prismai-labs/Prism-Ai/f27ffc28e7c811dbb9cd4ca811d8716b9f6c0cc6/scripts/install.ps1" -OutFile $script
-Get-Content -LiteralPath $script</pre>
-          <p class="card-copy">The commands above download and display the pinned helper for inspection only. Review the script before choosing to run it with <code>&amp; $script</code> in PowerShell.</p>
-          </div>
-
-          <p class="card-copy">
-            <strong>Source &amp; signing status:</strong> The Windows applications and <code>Prism-3.2.0-Setup.exe</code> installer are closed-source and not yet code-signed, so Windows SmartScreen may prompt when launching. Always verify the SHA-256 digest and download only from official releases.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         SECTION 4: TRY THE BROWSER WORKSPACE & START HERE
-         =================================================================== -->
-    <section id="browser-workspace" class="content-shell">
-      <div class="shell-header">
-        <div>
-          <span class="eyebrow-tag">TWO WAYS TO EXPLORE</span>
-          <h2 class="section-heading">Explore Prism in your browser</h2>
-        </div>
-        <div class="header-actions">
-          <a href="browser-demo.html" class="btn-lavender btn-sm">Open Interactive Demo →</a>
-          <a href="workspace.html" class="btn-outline btn-sm">Open Chat + Studio Preview →</a>
-        </div>
-      </div>
-
-      <div class="two-col-grid">
-        <div class="info-card">
-          <span class="eyebrow-tag">INTERACTIVE BROWSER DEMO</span>
-          <h3 class="card-serif-title">Explore the research workflow</h3>
-          <p class="card-copy">
-            Try projects, conversations, task lists, source notes, Markdown drafts, Perspectives, and a guided tour without installing the Windows apps. You can optionally connect the demo directly to an Ollama server you control.
-          </p>
-          <ul class="bullet-list">
-            <li>Without Ollama, responses are clearly labelled <strong>scripted samples</strong>; source cards are fictional examples.</li>
-            <li>No live web search, source retrieval, or citation verification is included in this browser demo.</li>
-            <li>Projects remain in this browser. Live Ollama prompts go directly to the server you configure.</li>
-            <li><a href="browser-demo.html">Open the interactive browser demo</a>.</li>
-          </ul>
-        </div>
-
-        <div class="info-card">
-          <span class="eyebrow-tag">CHAT + STUDIO PREVIEW</span>
-          <h3 class="card-serif-title">Preview the two-app workspace</h3>
-          <ol class="steps-list">
-            <li>Open the <a href="workspace.html">Chat + Studio preview</a> to explore the second interface.</li>
-            <li>Sample accounts and sign-in are simulated locally. No remote account is verified.</li>
-            <li>The preview stores its demo workspace in this browser, not a Prism cloud account.</li>
-            <li>AI defaults to sample mode; local Ollama and custom cloud endpoints are optional.</li>
-            <li>Live provider requests send the content you submit to the endpoint you configure.</li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         SECTION 5: DOCUMENTATION & COMMUNITY FOOTER
-         =================================================================== -->
-    <section id="docs" class="content-shell">
-      <div class="shell-header">
-        <div>
-          <span class="eyebrow-tag">HANDBOOK &amp; TRANSPARENCY</span>
-          <h2 class="section-heading">Documentation &amp; Community</h2>
-        </div>
-        <span class="showcase-meta">Early-stage software · Verify AI output</span>
-      </div>
-
-      <div class="docs-grid">
-        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/README.md" target="_blank" rel="noopener noreferrer"><strong>Handbook</strong><span>Complete index</span></a>
-        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/first-session.md" target="_blank" rel="noopener noreferrer"><strong>First Session</strong><span>Step-by-step start</span></a>
-        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/installation.md" target="_blank" rel="noopener noreferrer"><strong>Installation</strong><span>Windows troubleshooting</span></a>
-        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/browser-demo.md" target="_blank" rel="noopener noreferrer"><strong>Browser Guide</strong><span>Ollama &amp; privacy</span></a>
-        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/local-models.md" target="_blank" rel="noopener noreferrer"><strong>Local Models</strong><span>Ollama setup</span></a>
-        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/research-workflow.md" target="_blank" rel="noopener noreferrer"><strong>Research Flow</strong><span>Markdown &amp; notes</span></a>
-        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/latex-workflow.md" target="_blank" rel="noopener noreferrer"><strong>LaTeX Flow</strong><span>BibTeX &amp; Tectonic</span></a>
-        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/docs/faq.md" target="_blank" rel="noopener noreferrer"><strong>FAQ</strong><span>Common answers</span></a>
-        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/project/ROADMAP.md" target="_blank" rel="noopener noreferrer"><strong>Roadmap</strong><span>Planned work</span></a>
-        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/CHANGELOG.md" target="_blank" rel="noopener noreferrer"><strong>Changelog</strong><span>Release history</span></a>
-        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/SECURITY.md" target="_blank" rel="noopener noreferrer"><strong>Security</strong><span>Policy &amp; reporting</span></a>
-        <a class="doc-tile" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer"><strong>Contributing</strong><span>Open source guide</span></a>
-      </div>
-
-      <footer class="site-footer">
-        <div class="footer-col">
-          <strong>Project Status &amp; History</strong>
-          <p>
-            Platform: Windows (v3.2.0). Early-stage software—verify all AI-generated answers and citations. Prism AI began as an educational PyTorch Transformer prototype (v1.0.0) and evolved into this dual research/writing workspace.
-          </p>
-        </div>
-        <div class="footer-links">
-          <a href="browser-demo.html">Interactive Browser Demo</a>
-          <a href="login.html">Chat + Studio Sign In Preview</a>
-          <a href="workspace.html">Chat + Studio Workspace Preview</a>
-          <a href="https://github.com/prismai-labs/Prism-Ai/issues" target="_blank" rel="noopener noreferrer">Issues</a>
-          <a href="https://github.com/prismai-labs/Prism-Ai/discussions" target="_blank" rel="noopener noreferrer">Discussions</a>
-          <a href="https://www.reddit.com/r/PrismAIApp/" target="_blank" rel="noopener noreferrer">Reddit</a>
-          <a href="https://www.instagram.com/prismhq.ai/" target="_blank" rel="noopener noreferrer">Instagram</a>
-          <a href="https://dev.to/prismaidev" target="_blank" rel="noopener noreferrer">DEV</a>
-        </div>
-      </footer>
-    </section>
-  </main>
-
-  <p id="landing-status" class="sr-only" role="status" aria-live="polite"></p>
-  <script defer src="js/api-connections.js"></script>
-  <script defer src="js/mock-database.js"></script>
-  <script defer src="js/auth-service.js"></script>
-  <script defer src="js/landing.js"></script>
-  <script defer src="js/identity-theme.js"></script>
-</body>
-</html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#080811">
+<meta name="description" content="A Windows research and writing workspace. Organize sources in Prism Chat, develop LaTeX papers in Prism Studio, and choose local Ollama or your own cloud AI key.">
+<link rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/"><link rel="icon" type="image/svg+xml" href="assets/images/prism-mark.svg">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Prism AI"><meta property="og:title" content="Prism AI | Research and writing, connected"><meta property="og:description" content="Organize research in Prism Chat. Turn the work into LaTeX papers and presentations in Prism Studio. Windows-first, with local Ollama or your own cloud key."><meta property="og:url" content="https://prismai-labs.github.io/Prism-Ai/"><meta property="og:image" content="https://prismai-labs.github.io/Prism-Ai/assets/images/prism-social.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Prism AI identity and research-to-writing workspace">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Prism AI | Research and writing, connected"><meta name="twitter:description" content="A Windows workspace for research, Markdown and LaTeX writing, with local Ollama or your own cloud AI key."><meta name="twitter:image" content="https://prismai-labs.github.io/Prism-Ai/assets/images/prism-social.png">
+<title>Prism AI | Windows Research &amp; Writing Workspace</title><link rel="stylesheet" href="css/prism-home.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"https://prismai-labs.github.io/Prism-Ai/#organization","name":"Prism AI","url":"https://prismai-labs.github.io/Prism-Ai/","logo":"https://prismai-labs.github.io/Prism-Ai/assets/identity/prism-mark-aurora.svg","sameAs":["https://github.com/prismai-labs/Prism-Ai","https://www.instagram.com/prismhq.ai/","https://www.reddit.com/r/PrismAIApp/"]},
+{"@type":"WebSite","@id":"https://prismai-labs.github.io/Prism-Ai/#website","url":"https://prismai-labs.github.io/Prism-Ai/","name":"Prism AI","publisher":{"@id":"https://prismai-labs.github.io/Prism-Ai/#organization"}},
+{"@type":"SoftwareApplication","@id":"https://prismai-labs.github.io/Prism-Ai/#software","name":"Prism AI","applicationCategory":"ProductivityApplication","operatingSystem":"Windows","softwareVersion":"3.2.0","description":"A Windows-first research and writing workspace with Prism Chat for research organization and Markdown notes, and Prism Studio for LaTeX papers, presentations, BibTeX references and PDF compilation.","downloadUrl":"https://github.com/prismai-labs/Prism-Ai/releases/latest","publisher":{"@id":"https://prismai-labs.github.io/Prism-Ai/#organization"},"featureList":["Research projects, conversations and source material in Prism Chat","Markdown notes and drafting","LaTeX papers and presentations in Prism Studio","BibTeX reference management","PDF compilation with Tectonic","Local model inference through Ollama","Bring your own supported cloud AI key"]}
+]}
+</script></head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="./" aria-label="Prism AI home"><img src="assets/identity/prism-mark-aurora.svg" width="44" height="44" alt=""><span>PRISM<span class="brand-ai"> AI</span><small>RESEARCH WORKSPACE</small></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+<nav id="primary-nav" class="primary-nav" aria-label="Main navigation"><a href="#workflow">Workflow</a><a href="#ai">AI setup</a><a href="#privacy">Privacy</a><a href="#download">Download</a><a href="docs/index.html">Docs</a><a class="nav-demo" href="browser-demo.html">Try the demo</a></nav>
+</div></header>
+<main id="main">
+<section class="hero section-wrap">
+<div class="hero-copy"><p class="eyebrow"><span class="eyebrow-dot"></span>A research and writing workspace for Windows</p><h1>Research first.<br><span>Writing, in focus.</span></h1>
+<p class="hero-lead">Keep the question, sources, conversations and notes together in Prism Chat. Then carry the work into Prism Studio to shape LaTeX papers and presentations.</p>
+<div class="hero-actions"><a class="button button-primary" href="https://github.com/prismai-labs/Prism-Ai/releases/download/v3.2.0-windows-setup-2/Prism-3.2.0-Setup.exe">Download for Windows <span aria-hidden="true">↗</span></a><a class="button button-secondary" href="browser-demo.html">Explore the browser demo</a></div>
+<p class="hero-footnote">Windows · Prism 3.2.0 security update · Local Ollama or your own cloud key</p></div>
+<div class="hero-visual"><div class="visual-orbit" aria-hidden="true"></div><div class="visual-logo"><img src="assets/identity/prism-mark-aurora.svg" alt="Prism AI prism and three colored light bars"></div>
+<div class="preview-window"><div class="window-top"><span class="window-dots"><i></i><i></i><i></i></span><span>PRISM CHAT / SAMPLE PREVIEW</span><span class="window-status">BROWSER PREVIEW</span></div><img src="assets/identity/prism-chat-browser-preview.png" alt="Prism Chat browser preview showing a sample research conversation and Markdown notes" width="1365" height="900" fetchpriority="high"></div>
+<p class="visual-caption">A real interface preview. Sample mode is clearly labelled; connect Ollama for live local inference.</p></div>
+</section>
+<section class="proof-strip" aria-label="Product overview"><div><strong>01</strong><span>Research and organize</span></div><div><strong>02</strong><span>Draft and develop</span></div><div><strong>03</strong><span>Compile and review</span></div><div><strong>04</strong><span>Choose your AI setup</span></div></section>
+<section class="section-wrap section-block" id="workflow"><div class="section-heading"><p class="eyebrow">ONE CONNECTED WORKFLOW</p><h2>Two focused apps.<br><span>One body of work.</span></h2><p>Research and writing have different jobs. Prism gives each one a dedicated workspace, with a clearer handoff between them.</p></div>
+<div class="product-grid">
+<article class="product-card"><div class="product-card-top"><span>APPLICATION 01</span><span class="product-tag">RESEARCH</span></div><img src="assets/identity/prism-chat-browser-preview.png" alt="Prism Chat interface preview with project sources, conversation and Markdown notes" width="1365" height="900" loading="lazy"><div class="product-card-copy"><h3>Prism Chat</h3><p>Build a research project around the work itself: conversations, source material, tasks and Markdown notes in one place.</p><a href="workspace.html?mode=chat">Explore the Chat preview ↗</a></div></article>
+<article class="product-card"><div class="product-card-top"><span>APPLICATION 02</span><span class="product-tag">WRITING</span></div><img src="assets/identity/prism-studio-browser-preview.png" alt="Prism Studio browser preview for structured writing and LaTeX documents" width="1365" height="900" loading="lazy"><div class="product-card-copy"><h3>Prism Studio</h3><p>Develop LaTeX papers and presentations, manage BibTeX references, review AI-proposed edits and compile PDFs with Tectonic.</p><a href="workspace.html?mode=studio">Explore the Studio preview ↗</a></div></article></div>
+<div class="handoff-note"><span class="handoff-mark" aria-hidden="true">↗</span><p><strong>Separate by design.</strong> Prism Chat and Prism Studio have separate AI settings. Configuring a provider in one app does not automatically configure the other.</p></div></section>
+<section class="ai-section" id="ai"><div class="section-wrap section-block"><div class="section-heading"><p class="eyebrow">YOUR MODEL. YOUR CHOICE.</p><h2>Local when you want it.<br><span>Cloud when you choose it.</span></h2><p>Prism does not supply cloud API keys. Choose a local Ollama model or connect a provider account you control.</p></div>
+<div class="ai-grid"><article class="ai-card ai-local"><div class="ai-icon" aria-hidden="true">⌂</div><p class="eyebrow">LOCAL INFERENCE</p><h3>Ollama on your computer</h3><p>Run model inference on your own computer using an Ollama model you have installed. Your hardware and model choice shape speed and capability.</p><ul><li>Choose a model that fits your available memory and hardware.</li><li>For the browser demo, prompts go directly to the Ollama server address you configure.</li><li>Model downloads and some other features still need internet access.</li></ul><a href="docs/local-models.md">Read the local models guide</a></article>
+<article class="ai-card"><div class="ai-icon ai-cloud" aria-hidden="true">↗</div><p class="eyebrow">BRING YOUR OWN KEY</p><h3>Cloud AI providers</h3><p>Configure your own API key for a supported provider. Prism's v3.2.0 documentation lists Google Gemini, Anthropic and OpenAI.</p><ul><li>Requests include the content you submit to the provider you configure.</li><li>Provider pricing, privacy terms and usage limits apply.</li><li>Prism does not provide or pay for your API key.</li></ul><a href="docs/installation.md">Read provider setup instructions</a></article></div></div></section>
+<section class="section-wrap section-block" id="privacy"><div class="section-heading"><p class="eyebrow">PRIVACY WITHOUT THE HAND-WAVING</p><h2>Know where your work goes.</h2><p>“Local AI” describes where inference runs. It does not mean every workflow is offline or that every connection is private by default.</p></div>
+<div class="privacy-layout"><div class="privacy-intro"><img src="assets/identity/prism-mark-aurora.svg" alt="" width="84" height="84" loading="lazy"><h3>Clear boundaries.<br>Fewer surprises.</h3><p>Choose the endpoint, understand the trade-off, and avoid sending sensitive material to a service you do not trust.</p><a href="security.html">Read the security and privacy notes ↗</a></div>
+<div class="privacy-list"><article><span class="privacy-number">01</span><div><h4>Browser demo in sample mode</h4><p>Scripted sample responses run in the browser. Projects and drafts are stored in that browser's local storage. Sample mode does not send prompts to an AI provider.</p></div></article><article><span class="privacy-number">02</span><div><h4>Browser demo connected to Ollama</h4><p>Prompts and recent context are sent directly to the Ollama server address you configure. A remote server receives that content too; the demo requires confirmation for remote HTTPS endpoints.</p></div></article><article><span class="privacy-number">03</span><div><h4>Cloud provider configured</h4><p>Content included in a request is sent to the Gemini, Anthropic or OpenAI endpoint you configure. Provider data handling and account terms apply.</p></div></article><article><span class="privacy-number">04</span><div><h4>Downloads and setup</h4><p>Downloading the app, Ollama and models requires internet access. Local inference does not make every feature available offline.</p></div></article></div></div></section>
+<section class="download-section" id="download"><div class="section-wrap download-layout"><div><p class="eyebrow">WINDOWS DESKTOP RELEASE</p><h2>Get started with<br><span>Prism AI 3.2.0.</span></h2><p class="download-lead">Install Prism Chat and Prism Studio on Windows. Check the release notes, verify the file digest, and read the setup guide before your first session.</p><div class="download-actions"><a class="button button-primary" href="https://github.com/prismai-labs/Prism-Ai/releases/download/v3.2.0-windows-setup-2/Prism-3.2.0-Setup.exe">Download installer (.exe) ↗</a><a class="button button-secondary" href="https://github.com/prismai-labs/Prism-Ai/releases/tag/v3.2.0-windows-setup-2">Security update notes</a></div><p class="download-meta">Prism-3.2.0-Setup.exe · 31.2 MB · Windows · Unsigned installer</p></div>
+<div class="checksum-card"><div class="checksum-top"><span>FILE INTEGRITY</span><span>SHA-256</span></div><p>Verify the installer you downloaded before opening it.</p><code>ac926c6c4349af37ceca3d3e76f14839cd14bfd6e1b36ae77a7f1a1fdc2ef94e</code><button class="copy-hash" type="button" data-copy="ac926c6c4349af37ceca3d3e76f14839cd14bfd6e1b36ae77a7f1a1fdc2ef94e">Copy SHA-256</button><pre><code>Get-FileHash -LiteralPath '.\Prism-3.2.0-Setup.exe' -Algorithm SHA256</code></pre><a href="https://github.com/prismai-labs/Prism-Ai/blob/Main/SHA256SUMS">Compare with the repository checksum file ↗</a></div></div></section>
+<section class="section-wrap section-block"><div class="section-heading"><p class="eyebrow">TRY BEFORE INSTALLING</p><h2>Explore the browser experience.</h2><p>The browser demo is a preview of the research workflow, not a replacement for the Windows applications.</p></div>
+<div class="demo-panel"><div class="demo-panel-copy"><span class="product-tag">INTERACTIVE BROWSER DEMO</span><h3>Get a feel for the workflow.</h3><p>Explore projects, conversations, task lists, source notes, Markdown drafts and Perspectives. Connect Ollama for live local model responses, or stay in clearly labelled sample mode.</p><a class="button button-primary" href="browser-demo.html">Open the interactive demo ↗</a></div>
+<div class="demo-limitations"><h4>Know what the demo does not do</h4><ul><li>No live web search, source retrieval, citation verification or cloud AI providers.</li><li>Sample responses and source cards are examples, not verified research.</li><li>The separate Chat + Studio preview uses simulated sign-in and browser-local data.</li><li>Browser preview changes do not change the installed Windows applications.</li></ul><a href="docs/browser-demo.md">Read the browser demo guide ↗</a></div></div></section>
+<section class="section-wrap section-block requirements"><div class="section-heading"><p class="eyebrow">BEFORE YOU INSTALL</p><h2>Practical details, up front.</h2></div>
+<div class="requirements-grid"><article><h3>Platform</h3><p>Windows is the documented platform for the current desktop release.</p></article><article><h3>AI setup</h3><p>Live AI needs an installed Ollama model or your own supported cloud provider key.</p></article><article><h3>Signing</h3><p>The installer is not code-signed. Windows SmartScreen may display a warning. Verify the SHA-256 digest before running it.</p></article><article><h3>LaTeX safety</h3><p>Studio has source preflight and output checks, but compilation has no OS sandbox. Compile documents you wrote or reviewed.</p></article></div>
+<p class="early-stage-note">Prism AI is early-stage software. The current build channel is marked <code>development</code> and is not yet a qualified Windows release. AI output and citations can be incomplete or wrong; verify important claims against original sources.</p></section>
+<section class="section-wrap section-block faq-section"><div class="section-heading"><p class="eyebrow">QUESTIONS, ANSWERED</p><h2>Before you dive in.</h2></div><div class="faq-list">
+<details><summary>Is Prism AI a cloud service?</summary><p>No. Prism Chat and Prism Studio are Windows desktop applications. You can use local inference through Ollama or configure your own supported cloud provider key. The browser experiences are separate previews.</p></details>
+<details><summary>Does local AI mean Prism works offline?</summary><p>No. Model inference can run locally, but downloading installers and models, first-time TeX packages, and some research-related features may require internet access.</p></details>
+<details><summary>Does Prism verify sources and citations for me?</summary><p>No. AI-generated claims and citations can be incomplete or incorrect. Check important claims against the original source material.</p></details>
+<details><summary>Do Prism Chat and Prism Studio share AI settings?</summary><p>No. Each application maintains its own provider configuration.</p></details>
+<details><summary>Is the Windows installer signed?</summary><p>No. The current installer is not code-signed, and the build channel is development. Review the release notes and verify the published SHA-256 digest before running it.</p></details>
+<details><summary>Where do I get help?</summary><p>Use <a href="https://github.com/prismai-labs/Prism-Ai/issues">GitHub Issues</a> for bugs and <a href="https://github.com/prismai-labs/Prism-Ai/discussions">Discussions</a> for product questions. Do not post API keys, passwords or private research.</p></details>
+</div></section>
+</main>
+<footer class="site-footer"><div class="section-wrap footer-main"><a class="brand footer-brand" href="./"><img src="assets/identity/prism-mark-aurora.svg" width="42" height="42" alt=""><span>PRISM<span class="brand-ai"> AI</span><small>RESEARCH WORKSPACE</small></span></a><p>Research with structure. Writing with context.</p>
+<div class="footer-links"><a href="docs/index.html">Documentation</a><a href="docs/installation.md">Installation</a><a href="security.html">Security and privacy</a><a href="https://github.com/prismai-labs/Prism-Ai/releases/latest">Releases</a><a href="https://github.com/prismai-labs/Prism-Ai/issues">Support</a><a href="https://www.instagram.com/prismhq.ai/">Instagram</a></div></div>
+<div class="section-wrap footer-bottom"><span>© 2026 Prism AI</span><span>Windows-first · Early-stage software</span><a href="https://github.com/prismai-labs/Prism-Ai">GitHub ↗</a></div></footer>
+<script>
+(() => {
+ const toggle=document.querySelector('.menu-toggle'),nav=document.querySelector('#primary-nav');
+ if(toggle&&nav){toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));nav.classList.toggle('is-open',open);});nav.addEventListener('click',event=>{if(event.target.closest('a')){toggle.setAttribute('aria-expanded','false');nav.classList.remove('is-open');}});}
+ document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(button.getAttribute('data-copy')||'');button.textContent='Copied';}catch{button.textContent='Copy unavailable';}}));
+})();
+</script></body></html>

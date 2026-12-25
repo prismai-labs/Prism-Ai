@@ -66,18 +66,18 @@ Prism AI is a Windows-first research and writing workspace. **Prism Chat** organ
 
 [Download the latest release](https://github.com/prismai-labs/Prism-Ai/releases/latest)
 
-The latest published Windows release documented in this README is **v3.2.0**. Download the Windows installer (.exe) from the release assets. GitHub's source-code ZIP and tar archives are not installers.
+The latest published Windows release is **Prism AI 3.2.0 Security Update** (tag v3.2.0-windows-setup-2). Download the Windows installer (.exe) from the release assets. GitHub's source-code ZIP and tar archives are not installers.
 
 **Recommended:** download the installer directly from the [latest release](https://github.com/prismai-labs/Prism-Ai/releases/latest). Review the release notes and verify the published SHA-256 digest before launching it.
 
 ### Verify your download
 
-The v3.2.0 release is immutable, so its only downloadable asset is the installer and a checksum file cannot be added to it after publication. The release notes publish the installer's SHA-256 digest, and the copy committed in this repository ([SHA256SUMS](SHA256SUMS)) contains the same digest. Download the installer, then compare the digest before running anything:
+The latest v3.2.0 security-update release is immutable. Its release metadata publishes the installer's SHA-256 digest; the repository copy in [SHA256SUMS](SHA256SUMS) is kept in sync. The release notes publish the installer's SHA-256 digest, and the copy committed in this repository ([SHA256SUMS](SHA256SUMS)) contains the same digest. Download the installer, then compare the digest before running anything:
 
 <pre><code>Get-FileHash .\Prism-3.2.0-Setup.exe -Algorithm SHA256
 Get-Content .\SHA256SUMS</code></pre>
 
-The installer's digest must match the line for <code>Prism-3.2.0-Setup.exe</code>. If the values differ, delete the file and download it again. The expected digest for <code>Prism-3.2.0-Setup.exe</code> is `dccb7877a81dcfbeb321e5b5335ee0daee1dcdfda44bbbc1572e9465ec35045f`.
+The installer's digest must match the line for <code>Prism-3.2.0-Setup.exe</code>. If the values differ, delete the file and download it again. The expected digest for <code>Prism-3.2.0-Setup.exe</code> is `ac926c6c4349af37ceca3d3e76f14839cd14bfd6e1b36ae77a7f1a1fdc2ef94e`.
 
 ### Optional PowerShell helper
 
@@ -94,7 +94,7 @@ The helper is not a signed installer and it is not a substitute for verifying th
 
 ### Source and signing status
 
-The Windows applications and the <code>Prism-3.2.0-Setup.exe</code> installer are closed-source. This repository contains the browser workspace, documentation, project records, and repository automation only. The v3.2.0 installer is currently not code-signed, so Windows SmartScreen may warn you when you run it. Verify the published SHA-256 digest before launching it, and download only from this repository's releases.
+The Windows applications and the <code>Prism-3.2.0-Setup.exe</code> installer are closed-source. This repository contains the browser workspace, documentation, project records, and repository automation only. The v3.2.0 security-update installer is not code-signed. Its build channel is development and it is not yet a qualified Windows release, so Windows SmartScreen may warn you when you run it. Verify the published SHA-256 digest before launching it, and download only from this repository's releases.
 
 Need help? Start with the [Windows installation guide](docs/installation.md).
 

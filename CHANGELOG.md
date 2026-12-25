@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-25 · Website and release integrity correction
+
+### Fixed
+- Updated the landing page, browser-demo installer offer, Windows installation helper, release notes, README, release manifest and checksum file to the latest published Prism 3.2.0 security-update asset.
+- Replaced the stale installer tag and SHA-256 digest with values verified against the immutable GitHub release asset metadata.
+- Rebuilt the public homepage around the supplied Prism prism-and-light identity, real application screenshots, accurate local/cloud AI explanations, and clearer Windows installation paths.
+- Added Organization, WebSite and SoftwareApplication structured data, updated canonical and social metadata, and refreshed the sitemap modification date.
+- Added a documented website review record and regression checks for the release metadata.
+
+### Notes
+- The GitHub Pages site is publicly accessible. The repository already contains robots.txt and sitemap.xml; a missing sitemap was not reproduced.
+- The connected Shopify account currently identifies itself as a generic trial store named My Store. It was not modified because it is not verified as Prism AI's storefront.
+- Publishing this branch requires merging the pull request. No production branch or storefront was changed.
+
 All notable user-visible changes to Prism AI will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to semantic versioning where practical.

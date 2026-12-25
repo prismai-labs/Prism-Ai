@@ -36,14 +36,14 @@ Those downloads contain source code rather than the Windows installer.
 
 ### Verify the download
 
-The v3.2.0 release is immutable, so its only downloadable asset is the installer and a checksum file cannot be added to it after publication. The release notes publish the installer's SHA-256 digest, and the copy committed in this repository (`SHA256SUMS`) contains the same digest. Download the installer, then compare the digest before running it:
+The latest v3.2.0 security-update release is immutable. Its release metadata publishes the installer's SHA-256 digest; the repository copy in SHA256SUMS is kept in sync. The release notes publish the installer's SHA-256 digest, and the copy committed in this repository (`SHA256SUMS`) contains the same digest. Download the installer, then compare the digest before running it:
 
 ```powershell
 Get-FileHash .\Prism-3.2.0-Setup.exe -Algorithm SHA256
 Get-Content .\SHA256SUMS
 ```
 
-The digest must match the line for the installer you downloaded. If it does not match, delete the file and download it again. The v3.2.0 installer is not code-signed, so this digest check is the only integrity signal available; Windows SmartScreen may also warn you when you run it.
+The digest must match the line for the installer you downloaded. If it does not match, delete the file and download it again. The security-update installer is not code-signed and its build channel is development, so it is not yet a qualified Windows release. Windows SmartScreen may warn you when you run it. A checksum confirms file integrity against the published digest; it is not a malware scan or a code-signing verification.
 
 ## 2. Install and launch
 

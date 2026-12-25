@@ -4,15 +4,15 @@
   const $ = (id) => document.getElementById(id);
   const storageKey = 'prism-browser-demo-v2';
 
-  // Download facts are taken from the published v3.2.0 release asset and the
+  // Download facts are taken from the latest published v3.2.0 security-update asset and the
   // committed SHA256SUMS file. Update all three together.
   // Release facts mirror release-manifest.json. The size label is derived from
   // the byte count so the page can never show a size the release does not have.
   const release = {
     version: '3.2.0',
-    bytes: 31143162,
-    sha256Short: 'dccb7877…35045f',
-    installerUrl: 'https://github.com/prismai-labs/Prism-Ai/releases/download/v3.2.0-windows-setup/Prism-3.2.0-Setup.exe',
+    bytes: 31165988,
+    sha256Short: 'ac926c6c…c2ef94e',
+    installerUrl: 'https://github.com/prismai-labs/Prism-Ai/releases/download/v3.2.0-windows-setup-2/Prism-3.2.0-Setup.exe',
     sumsUrl: 'https://github.com/prismai-labs/Prism-Ai/blob/Main/SHA256SUMS',
     releaseUrl: 'https://github.com/prismai-labs/Prism-Ai/releases/latest',
     changelogUrl: 'https://github.com/prismai-labs/Prism-Ai/blob/Main/CHANGELOG.md',
