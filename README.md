@@ -1,31 +1,30 @@
 # Prism AI
 
-A Windows-first research and writing workspace that turns source material into structured documents.
-
 <p align="center">
-  <img src="https://raw.githubusercontent.com/prismai-labs/.github/main/profile/assets/prism-mark.svg" alt="Prism AI Labs faceted prism mark" width="92">
+  <img src="assets/identity/hero-dark.svg#gh-dark-mode-only" alt="Prism AI — from source material to structured writing" width="100%">
+  <img src="assets/identity/hero-light.svg#gh-light-mode-only" alt="Prism AI — from source material to structured writing" width="100%">
 </p>
 
-<p align="center"><strong>Your research. Your writing. Your AI.</strong></p>
+Prism AI is a Windows-first research and writing workspace. **Prism Chat** organizes conversations, source material and Markdown notes. **Prism Studio** turns drafts into LaTeX papers and presentations with BibTeX and Tectonic.
 
 <p align="center">
-  <a href="https://github.com/prismai-labs/Prism-Ai/releases/latest">Download for Windows</a> ·
-  <a href="https://prismai-labs.github.io/Prism-Ai/browser-demo.html">Explore the browser demo</a> ·
-  <a href="docs/README.md">Open the handbook</a> ·
-  <a href="https://github.com/prismai-labs/Prism-Ai/issues">Report an issue</a>
+  <a href="https://github.com/prismai-labs/Prism-Ai/releases/latest"><strong>Get Prism for Windows</strong></a> ·
+  <a href="workspace.html?mode=chat">Chat preview</a> · <a href="workspace.html?mode=studio">Studio preview</a> · <a href="docs/README.md">Handbook</a>
 </p>
 
-<p align="center">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square"></a>
-  <a href="https://github.com/prismai-labs/Prism-Ai/actions/workflows/ci.yml"><img alt="CI status" src="https://img.shields.io/github/actions/workflow/status/prismai-labs/Prism-Ai/ci.yml?branch=Main&label=CI"></a>
-  <a href="https://www.instagram.com/prismhq.ai/"><img alt="Instagram" src="https://img.shields.io/badge/Instagram-%23E4405F.svg?style=flat-square&logo=Instagram&logoColor=white"></a>
-  <a href="https://www.reddit.com/r/PrismAIApp/"><img alt="Reddit community" src="https://img.shields.io/badge/Reddit-%23FF4500.svg?style=flat-square&logo=reddit&logoColor=white"></a>
-  <a href="https://dev.to/prismaidev"><img alt="DEV Community" src="https://img.shields.io/badge/DEV.to-%230a0a0a.svg?style=flat-square&logo=devdotto&logoColor=white"></a>
-</p>
+## See the workspace
 
-<p align="center">
-  <img src="prism-banner.jpg" alt="Prism AI research and writing workspace" width="100%">
-</p>
+[![Prism Chat browser preview showing a sample conversation and Markdown notes](assets/identity/prism-chat-browser-preview.png)](workspace.html?mode=chat)
+
+*Prism Chat browser preview in sample mode, captured 25 December 2026. The browser previews use sample content and differ from the packaged Windows apps.* [View the Studio preview](workspace.html?mode=studio) · [Studio capture](assets/identity/prism-studio-browser-preview.png)
+
+<details>
+  <summary>Follow a source from Chat to Studio</summary>
+
+  ![Illustration of a source marker becoming a LaTeX citation](assets/identity/workflow.svg)
+
+  A source marker such as `[S1]` can become `\cite{prismS1}` with a matching BibTeX entry. Check the claim against the original source. [Research workflow](docs/research-workflow.md) · [LaTeX workflow](docs/latex-workflow.md)
+</details>
 
 ## Pick your path
 

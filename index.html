@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f0e15" />
   <meta name="description" content="Prism AI brings research organization and academic writing into one Windows-first workflow. Explore Prism Chat, Prism Studio, and the interactive browser demo." />
   <link rel="canonical" href="https://prismai-labs.github.io/Prism-Ai/" />
-  <link rel="icon" type="image/svg+xml" href="assets/images/prism-mark.svg" />
+  <link rel="icon" type="image/svg+xml" href="assets/identity/favicon.svg" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Prism AI" />
   <meta property="og:title" content="Prism AI | Your research. Your writing. Your AI." />
@@ -22,6 +22,7 @@
   <meta name="twitter:image" content="https://prismai-labs.github.io/Prism-Ai/assets/images/prism-social.png" />
   <title>Prism AI | Research, Writing &amp; AI Workspace</title>
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/identity-landing.css" />
 </head>
 <body class="landing-page">
   <a class="site-skip-link" href="#main-content">Skip to main content</a>
@@ -46,6 +47,7 @@
       <button type="button" class="btn-outline btn-sm mobile-menu-toggle" data-menu-toggle aria-controls="site-primary-nav" aria-expanded="false">Menu</button>
 
       <div class="header-actions">
+        <button type="button" class="identity-theme" data-identity-theme>Light theme</button>
         <span id="landing-user-pill" class="status-pill" hidden></span>
         <a href="login.html" id="landing-signin-link" class="header-signin-link">Sign in</a>
         <a href="browser-demo.html" id="landing-workspace-link" class="btn-lavender btn-sm">Explore demo <span aria-hidden="true">↗</span></a>
@@ -57,104 +59,22 @@
     <!-- ===================================================================
          HERO BANNER FRAME (DIRECTLY MIRRORS banner.svg LAYOUT & GRAPHICS)
          =================================================================== -->
-    <section class="banner-frame banner-frame-overview" aria-label="Prism AI Overview">
-      <div class="banner-hero-col">
-        <div class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span> THE RESEARCH + WRITING WORKSPACE</div>
-
-        <h1 class="banner-headline">
-          <span>Your research.</span>
-          <span>Your writing.</span>
-          <span class="headline-accent">Your AI.</span>
-        </h1>
-
-        <p class="banner-subtitle">
-          Move from a first question to a finished paper in one focused workspace. Organize research in Prism Chat, then shape it into polished LaTeX writing with Prism Studio.
-        </p>
-
-        <div class="banner-cta-row">
-          <a href="browser-demo.html" class="btn-lavender hero-primary-cta">Explore the interactive demo <span aria-hidden="true">↗</span></a>
-          <a href="#windows-download" class="btn-outline hero-secondary-cta">Get Prism for Windows</a>
+    <section class="identity-hero" aria-labelledby="identity-title">
+      <div>
+        <p class="identity-kicker">Prism AI · Research workspace</p>
+        <h1 id="identity-title">From sources to a first draft.</h1>
+        <p class="identity-lead">Organize research in Prism Chat, then develop your Markdown and LaTeX writing in Prism Studio.</p>
+        <div class="identity-actions">
+          <a class="identity-primary" href="workspace.html?mode=chat">Explore Chat preview <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/prismai-labs/Prism-Ai/releases/latest">Get Prism for Windows</a>
         </div>
-        <a href="workspace.html" class="hero-preview-link">See the Chat + Studio preview <span aria-hidden="true">→</span></a>
-
-        <ul class="hero-highlights" aria-label="Prism AI highlights">
-          <li><span class="hero-highlight-check" aria-hidden="true">✓</span> Local AI with Ollama</li>
-          <li><span class="hero-highlight-check" aria-hidden="true">✓</span> Markdown + LaTeX</li>
-          <li><span class="hero-highlight-check" aria-hidden="true">✓</span> Your own cloud keys</li>
-        </ul>
-
-        <div class="badge-strip" aria-label="Project badges">
-          <a class="status-pill badge-link" href="https://github.com/prismai-labs/Prism-Ai/blob/Main/LICENSE" target="_blank" rel="noopener noreferrer">MIT license</a>
-          <a class="status-pill badge-link" href="https://github.com/prismai-labs/Prism-Ai/actions/workflows/ci.yml" target="_blank" rel="noopener noreferrer">Build checks</a>
-          <span class="status-pill">Windows v3.2.0</span>
-        </div>
-
-        <div class="banner-divider"></div>
-        <p class="banner-footer-tag">RESEARCH / ORGANIZE / WRITE</p>
+        <p class="identity-meta">Windows workspace · Local Ollama or your own cloud key</p>
       </div>
-
-      <div class="workspace-preview-panel" aria-label="Preview of the Prism Chat and Studio workflow">
-        <div class="workspace-panel-header">
-          <div class="workspace-panel-heading">
-            <span class="eyebrow-tag">INSIDE PRISM</span>
-            <span class="workspace-breadcrumb">One workspace. Two focused apps.</span>
-          </div>
-          <span class="preview-status-pill"><span class="preview-status-dot" aria-hidden="true"></span> Product preview</span>
-        </div>
-        <div class="hero-flow-pill" aria-label="Workflow from research to writing">
-          <span>01 <strong>RESEARCH</strong></span>
-          <span class="hero-flow-connector" aria-hidden="true"></span>
-          <span>02 <strong>WRITE</strong></span>
-        </div>
-
-        <div class="banner-cards-stack">
-          <a href="workspace.html?mode=chat" class="banner-inner-card">
-            <div class="banner-card-head">
-              <span class="eyebrow-tag">RESEARCH</span>
-              <span class="card-arrow">Open Chat →</span>
-            </div>
-            <h2 class="banner-card-title">Prism Chat</h2>
-            <p class="banner-card-desc">Projects, conversations, source material, and Markdown notes.</p>
-            <!-- Banner-style graphic -->
-            <svg viewBox="0 0 420 74" class="mini-graphic" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <rect x="0.5" y="0.5" width="419" height="73" rx="8" fill="#16151e" stroke="#2a2837" />
-              <rect x="12" y="14" width="90" height="46" rx="6" fill="#1d1b27" stroke="#393248" />
-              <rect x="20" y="24" width="60" height="8" rx="3" fill="#9d86ff" />
-              <rect x="20" y="38" width="70" height="6" rx="3" fill="#2a2837" />
-              <rect x="114" y="14" width="184" height="20" rx="5" fill="#1d1b27" stroke="#2a2837" />
-              <rect x="124" y="21" width="120" height="6" rx="3" fill="#ece9f5" opacity="0.7" />
-              <rect x="114" y="40" width="184" height="20" rx="5" fill="#1d1b27" stroke="#393248" />
-              <circle cx="126" cy="50" r="4" fill="#9d86ff" />
-              <rect x="136" y="47" width="142" height="6" rx="3" fill="#b4afc6" opacity="0.65" />
-              <rect x="308" y="14" width="100" height="46" rx="6" fill="#1d1b27" stroke="#2a2837" />
-              <text x="318" y="30" fill="#9d86ff" font-size="8.5" font-family="Segoe UI, Arial, sans-serif" letter-spacing="1.2"># MARKDOWN</text>
-              <rect x="318" y="38" width="76" height="5" rx="2.5" fill="#b4afc6" opacity="0.55" />
-              <rect x="318" y="48" width="58" height="5" rx="2.5" fill="#b4afc6" opacity="0.35" />
-            </svg>
-          </a>
-
-          <a href="workspace.html?mode=studio" class="banner-inner-card">
-            <div class="banner-card-head">
-              <span class="eyebrow-tag">WRITING</span>
-              <span class="card-arrow">Open Studio →</span>
-            </div>
-            <h2 class="banner-card-title">Prism Studio</h2>
-            <p class="banner-card-desc">LaTeX documents, BibTeX references, AI-proposed edits, and Tectonic PDF workflows.</p>
-            <!-- Banner-style graphic -->
-            <svg viewBox="0 0 420 74" class="mini-graphic" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <rect x="0.5" y="0.5" width="419" height="73" rx="8" fill="#16151e" stroke="#2a2837" />
-              <rect x="12" y="12" width="192" height="50" rx="6" fill="#1d1b27" stroke="#2a2837" />
-              <text x="22" y="28" fill="#9d86ff" font-size="9.5" font-family="Consolas, monospace">\section{Introduction}</text>
-              <rect x="22" y="36" width="154" height="5" rx="2.5" fill="#b4afc6" opacity="0.55" />
-              <rect x="22" y="47" width="126" height="5" rx="2.5" fill="#b4afc6" opacity="0.35" />
-              <rect x="216" y="12" width="192" height="50" rx="6" fill="#1d1b27" stroke="#393248" />
-              <text x="228" y="29" fill="#ece9f5" font-size="11" font-family="Georgia, serif">1. Introduction</text>
-              <rect x="228" y="37" width="160" height="5" rx="2.5" fill="#b4afc6" opacity="0.55" />
-              <text x="228" y="53" fill="#9d86ff" font-size="8.5" font-family="Segoe UI, Arial, sans-serif" letter-spacing="1">[1] BIBTEX · TECTONIC PDF</text>
-            </svg>
-          </a>
-        </div>
-      </div>
+      <figure class="identity-preview">
+        <figcaption>Prism Chat · Browser preview · Sample mode</figcaption>
+        <a href="workspace.html?mode=chat" aria-label="Open the Chat browser preview"><img src="assets/identity/prism-chat-browser-preview.png" alt="Prism Chat browser preview with a sample research conversation and Markdown notes" width="1365" height="900" /></a>
+        <div class="identity-preview-links"><a href="workspace.html?mode=chat">Chat preview</a><a href="workspace.html?mode=studio">Studio preview</a></div>
+      </figure>
     </section>
 
     <!-- ===================================================================
@@ -412,5 +332,6 @@ Get-Content -LiteralPath $script</pre>
   <script defer src="js/mock-database.js"></script>
   <script defer src="js/auth-service.js"></script>
   <script defer src="js/landing.js"></script>
+  <script defer src="js/identity-theme.js"></script>
 </body>
 </html>
