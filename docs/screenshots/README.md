@@ -1,10 +1,14 @@
-# Screenshots
+# Screenshot index
 
-Screenshots kept as records, not as current product documentation. Each set is labelled by the version or phase that produced it; do not present them as verified screenshots of the current app.
+**Historical UI records.** These captures document the phase that produced them and do not establish the current Windows application appearance.
 
-| Folder | What it is |
+| Record | Contents |
 | --- | --- |
-| `phase-3/` | Prism Chat before/after captures at 320, 768 and 1280 px, light and dark, from the UI refresh. |
-| `phase-3.5/` | Landing-page and benefits before/after captures at 320, 768 and 1280 px, light and dark. Referenced by the CHANGELOG. |
+| [Phase 3](phase-3/) | Prism Chat before/after captures at 320, 768 and 1280 px, in light and dark variants. |
+| [Phase 3.5](phase-3.5/) | Landing-page and benefits captures at several widths and themes. |
 
-The older v7.1 preview images were removed in December 2026 because nothing referenced them any more. They remain in the Git history if they are ever needed.
+## Current browser previews
+
+The sample-mode [Chat](../../assets/identity/prism-chat-browser-preview.png) and [Studio](../../assets/identity/prism-studio-browser-preview.png) captures are separate from these historical records. See the [identity asset guide](../../assets/identity/README.md) for their source and usage.
+
+The older v7.1 preview images were removed in December 2026 because nothing referenced them. They remain in Git history.

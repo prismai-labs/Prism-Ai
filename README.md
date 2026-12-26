@@ -1,63 +1,42 @@
 # Prism AI
 
 <p align="center">
-  <img src="assets/identity/hero-dark.svg#gh-dark-mode-only" alt="Prism AI — from source material to structured writing" width="100%">
-  <img src="assets/identity/hero-light.svg#gh-light-mode-only" alt="Prism AI — from source material to structured writing" width="100%">
+  <img src="assets/identity/hero-dark.svg#gh-dark-mode-only" width="100%" alt="Prism AI research and writing workspace">
+  <img src="assets/identity/hero-light.svg#gh-light-mode-only" width="100%" alt="Prism AI research and writing workspace">
 </p>
 
-**A Windows workspace for research and writing.** Organize source material and Markdown in Prism Chat, then use Prism Studio for LaTeX papers, presentations and PDF compilation.
+**A Windows workspace for moving from research notes to structured writing.** Prism Chat brings projects, source material and Markdown together. Prism Studio supports LaTeX papers, presentations, BibTeX references and PDF compilation.
 
-[Get Prism for Windows](https://github.com/prismai-labs/Prism-Ai/releases/latest) · [Try the browser demo](https://prismai-labs.github.io/Prism-Ai/browser-demo.html) · [First session](docs/first-session.md) · [Handbook](docs/README.md)
+[**Get Prism for Windows**](https://github.com/prismai-labs/Prism-Ai/releases/latest) · [**Explore the browser demo**](https://prismai-labs.github.io/Prism-Ai/browser-demo.html) · [First session](docs/first-session.md) · [Handbook](docs/README.md)
 
-## See the workspace
+## Choose your starting point
 
-[![Prism Chat browser preview showing a sample conversation and Markdown notes](assets/identity/prism-chat-browser-preview.png)](https://prismai-labs.github.io/Prism-Ai/workspace.html?mode=chat)
+| Goal | Start here |
+| --- | --- |
+| Install on Windows | [Download the release](https://github.com/prismai-labs/Prism-Ai/releases/latest) and follow the [installation guide](docs/installation.md). |
+| Explore before installing | [Open the browser demo](https://prismai-labs.github.io/Prism-Ai/browser-demo.html). It starts with sample content. |
+| Set up live AI | Read [Ollama setup](docs/local-models.md) or the [provider setup guide](docs/installation.md). Chat and Studio have separate settings. |
+| Write a paper | Follow the [LaTeX workflow](docs/latex-workflow.md). |
 
-*Prism Chat browser preview in sample mode, captured 25 December 2026. The browser previews use sample content and differ from the packaged Windows apps.* [View the Studio preview](https://prismai-labs.github.io/Prism-Ai/workspace.html?mode=studio) · [Studio capture](assets/identity/prism-studio-browser-preview.png)
+## From a source to a draft
 
-<details>
-  <summary>Follow a source from Chat to Studio</summary>
+[![Prism Chat browser preview in sample mode](assets/identity/prism-chat-browser-preview.png)](https://prismai-labs.github.io/Prism-Ai/workspace.html?mode=chat)
 
-  ![Illustration of a source marker becoming a LaTeX citation](assets/identity/workflow.svg)
+*Browser preview in sample mode, captured 25 December 2026. The packaged Windows applications differ.* [View the Studio preview](https://prismai-labs.github.io/Prism-Ai/workspace.html?mode=studio) · [Studio capture](assets/identity/prism-studio-browser-preview.png)
 
-  A source marker such as `[S1]` can become `\cite{prismS1}` with a matching BibTeX entry. Check the claim against the original source. [Research workflow](docs/research-workflow.md) · [LaTeX workflow](docs/latex-workflow.md)
-</details>
-
-## Pick your path
-
-<table>
-  <tr>
-    <td width="33%" valign="top">
-      <strong>01 · Install</strong>
-      <p>Get the packaged Windows apps and follow the first-session guide.</p>
-      <a href="https://github.com/prismai-labs/Prism-Ai/releases/latest">Windows release</a>
-    </td>
-    <td width="33%" valign="top">
-      <strong>02 · Explore</strong>
-      <p>Try the browser interface before installing. The demo and desktop apps are clearly separated.</p>
-      <a href="https://prismai-labs.github.io/Prism-Ai/browser-demo.html">Browser demo</a>
-    </td>
-    <td width="33%" valign="top">
-      <strong>03 · Understand</strong>
-      <p>Learn the research-to-writing flow, AI choices, and privacy boundaries.</p>
-      <a href="docs/README.md">Product handbook</a>
-    </td>
-  </tr>
-</table>
+1. Create a project and organize source material and Markdown notes in **Prism Chat**.
+2. Develop the outline, then review the draft and citation handoff in **Prism Studio**.
+3. Compile the LaTeX document with Tectonic and check important claims against their original sources.
 
 <details>
-  <summary><strong>What happens between a source and a finished paper?</strong></summary>
+  <summary>See the citation handoff</summary>
 
-  1. Organize a research project, conversation, source material, and Markdown notes in **Prism Chat**.
-  2. Develop the outline and keep the supporting source material close to the work.
-  3. Move the draft into **Prism Studio**, review the LaTeX and BibTeX handoff, and inspect AI-proposed edits.
-  4. Compile the paper or presentation to PDF with Tectonic.
-  5. Check important claims against the original sources. A valid citation key does not prove that a claim is correct.
+  ![A source marker becoming a LaTeX citation](assets/identity/workflow.svg)
 
-  [Read the research workflow](docs/research-workflow.md) · [Read the LaTeX workflow](docs/latex-workflow.md)
+  A marker such as `[S1]` can become `\cite{prismS1}` with a matching BibTeX entry. Check the underlying source before relying on the citation. [Research workflow](docs/research-workflow.md) · [LaTeX workflow](docs/latex-workflow.md)
 </details>
 
----
+The public repository contains the browser workspace, documentation and project records. The complete source for the packaged Windows applications is not included here.
 
 ## Get Prism AI for Windows
 
