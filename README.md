@@ -7,16 +7,35 @@
 
 **A Windows workspace for moving from research notes to structured writing.** Prism Chat brings projects, source material and Markdown together. Prism Studio supports LaTeX papers, presentations, BibTeX references and PDF compilation.
 
-[**Get Prism for Windows**](https://github.com/prismai-labs/Prism-Ai/releases/latest) · [**Explore the browser demo**](https://prismai-labs.github.io/Prism-Ai/browser-demo.html) · [First session](docs/first-session.md) · [Handbook](docs/README.md)
+[**Explore the browser demo**](https://prismai-labs.github.io/Prism-Ai/browser-demo.html) · [**Take the guided tour**](#from-a-source-to-a-draft) · [Get Prism for Windows](https://github.com/prismai-labs/Prism-Ai/releases/latest) · [Handbook](docs/README.md)
 
 ## Choose your starting point
 
-| Goal | Start here |
-| --- | --- |
-| Install on Windows | [Download the release](https://github.com/prismai-labs/Prism-Ai/releases/latest) and follow the [installation guide](docs/installation.md). |
-| Explore before installing | [Open the browser demo](https://prismai-labs.github.io/Prism-Ai/browser-demo.html). It starts with sample content. |
-| Set up live AI | Read [Ollama setup](docs/local-models.md) or the [provider setup guide](docs/installation.md). Chat and Studio have separate settings. |
-| Write a paper | Follow the [LaTeX workflow](docs/latex-workflow.md). |
+Expand a path to see the next step.
+
+<details open>
+  <summary><strong>Explore in the browser</strong></summary>
+
+  [Open the interactive browser demo](https://prismai-labs.github.io/Prism-Ai/browser-demo.html) to explore sample projects, conversations and Markdown drafts. The default experience uses fictional sample content. [Read the browser guide](docs/browser-demo.md) for its capabilities and limits.
+</details>
+
+<details>
+  <summary><strong>Install on Windows</strong></summary>
+
+  Start with the [latest Windows release](https://github.com/prismai-labs/Prism-Ai/releases/latest), then follow the [installation guide](docs/installation.md). Once installed, try the [first-session walkthrough](docs/first-session.md).
+</details>
+
+<details>
+  <summary><strong>Write a LaTeX paper</strong></summary>
+
+  Follow the [LaTeX workflow](docs/latex-workflow.md) for drafting, references and compilation. You can first inspect the [Studio browser preview](https://prismai-labs.github.io/Prism-Ai/workspace.html?mode=studio), which uses simulated behavior.
+</details>
+
+<details>
+  <summary><strong>Configure local or cloud AI</strong></summary>
+
+  Read the [Ollama guide](docs/local-models.md) for local models or the [installation and provider guide](docs/installation.md) for supported cloud providers. Chat and Studio have separate settings.
+</details>
 
 ## From a source to a draft
 
@@ -24,9 +43,9 @@
 
 *Browser preview in sample mode, captured 25 December 2026. The packaged Windows applications differ.* [View the Studio preview](https://prismai-labs.github.io/Prism-Ai/workspace.html?mode=studio) · [Studio capture](assets/identity/prism-studio-browser-preview.png)
 
-1. Create a project and organize source material and Markdown notes in **Prism Chat**.
-2. Develop the outline, then review the draft and citation handoff in **Prism Studio**.
-3. Compile the LaTeX document with Tectonic and check important claims against their original sources.
+1. **Explore a project.** [Open the Chat preview](https://prismai-labs.github.io/Prism-Ai/workspace.html?mode=chat) to see how projects, source material and Markdown notes fit together.
+2. **Review a draft.** [Open the Studio preview](https://prismai-labs.github.io/Prism-Ai/workspace.html?mode=studio) to inspect the writing interface. Follow the [LaTeX workflow](docs/latex-workflow.md) for the Windows application.
+3. **Check the finished document.** Compile with Tectonic in Studio and check important claims against their original sources. [Read the research workflow](docs/research-workflow.md).
 
 <details>
   <summary>See the citation handoff</summary>
