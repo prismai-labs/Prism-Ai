@@ -1,43 +1,30 @@
 # Prism AI handbook
 
-The canonical, maintained handbook for the current Prism AI Windows
-release. Use it to find setup instructions, workflow guides,
-troubleshooting, project information, and community resources.
-Release notes remain the source of truth for version-specific
-downloads and package details.
+**Guides for the Windows research and writing workspace.** Start with a first session, then use the task guides for setup, research or LaTeX writing. [Release notes](releases/README.md) describe version-specific downloads.
 
-> **New to Prism?** Start with the [first-session guide](first-session.md) for a safe orientation and a practical research-to-writing workflow. For short answers, see the [Prism AI FAQ](faq.md).
+[First session](first-session.md) · [Install](installation.md) · [FAQ](faq.md) · [Product overview](../README.md)
 
 ## Get started
 
-| Guide | What it covers |
-|---|---|
-| [Your first Prism session](first-session.md) | Choose a workspace, try a small research-to-writing workflow, and share useful feedback |
-| [Prism AI FAQ](faq.md) | Product scope, live AI vs. preview, Ollama, privacy, citations, LaTeX, downloads, and troubleshooting |
-| [Install Prism AI](installation.md) | Download, install, configure, and troubleshoot the Windows applications |
-| [Use the browser workspace](browser-demo.md) | Explore projects, drafts, and live local AI with Ollama |
-| [Use local models with Ollama](local-models.md) | Configure local AI and check for connection issues |
+| Task | Guide |
+| --- | --- |
+| Install and troubleshoot Windows | [Installation](installation.md) |
+| Try the browser workspace | [Browser demo](browser-demo.md) |
+| Configure local inference | [Ollama](local-models.md) · [Verification notes](ollama-verification.md) |
+| Resolve a question before installing | [FAQ](faq.md) |
 
 ## Work in Prism
 
-| Guide | What it covers |
-|---|---|
-| [Research and Markdown](research-workflow.md) | Organize projects, sources, conversations, and notes in Prism Chat |
-| [LaTeX writing](latex-workflow.md) | Draft, revise, reference, and compile documents in Prism Studio |
-| [Ollama verification notes](ollama-verification.md) | What was verified for local models and what remains open in issue #37 |
+| Task | Guide |
+| --- | --- |
+| Organize sources and Markdown | [Research workflow](research-workflow.md) |
+| Draft papers and presentations | [LaTeX workflow](latex-workflow.md) |
+| Understand release differences | [Release index](releases/README.md) |
+| Find visual records | [Screenshot index](screenshots/README.md) |
 
-## Project resources
+## Project and community
 
-- [Project structure and maintenance checks](PROJECT_STRUCTURE.md)
-- [Project overview and screenshots](../README.md)
-- [Release notes index](releases/README.md)
-- [Screenshots index](screenshots/README.md)
-- [Security audit notes](SECURITY_AUDIT.md)
-- [GitHub Releases](https://github.com/prismai-labs/Prism-Ai/releases)
-- [Development roadmap](../project/ROADMAP.md)
-- [Contributing guidelines](../CONTRIBUTING.md)
-- [GitHub Discussions](https://github.com/prismai-labs/Prism-Ai/discussions)
-- [Prism AI community on Reddit](https://www.reddit.com/r/PrismAIApp/)
+[Project structure](PROJECT_STRUCTURE.md) · [Roadmap](../project/ROADMAP.md) · [Contributing](../CONTRIBUTING.md) · [Support](support.md) · [Discussions](https://github.com/prismai-labs/Prism-Ai/discussions)
 
 ## Repository maintenance
 
@@ -64,4 +51,3 @@ Prism AI is an early-stage project. Guides should distinguish tested behavior fr
 - [Show HN launch draft and benchmark checklist](SHOW_HN_DRAFT.md)
 - [Discord notification setup](discord-notifications.md)
 - [Historical v1.0.0 release notes](releases/v1.0.0.md)
-

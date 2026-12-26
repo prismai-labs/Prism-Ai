@@ -1,4 +1,6 @@
-# Prism AI releases
+# Prism AI release index
+
+**Choose a version before downloading.** For a new Windows installation, check the [latest published release](https://github.com/prismai-labs/Prism-Ai/releases/latest) and use its installer asset. Source archives are repository snapshots.
 
 ## Choose the right version
 
