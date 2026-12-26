@@ -5,18 +5,15 @@
   <img src="assets/identity/hero-light.svg#gh-light-mode-only" alt="Prism AI — from source material to structured writing" width="100%">
 </p>
 
-Prism AI is a Windows-first research and writing workspace. **Prism Chat** organizes conversations, source material and Markdown notes. **Prism Studio** turns drafts into LaTeX papers and presentations with BibTeX and Tectonic.
+**A Windows workspace for research and writing.** Organize source material and Markdown in Prism Chat, then use Prism Studio for LaTeX papers, presentations and PDF compilation.
 
-<p align="center">
-  <a href="https://github.com/prismai-labs/Prism-Ai/releases/latest"><strong>Get Prism for Windows</strong></a> ·
-  <a href="workspace.html?mode=chat">Chat preview</a> · <a href="workspace.html?mode=studio">Studio preview</a> · <a href="docs/README.md">Handbook</a>
-</p>
+[Get Prism for Windows](https://github.com/prismai-labs/Prism-Ai/releases/latest) · [Try the browser demo](https://prismai-labs.github.io/Prism-Ai/browser-demo.html) · [First session](docs/first-session.md) · [Handbook](docs/README.md)
 
 ## See the workspace
 
-[![Prism Chat browser preview showing a sample conversation and Markdown notes](assets/identity/prism-chat-browser-preview.png)](workspace.html?mode=chat)
+[![Prism Chat browser preview showing a sample conversation and Markdown notes](assets/identity/prism-chat-browser-preview.png)](https://prismai-labs.github.io/Prism-Ai/workspace.html?mode=chat)
 
-*Prism Chat browser preview in sample mode, captured 25 December 2026. The browser previews use sample content and differ from the packaged Windows apps.* [View the Studio preview](workspace.html?mode=studio) · [Studio capture](assets/identity/prism-studio-browser-preview.png)
+*Prism Chat browser preview in sample mode, captured 25 December 2026. The browser previews use sample content and differ from the packaged Windows apps.* [View the Studio preview](https://prismai-labs.github.io/Prism-Ai/workspace.html?mode=studio) · [Studio capture](assets/identity/prism-studio-browser-preview.png)
 
 <details>
   <summary>Follow a source from Chat to Studio</summary>
