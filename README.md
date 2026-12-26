@@ -1,8 +1,7 @@
 # Prism AI
 
 <p align="center">
-  <img src="assets/identity/hero-dark.svg#gh-dark-mode-only" width="100%" alt="Prism AI research and writing workspace">
-  <img src="assets/identity/hero-light.svg#gh-light-mode-only" width="100%" alt="Prism AI research and writing workspace">
+  <img src="assets/identity/prism-logo.jpg" width="220" alt="Prism AI logo — purple prism with pink, yellow and green rays">
 </p>
 
 **A Windows workspace for moving from research notes to structured writing.** Prism Chat brings projects, source material and Markdown together. Prism Studio supports LaTeX papers, presentations, BibTeX references and PDF compilation.
